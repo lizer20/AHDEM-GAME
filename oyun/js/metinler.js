@@ -1,0 +1,39 @@
+// Sabit metinler: sonlar, kitaplık, yardım, fotoğraf kaynakları.
+export const FOTO = {
+  'Bülent Ecevit': 'ecevit.jpg', 'Süleyman Demirel': 'demirel.jpg', 'Necmettin Erbakan': 'erbakan.jpg', 'Deniz Baykal': 'baykal.jpg',
+  'Hasan Esat Işık': 'isik.jpg', 'İhsan Sabri Çağlayangil': 'caglayangil.jpg', 'Rauf Denktaş': 'denktas.jpg',
+};
+const C = 'https://commons.wikimedia.org/wiki/File:';
+export const FOTO_KAYNAK = [
+  { ad: 'Bülent Ecevit', yapan: 'World Economic Forum / swiss-image.ch', yil: 2000, lisans: 'CC BY-SA 2.0', url: C + 'B%C3%BClent_Ecevit-Davos_2000_cropped.jpg' },
+  { ad: 'Süleyman Demirel', yapan: 'yapımcısı belirtilmemiş', yil: 1998, lisans: 'Kamu malı', url: C + 'Suleyman_Demirel_1998.jpg' },
+  { ad: 'Necmettin Erbakan', yapan: 'Zest (Türkçe Vikipedi)', yil: 2006, lisans: 'CC BY-SA 3.0', url: C + 'Necmettin_Erbakan.jpg' },
+  { ad: 'Deniz Baykal', yapan: 'Ümit Bektaş (VOA)', yil: 2015, lisans: 'Kamu malı', url: C + 'Deniz_Baykal2.jpg' },
+  { ad: 'Hasan Esat Işık', yapan: 'Marcelle Jamar, European Communities', yil: 1963, lisans: 'CC BY 4.0', url: C + 'Hasan_Esat_I%C5%9F%C4%B1k.jpg' },
+  { ad: 'İhsan Sabri Çağlayangil', yapan: 'Joost Evers / Anefo', yil: 1968, lisans: 'CC BY-SA 3.0 NL', url: C + 'Ihsan_Sabri_Caglayangil_(1968).jpg' },
+  { ad: 'Rauf Denktaş', yapan: 'yapımcısı belirtilmemiş', yil: 'tarihi belirtilmemiş', lisans: 'CC BY-SA 3.0', url: C + 'Rauf_Denktash.jpg' },
+];
+export const SONLAR = {
+  darbe: { ust: 'RADYODA MARŞLAR ÇALIYOR', ad: 'Ordu yönetime el koydu', simge: 'kalkan', metin: 'Sabaha karşı tanklar Meclisin önünde durdu. Parlamento kapatıldı, siyaset yasaklandı. Sokaktaki gerilim ve bitmeyen hükûmet krizleri, demokrasinin sabrından önce kışlanın sabrını tüketti.' },
+  tekbasina: { ust: 'KOALİSYON DEVRİ KAPANDI', ad: 'Tek başına iktidar', simge: 'sandik', metin: 'Sandıktan salt çoğunluk çıktı. Artık protokol pazarlığı yok, gece yarısı yemekleri yok. Bahaneniz de yok: önünüzde tek renkli bir kabine ve dört yıl var.' },
+  birinci: { ust: 'BİRİNCİ PARTİ, AMA…', ad: 'Zafer yarım kaldı', simge: 'sandik', metin: 'Seçimden birinci çıktınız ama çoğunluk birkaç adım ötede kaldı. Genel merkezin balkonunda alkış, arka odada hesap makinesi. Koalisyon kapıları yeniden aralanıyor.' },
+  kilit: { ust: 'ANAHTAR YİNE AYNI CEPTE', ad: 'Vazgeçilmez ortak', simge: 'el', metin: 'Büyük partilerden hiçbiri çoğunluğu bulamadı. Sizin vekilleriniz olmadan hükûmet kurulamıyor. Telefon daha sayım bitmeden çalmaya başladı.' },
+  yukselis: { ust: 'OYUNU ARTIRDI', ad: 'Yükselen muhalefet', simge: 'megafon', metin: 'Birincilik başkasına gitti, fakat oylarınız 1973\'ün üzerinde. Teşkilat moralli, bir sonraki sandık için hesaplar şimdiden başladı.' },
+  muhalefet: { ust: 'MİLLET BEKLEMEYE ALDI', ad: 'Sıralar değişmedi', simge: 'kursu', metin: 'Dört yıllık koşturmanın ardından oylarınız geriledi. Kurultayda zor sorular sorulacak. Siyasette son söz ise hiçbir zaman söylenmiyor.' },
+  hezimet: { ust: 'SANDIKTA AĞIR FATURA', ad: 'Seçim hezimeti', simge: 'kurdele', metin: 'Seçmen sırtını döndü. Genel merkezin ışıkları erken söndü, kapıda yalnız gazeteciler kaldı. Yarın sabah ilk istifa mektupları gelecek.' },
+  gercek: 'CHP-MSP koalisyonu Ocak 1974\'te kuruldu, Kıbrıs harekâtlarının ardından Eylül\'de Ecevit\'in istifasıyla dağıldı. Sadi Irmak hükûmeti güvenoyu alamadan mart ayına kadar görevde kaldı. 31 Mart 1975\'te AP, MSP, CGP ve MHP, Demirel başbakanlığında Birinci Milliyetçi Cephe\'yi kurdu. 5 Haziran 1977 seçiminde CHP %41,4 oyla 213, AP 189, MSP 24, MHP 16 vekil çıkardı. Ecevit\'in azınlık hükûmeti güvenoyu alamadı.',
+};
+export const NASIL = `<h2>Nasıl oynanır?</h2>
+<p>Amacınız Ekim 1973'ten Haziran 1977'ye kadar partinizi güçlendirmek, hükûmet kurmak ve programınızı yasalaştırmak. 44 ay, yaklaşık 45-60 dakika.</p>
+<h3>Bir ay nasıl geçer?</h3>
+<ol><li><b>Gazete gelir.</b> Olaylara karşı bir tavır seçersiniz. Seçeneklerin altındaki oklar beklenen etkiyi gösterir.</li>
+<li><b>Hamlelerinizi yaparsınız.</b> Kart oynamak, yasa teklif etmek ve koalisyon teklifi sunmak birer hamledir. Kart çekmek bedavadır; elinizde en çok dört kart tutabilirsiniz.</li>
+<li><b>Ayı bitirirsiniz.</b> Ekonomi, sokak ve kamuoyu hareket eder.</li></ol>
+<h3>Hükûmet kurmak</h3><p>Ortakları seçin, bakanlıkları paylaştırın, protokole yasa yazın. Ortağın puanı 50'ye ulaşınca kabul eder. Güvenoyunda kabuller retleri geçmelidir. Protokoldeki yasayı 15 ay içinde geçirmezseniz ortağın güveni düşer, 20'nin altında hükûmetten çekilir.</p>
+<h3>Oylamalar</h3><p>Partiler kendi içinde de bölünebilir. Siyasi güç harcayıp grupları ikna edin; en çok işe yarayanlar kararsızlardır. Hükûmeti gensoruyla düşürmek için 226 oy gerekir.</p>
+<h3>Dikkat edilecekler</h3><ul><li>Döviz 600 milyon doların altına inerse yokluk başlar.</li><li>Partinizdeki bir kanadın sadakati düşerse vekil kaybedersiniz.</li><li>Ordunun sabrı tükenirse oyun darbeyle biter. Sokak gerilimi ve uzun hükûmet boşlukları bu sabrı yer.</li><li>Muhalefette kalmak kaybetmek değildir: kürsü, kulis ve gensoru sizindir.</li></ul>`;
+export const KITAPLIK = `<h2>Kitaplık</h2><p>Bu bölüm oyunun gazetesinden farklı olarak gerçek tarihi anlatır.</p>
+<h3>Meclis ve hükûmet</h3><p>1961 Anayasası döneminde yasama, 450 üyeli Millet Meclisi ile Cumhuriyet Senatosundan oluşuyordu. Oyun yalnızca Millet Meclisini canlandırır. Göreve başlarken yapılan güvenoylamasında kabullerin retlerden çok olması yetiyordu. Gensoruyla düşürmek için üye tamsayısının salt çoğunluğu, yani 226 oy gerekiyordu.</p>
+<h3>Partiler</h3><p><b>CHP:</b> 1972'de genel başkan olan Bülent Ecevit ile "ortanın solu" çizgisine yöneldi. <b>AP:</b> 1965-1971 arasında tek başına iktidardaydı. <b>MSP:</b> 1972'de kuruldu, Millî Görüş hareketinin partisiydi. <b>DP:</b> 1970'te AP'den kopanlar kurdu. <b>CGP:</b> CHP'den ayrılanların partisiydi. <b>MHP:</b> 1969'da bu adı aldı. <b>TBP:</b> özellikle Alevi seçmene seslendi.</p>
+<h3>Dönemin dönüm noktaları</h3><ul><li><b>Ekim 1973:</b> Petrol krizi. Petrol fiyatı birkaç ayda yaklaşık dört katına çıktı.</li><li><b>Temmuz 1974:</b> Haşhaş ekim yasağı kaldırıldı. 15 Temmuz'da Kıbrıs'ta darbe oldu, 20 Temmuz'da Türkiye adaya çıktı. İkinci harekât 14 Ağustos'ta başladı.</li><li><b>Şubat 1975:</b> ABD silah ambargosu. 1978'de kaldırıldı.</li><li><b>Mart 1975:</b> Birinci Milliyetçi Cephe hükûmeti.</li><li><b>1 Mayıs 1977:</b> Taksim'deki kutlamada en az 34 kişi öldü. Failler bulunamadı.</li><li><b>5 Haziran 1977:</b> Genel seçim.</li></ul>
+<h3>Oyunda sadeleştirilenler</h3><p>Seçim sistemi, ekonomi ve kamuoyu basit modellerdir. Yasaların etkileri ve parti içi kanatların büyüklükleri oyun için tahmin edilmiştir. Senato, Anayasa Mahkemesi ve bakanlık sayısı kısaltılmıştır.</p>`;

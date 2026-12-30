@@ -1,0 +1,111 @@
+// Kartlar. deste: parti | hukumet | muhalefet | dis. bekle: yeniden çıkana kadar geçecek ay.
+import { ortaklar, hukumetVar, oyuncuHizipleri, iktidarSandalye } from './motor.js';
+import { PARTILER } from './partiler.js';
+const kisa = p => PARTILER[p].kisa;
+
+export const KARTLAR = [
+/* ---- parti ---- */
+{ id: 'miting', deste: 'parti', ad: 'Miting', simge: 'megafon', bekle: 4, metin: 'Teşkilat bir meydan ayarladı. Hoparlörler hazır, kürsüye çıkacak sizsiniz. Bu defa kime sesleneceksiniz?', secenek: [
+  { ad: 'Fabrika bölgesinde işçiye', etki: { kay: -1, oy: { isci: 2 } }, sonuc: 'Vardiya çıkışı meydan doldu.' },
+  { ad: 'Kasabada köylüye', etki: { kay: -1, oy: { koylu: 1.5 } }, sonuc: 'Traktörlerle geldiler, traktörlerin üstünden dinlediler.' },
+  { ad: 'Çarşıda esnafa', etki: { kay: -1, oy: { esnaf: 2.1 } }, sonuc: 'Kepenkler bir saatliğine indi.' },
+  { ad: 'Üniversite önünde gençliğe', etki: { kay: -1, ger: 1, oy: { genc: 2.1 } }, sonuc: 'Sloganlar konuşmanızdan uzun sürdü.' }] },
+{ id: 'orgut', deste: 'parti', ad: 'Örgüt gezisi', simge: 'el', bekle: 6, metin: 'İl ve ilçe başkanları genel merkezin yüzünü görmek istiyor. Aylardır kimse aramamış.', secenek: [
+  { ad: 'Doğu illerini dolaş', etki: { mer: 4, oy: { koylu: .8 } }, sonuc: 'On günde dokuz il. Her sofrada aynı soru: "Ne zaman iktidar?"' },
+  { ad: 'Yeni ocaklar ve şubeler aç', etki: { kay: -2, oy: { koylu: 1, isci: 1, esnaf: 1, genc: 1 } }, sonuc: 'Tabelalar asıldı, sobalar kuruldu.' },
+  { ad: 'Üye kaydı kampanyası', etki: { kay: 2 }, sonuc: 'Aidatlar kasaya, isimler deftere yazıldı.' }] },
+{ id: 'hizip', deste: 'parti', ad: 'Hizipler arası denge', simge: 'terazi', bekle: 6, metin: S => { const h = [...oyuncuHizipleri(S)].sort((a, b) => a.sadakat - b.sadakat)[0]; return `En huzursuz grup: ${h.ad}. ${h.aciklama}`; }, secenek: S => { const h = oyuncuHizipleri(S); return [
+  { ad: `${h[1].ad} ile uzlaş`, etki: { kay: -1 }, yap: S => { const h = oyuncuHizipleri(S); h[1].sadakat = Math.min(100, h[1].sadakat + 14); h[2].sadakat -= 3; }, sonuc: 'İsteklerinin bir kısmı parti programına girdi.' },
+  { ad: `${h[2].ad} ile uzlaş`, etki: { kay: -1 }, yap: S => { const h = oyuncuHizipleri(S); h[2].sadakat = Math.min(100, h[2].sadakat + 14); h[1].sadakat -= 3; }, sonuc: 'İsteklerinin bir kısmı parti programına girdi.' },
+  { ad: 'Hepsini aynı sofraya oturt', etki: { kay: -2, mer: 7 }, sonuc: 'Yemek soğudu, kavga da.' }]; } },
+{ id: 'bagis', deste: 'parti', ad: 'Parti kasası', simge: 'para', bekle: 7, metin: 'Seçim borçları duruyor, kâğıt fiyatı ikiye katlandı. Para bulmanın birkaç yolu var, hepsinin bir bedeli de.', secenek: [
+  { ad: 'İş adamlarından bağış iste', etki: { kay: 4, dem: -1, oy: { isci: -.8 } }, yon: [.7, 0], sonuc: 'Çekler geldi. Kartvizitler de.' },
+  { ad: 'Halktan küçük bağış topla', etki: { kay: 2, mer: 1 }, sonuc: 'Makbuzlar beşer onar lirayla doldu.' },
+  { ad: 'Sendika ve derneklerden destek al', etki: { kay: 3, oy: { tuccar: -1 } }, yon: [-.7, 0], sonuc: 'Dayanışma geceleri düzenlendi.' }] },
+{ id: 'ideoloji', deste: 'parti', ad: 'Parti çizgisi', simge: 'kitap', bekle: 12, metin: 'Programın yenilenmesi isteniyor. Seçilecek dil, hem grubunuzu hem seçmeninizi etkileyecek.', secenek: [
+  { ad: 'Demokratik sol ve halkçılık', p: ['CHP'], etki: { oy: { isci: 1.6, genc: 1.2, tuccar: -1.2 } }, yon: [-1.4, -.4], sonuc: '"Toprak işleyenin, su kullananın" sözü yeniden duvarlarda.' },
+  { ad: 'Devletin ve düzenin partisi', p: ['CHP'], etki: { oy: { memur: 1.6 }, ord: 3 }, yon: [.6, -.3], sonuc: 'Eski kuşak gülümsedi.' },
+  { ad: 'Büyük Türkiye ve kalkınma', p: ['AP'], etki: { oy: { koylu: 1, tuccar: 1.6 } }, yon: [.9, .1], sonuc: 'Baraj, yol, elektrik: tek nefeste sayıldı.' },
+  { ad: 'Milliyetçi muhafazakâr birlik', p: ['AP'], etki: { oy: { esnaf: 1.2, koylu: .8, memur: -.8 }, ger: 2, il: { MSP: 4, MHP: 6 } }, yon: [.4, 1.2], sonuc: 'Sağdaki komşular kulak kabarttı.' },
+  { ad: 'Millî Görüş ve maneviyat', p: ['MSP'], etki: { oy: { koylu: 1.1, esnaf: 1, memur: -1 }, ord: -3 }, yon: [0, 1.4], sonuc: 'Salonda tekbir sesleri yükseldi.' },
+  { ad: 'Ağır sanayi, adil bölüşüm', p: ['MSP'], etki: { oy: { isci: 1.4, esnaf: 1.2 } }, yon: [-.4, .7], sonuc: '"Montaj değil, motor" sözü tuttu.' },
+  { ad: 'Çizgi aynı kalsın', etki: { mer: 3 }, sonuc: 'Kitapçığın yalnızca kapağı değişti.' }] },
+{ id: 'yayin', deste: 'parti', ad: 'Parti yayını', simge: 'gazete', bekle: 8, metin: 'Kendi sesinizi duyurmak için bir gazete, bir plak ya da bir bülten çıkarabilirsiniz.', secenek: [
+  { ad: 'Günlük gazeteye ortak ol', etki: { kay: -3, oy: { memur: 1.4, esnaf: 1, isci: 1 } }, sonuc: 'İlk sayı öğlene kadar tükendi.' },
+  { ad: 'Seçim plağı bastır', etki: { kay: -1, oy: { genc: 1.2, koylu: .7 } }, sonuc: 'Minibüslerde artık sizin şarkınız çalıyor.' },
+  { ad: 'Köylere duvar bülteni yolla', etki: { kay: -1, oy: { koylu: 1.2 } }, sonuc: 'Kahvelerin en görünür köşesine asıldı.' }] },
+{ id: 'genclik', deste: 'parti', ad: 'Gençlik kolları', simge: 'yumruk', bekle: 9, metin: 'Gençlik kollarınız büyüyor ama öfkeleri de büyüyor. Kimileri eğitim istiyor, kimileri sokak.', secenek: [
+  { ad: 'Eğitim kampı kur', etki: { kay: -1, ger: -3, oy: { genc: 1.1 } }, sonuc: 'Akşamları saz, gündüzleri iktisat dersi.' },
+  { ad: 'Sokakta daha görünür olsunlar', etki: { ger: 5, oy: { genc: 2.2, esnaf: -.6 } }, sonuc: 'Duvarlar bir gecede boyandı.' },
+  { ad: 'Şiddete karışanı ihraç et', etki: { ger: -5, dem: 2, oy: { genc: -.8 }, mer: 1 }, sonuc: 'Listeyi kendiniz imzaladınız.' }] },
+/* ---- hükümet ---- */
+{ id: 'ekonomi', deste: 'hukumet', ad: 'Ekonomi paketi', simge: 'para', bekle: 6, metin: S => `Enflasyon %${S.enf.toFixed(0)}, döviz rezervi ${Math.round(S.dov)} milyon dolar. Kurmaylarınız üç ayrı reçete getirdi.`, secenek: [
+  { ad: 'Para musluğunu kıs', etki: { enf: -2.4, buy: -.6, huk: -.6 }, yon: [.7, 0], sonuc: 'Kredi faizleri arttı, fiyatlar bir ölçüde durdu.' },
+  { ad: 'Lirayı ayarla', etki: { dovA: 15, dov: 130, enf: 1.2, huk: -.7 }, yon: [.6, 0], sonuc: 'Kur ayarı cuma gecesi açıklandı.' },
+  { ad: 'Fiyatları denetle', etki: { enf: -1.5, buy: -.3, dovA: -5, oy: { isci: 1, tuccar: -1.4 } }, yon: [-.8, 0], sonuc: 'Etiketler donduruldu. Bazı mallar da vitrinden kayboldu.' },
+  { ad: 'Yatırımı hızlandır', etki: { but: -1, buy: .9, isz: -.1, dov: -60, huk: .7 }, yon: [-.3, .2], sonuc: 'Temel atma takvimi doldu.' }] },
+{ id: 'doviz', deste: 'hukumet', ad: 'Döviz arayışı', simge: 'dunya', bekle: 7, kosul: S => S.dov < 1500, metin: 'Merkez Bankası Başkanı önünüze ince bir dosya koydu. İnce olması iyiye işaret değil.', secenek: [
+  { ad: 'IMF ile masaya otur', etki: { dov: 380, but: 1, buy: -.7, abd: 4, huk: -1.4 }, yon: [1.2, -.2], sonuc: 'Niyet mektubu imzalandı. Şartlar gazetelere sızdı.' },
+  { ad: 'İşçi dövizine özel faiz ver', etki: { dovA: 13, but: -.4 }, sonuc: 'Gurbetçi kuyruğu bu defa banka önünde.' },
+  { ad: 'Arap ülkelerinden kredi iste', etki: { dov: 260, abd: -3, kay: -1 }, yon: [-.1, .5], sonuc: 'Çöl sıcağında uzun bir görüşme, serin bir imza.' }] },
+{ id: 'ortak', deste: 'hukumet', ad: 'Koalisyon yemeği', simge: 'kabine', bekle: 4, kosul: S => ortaklar(S).length > 0, metin: S => 'Ortakların durumu: ' + ortaklar(S).map(p => `${kisa(p)} ${Math.round(S.hukumet.sadakat[p])}/100`).join(', ') + '. Küçük kırgınlıklar büyümeden konuşmak gerek.', secenek: [
+  { ad: 'Dertlerini dinle', etki: { ortak: 8 }, sonuc: 'Üç saat konuştular, siz not aldınız.' },
+  { ad: 'Kadro ve ödenek ver', etki: { ortak: 16, but: -.5, dem: -2 }, sonuc: 'Genel müdürlük odalarında tabelalar değişti.' },
+  { ad: 'Protokolü hatırlat, sert çık', etki: { ortak: -6, mer: 6 }, sonuc: 'Grubunuz memnun. Ortak ise hesabı ödemeden kalktı.' }] },
+{ id: 'asayis', deste: 'hukumet', ad: 'Asayiş toplantısı', simge: 'kalkan', bekle: 5, metin: 'İçişleri Bakanlığında harita açık. Valiler telefonda, herkes sizden bir işaret bekliyor.', secenek: [
+  { ad: 'Silah toplama seferberliği', etki: { ger: -6, but: -.2, kay: -1 }, sonuc: 'Kamyonla silah toplandı. Kamyonla da kaldı.' },
+  { ad: 'Polisi yeniden eğit', etki: { ger: -3, dem: 3, but: -.3 }, yon: [-.2, -.2], sonuc: 'Yeni okul açıldı, eski alışkanlıklar direniyor.' },
+  { ad: 'Dernekleri kapat', etki: { ger: -7, dem: -7, ord: 4, oy: { genc: -1.4 } }, yon: [.6, .5], sonuc: 'Kapılara mühür vuruldu.' }] },
+{ id: 'ordu', deste: 'hukumet', ad: 'Millî Güvenlik Kurulu', simge: 'kalkan', bekle: 7, metin: S => `Komutanların tavrı ${S.ord > 60 ? 'rahat' : S.ord > 38 ? 'mesafeli' : 'soğuk'}. Kurul gündeminde iç güvenlik ve modernleşme var.`, secenek: [
+  { ad: 'Savunma ödeneğini artır', etki: { ord: 10, but: -.7 }, sonuc: 'Komutanlar teşekkür etti.' },
+  { ad: 'Terfi listesine karışma', etki: { ord: 6, dem: -1 }, sonuc: 'Teamül bozulmadı.' },
+  { ad: 'Sivil denetimi güçlendir', etki: { ord: -8, dem: 7 }, yon: [-.5, -.4], sonuc: 'Kurulda çay içilmedi.' }] },
+{ id: 'koylu', deste: 'hukumet', ad: 'Tarım desteği', simge: 'bugday', bekle: 7, metin: 'Tohum, gübre, mazot: hepsinin fiyatı arttı. Seçmenin yarıya yakını köyde.', secenek: [
+  { ad: 'Gübreye destek ver', etki: { but: -.5, oy: { koylu: 1.6 } }, sonuc: 'Torbalar kooperatiften dağıtıldı.' },
+  { ad: 'Kooperatifleri büyüt', etki: { but: -.3, oy: { koylu: 1.1, tuccar: -.7 } }, yon: [-.8, 0], sonuc: 'Aracının payı azaldı, sesi yükseldi.' },
+  { ad: 'Traktör kredisini aç', etki: { dov: -70, buy: .2, oy: { koylu: 1.5, tuccar: .4 } }, yon: [.4, .1], sonuc: 'Bayiler önünde sıra var.' }] },
+{ id: 'kadro', deste: 'hukumet', ad: 'Devlet kadroları', simge: 'kitap', bekle: 9, metin: 'Binlerce kadro boş. Partiniz "bizden olsun" diyor, bürokrasi "liyakat" diyor.', secenek: [
+  { ad: 'Partilileri yerleştir', etki: { mer: 7, kay: 2, dem: -5, oy: { memur: -1.6 } }, sonuc: 'Genel merkezin önündeki kuyruk eridi.' },
+  { ad: 'Sınavla al', etki: { dem: 4, mer: -4, oy: { memur: 1.7, genc: .7 } }, sonuc: 'Liste asıldı, itiraz eden çıkmadı.' }] },
+{ id: 'yatirim', deste: 'hukumet', ad: 'Temel atma töreni', simge: 'fabrika', bekle: 6, metin: 'Dört ilden heyet geldi, hepsi fabrika istiyor. Ödenek bir taneye ancak yeter.', secenek: [
+  { ad: 'Doğuya dokuma fabrikası', etki: { but: -.4, buy: .2, oy: { koylu: 1, isci: .7 } }, sonuc: 'Kurban kesildi, temel atıldı.' },
+  { ad: 'Batıda sanayi bölgesi', etki: { but: -.3, buy: .4, oy: { tuccar: 1.3, isci: .7 } }, yon: [.5, -.1], sonuc: 'Bacalar iki yıla kalmaz tüter.' },
+  { ad: 'Dördünün de temelini at', etki: { but: -.3, oy: { koylu: 1.4, esnaf: .8 }, dem: -2 }, sonuc: 'Dört tören, dört kurdele. Ödenek yine bir tane.' }] },
+/* ---- muhalefet ---- */
+{ id: 'gensoru', deste: 'muhalefet', ad: 'Gensoru', simge: 'kursu', bekle: 8, kosul: S => hukumetVar(S), metin: S => `${S.hukumet.ad} ${iktidarSandalye(S)} vekile dayanıyor. Düşürmek için 226 oy bulmalısınız. Önerge reddedilirse grubunuz yıpranır.`, secenek: [
+  { ad: 'Önergeyi ver, oylamaya git', etki: { kay: -1 }, sonuc: '', yap: (S, A) => A.oylamaBaslat(S, { tur: 'gensoru', sahibi: 'oyuncu', tutum: 'evet', hedef: 1 }) },
+  { ad: 'Şimdilik imza topla', etki: { kay: 2, il: { DP: 3, CGP: 3, MSP: 2 } }, sonuc: 'Defterde isimler çoğalıyor.' }] },
+{ id: 'kursu', deste: 'muhalefet', ad: 'Meclis kürsüsü', simge: 'megafon', bekle: 4, metin: 'Gündem dışı söz sırası sizde. On dakikanız, kalabalık bir basın locanız var.', secenek: [
+  { ad: 'Hayat pahalılığını anlat', etki: { oy: { isci: 1.1, memur: 1.1, esnaf: .7 }, huk: -.4 }, sonuc: 'Sıra kapakları iki dakika vuruldu.' },
+  { ad: 'Sokaktaki şiddeti sorgula', etki: { ger: -1, oy: { esnaf: 1.1, koylu: .7 }, huk: -.3 }, sonuc: 'İçişleri Bakanı cevap hakkı istedi.' },
+  { ad: 'Özgürlükleri savun', etki: { dem: 3, oy: { genc: 1.1, memur: .8 } }, yon: [-.6, -.7], sonuc: 'Tutanak kâtibi bile başını kaldırdı.' }] },
+{ id: 'golge', deste: 'muhalefet', ad: 'İktidara hazırlık', simge: 'kitap', bekle: 9, metin: 'Uzmanlarınız alternatif bir program üzerinde çalışıyor. Hangi alan öne çıksın?', secenek: [
+  { ad: 'Ekonomi programı', etki: { kay: -1, oy: { tuccar: 1.5, memur: 1.3, isci: .7 } }, sonuc: 'İstanbul ve Ankara\'da iki kalabalık toplantı.' },
+  { ad: 'Toplumsal barış programı', etki: { kay: -1, ger: -3, oy: { memur: 1, genc: .8 } }, sonuc: 'Barolardan ve odalardan destek geldi.' },
+  { ad: 'Köy kalkınma programı', etki: { kay: -1, oy: { koylu: 1.6 } }, sonuc: 'Muhtarlar metni satır satır tartıştı.' }] },
+{ id: 'kulis', deste: 'muhalefet', ad: 'Kulis çalışması', simge: 'el', bekle: 4, metin: 'Hükûmetler kulislerde kurulur, kulislerde yıkılır. Kimin masasına oturacaksınız?', secenek: S => Object.keys(S.iliski).filter(p => p !== 'BGS' && p !== 'TBP').sort((a, b) => S.sandalye[b] - S.sandalye[a]).slice(0, 4).map(p => ({ ad: `${PARTILER[p].ad} ile görüş`, etki: { il: { [p]: 9 } }, sonuc: `${PARTILER[p].lider} sizi kapıda karşıladı.` })) },
+{ id: 'mahkeme', deste: 'muhalefet', ad: 'Anayasa Mahkemesi', simge: 'terazi', bekle: 12, kosul: S => Object.values(S.yasalar).some(y => y.sahibi && y.sahibi !== S.parti), metin: 'Hükûmetin çıkardığı son yasalardan birinde usul hatası bulundu. Dava açma süresi bitmek üzere.', secenek: [
+  { ad: 'İptal davası aç', etki: { kay: -1, dem: 3, oy: { memur: 1 }, huk: -.4 }, sonuc: 'Mahkeme dosyayı esastan görüşmeye karar verdi.' },
+  { ad: 'Dosyayı pazarlıkta kullan', etki: { kay: 2, dem: -1 }, sonuc: 'Telefonlar kısa sürede çaldı.' }] },
+/* ---- dış ilişkiler ---- */
+{ id: 'abd', deste: 'dis', ad: 'Washington hattı', simge: 'dunya', bekle: 8, metin: S => `Amerika ile ilişkiler ${S.abd > 60 ? 'sıcak' : S.abd > 38 ? 'ılık' : 'soğuk'}. ${S.ambargo ? 'Silah ambargosu sürüyor.' : 'Üsler ve yardım konusu masada.'}`, secenek: [
+  { ad: 'Yakınlaş', etki: { abd: 9, ssc: -4, dov: 60 }, yon: [.7, -.1], sonuc: 'Büyükelçi akşam yemeğine kaldı.' },
+  { ad: 'Ambargoyu kaldırmaları için bastır', goster: S => S.ambargo > 0, kosul: S => S.abd >= 58, engel: 'Amerika ile ilişkinin en az 58 olması gerekir.', etki: { ambargo: 0, kay: -2, ord: 6, abd: 4, huk: 1.2 }, sonuc: 'Kongre az farkla oyladı: ambargo kalkıyor.' },
+  { ad: 'Üsleri pazarlık konusu yap', etki: { abd: -7, ssc: 4, oy: { genc: 1.2 }, ord: -1 }, yon: [-.8, .2], sonuc: 'Pentagon\'da ışıklar geç söndü.' }] },
+{ id: 'aet', deste: 'dis', ad: 'Ortak Pazar', simge: 'dunya', bekle: 9, metin: '"Onlar ortak, biz pazar" diyenler ile "Avrupa\'dan kopmayalım" diyenler karşı karşıya.', secenek: [
+  { ad: 'Uyum takvimini hızlandır', etki: { aet: 9, dovA: -3, oy: { tuccar: 1.2, esnaf: -.8 } }, yon: [.8, -.9], sonuc: 'Brüksel memnun.' },
+  { ad: 'İşçilere serbest dolaşım iste', etki: { aet: 2, oy: { isci: 1.2 } }, sonuc: 'Dosya kabul edildi, cevap gelmedi.' },
+  { ad: 'Yükümlülükleri dondur', etki: { aet: -11, dovA: 6, oy: { esnaf: 1.4, isci: .7 } }, yon: [-.6, .9], sonuc: 'Yerli sanayici rahatladı.' }] },
+{ id: 'yunan', deste: 'dis', ad: 'Atina ile temas', simge: 'gemi', bekle: 8, metin: S => `Ege'de gerginlik ${Math.round(S.yun)}/100. Kıta sahanlığı, hava sahası ve adalar dosyası açık.`, secenek: [
+  { ad: 'Zirve öner', etki: { yun: -11, aet: 3, abd: 3, kay: -1 }, yon: [0, -.4], sonuc: 'Brüksel\'de kısa bir zirve, uzun bir el sıkışma.' },
+  { ad: 'Lahey\'e birlikte gitmeyi öner', etki: { yun: -7, dem: 1, ord: -2 }, sonuc: 'Hukukçular haritaları açtı.' },
+  { ad: 'Donanmayı göster', etki: { yun: 10, ord: 5, huk: .7, aet: -3 }, sonuc: 'Tatbikat radyodan canlı anlatıldı.' }] },
+{ id: 'sovyet', deste: 'dis', ad: 'Moskova ile ticaret', simge: 'fabrika', bekle: 9, metin: 'Kuzey komşu ucuz kredi ve ağır sanayi tesisi öneriyor. Karşılığı narenciye, fındık ve biraz da iyi niyet.', secenek: [
+  { ad: 'Anlaşmayı genişlet', etki: { ssc: 10, abd: -5, buy: .3, dov: 80 }, yon: [-.7, -.1], sonuc: 'Gemiler dolusu portakal Odesa yolunda.' },
+  { ad: 'Yalnızca ticaret yap', etki: { ssc: 5, dovA: 3 }, sonuc: 'Siyaset konuşulmadı, fındık konuşuldu.' }] },
+{ id: 'arap', deste: 'dis', ad: 'Petrol diplomasisi', simge: 'petrol', bekle: 9, metin: 'Petrol faturasını hafifletmenin yolu Bağdat\'tan, Trablus\'tan ve Riyad\'dan geçiyor.', secenek: [
+  { ad: 'Boru hattını hızlandır', etki: { dovA: 13, but: -.4, kay: -1 }, sonuc: 'Kerkük\'ten Yumurtalık\'a ilk borular döşendi.' },
+  { ad: 'Vadeli petrol al', etki: { dov: 230, dovA: -3 }, yon: [0, .5], sonuc: 'Fatura gelecek seneye yazıldı.' },
+  { ad: 'İslam Konferansı\'na üst düzey katıl', etki: { dovA: 6, abd: -2, aet: -2, ord: -2, oy: { koylu: .6, esnaf: .6 } }, yon: [0, 1], sonuc: 'Aile fotoğrafında ön sıradaydınız.' }] },
+];
+export const KART = Object.fromEntries(KARTLAR.map(k => [k.id, k]));

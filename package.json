@@ -1,0 +1,1 @@
+{ "name": "ahdem-oyun", "private": true, "type": "module", "scripts": { "test": "node --test test/motor.test.js" } }

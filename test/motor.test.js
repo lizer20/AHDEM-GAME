@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as M from '../oyun/js/motor.js';
+import { SIRA, HIZIPLER, PARTILER, OYNANIR, ISTEK, BAKANLIKLAR } from '../oyun/js/partiler.js';
+import { YASALAR, YASA } from '../oyun/js/yasalar.js';
+import { OLAYLAR } from '../oyun/js/olaylar.js';
+import { KARTLAR } from '../oyun/js/kartlar.js';
+import { SONLAR, FOTO } from '../oyun/js/metinler.js';
+import { existsSync } from 'node:fs';
+import { botOyna } from './denge.js';
+
+const top = o => Object.values(o).reduce((a, b) => a + b, 0);
+test('1973 Meclisi 450 üyedir', () => {
+  assert.equal(SIRA.reduce((a, p) => a + PARTILER[p].sandalye, 0), 450);
+  for (const p in HIZIPLER) assert.equal(HIZIPLER[p].reduce((a, h) => a + h.sandalye, 0), PARTILER[p].sandalye);
+});
+test('Başlangıç oy oranları 1973 sonuçlarına uyar', () => {
+  const o = M.oyOrani(M.yeniOyun('CHP', 'normal', 1));
+  for (const p of SIRA) assert.ok(Math.abs(o[p] - PARTILER[p].oy) < .6, `${p}: ${o[p]}`);
+});
+test('Takvim doğru işler', () => { assert.equal(M.tarihYaz(0), 'Ekim 1973'); assert.equal(M.tarihYaz(9), 'Temmuz 1974'); assert.equal(M.tarihYaz(44), 'Haziran 1977'); });
+test('Seçim sistemi 450 sandalye dağıtır, millî bakiye küçüklere yarar', () => {
+  const oy = Object.fromEntries(SIRA.map(p => [p, PARTILER[p].oy])), a = M.sandalyeDagit(oy, false), b = M.sandalyeDagit(oy, true);
+  assert.equal(top(a), 450); assert.equal(top(b), 450); assert.ok(b.MHP > a.MHP && b.CHP < a.CHP);
+});
+test('Gensoru 226 ister, güvenoyu basit çoğunluk', () => {
+  for (let i = 0; i < 40; i++) {
+    const S = M.yeniOyun('AP', 'normal', i); S.hukumet = { ...S.hukumet, tur: 'kurulu', basbakan: 'CHP', uyeler: ['CHP', 'MSP'], sadakat: { CHP: 40, MSP: 5 + i } };
+    M.oylamaBaslat(S, { tur: 'gensoru', sahibi: 'oyuncu' }); const r = M.oyla(S);
+    assert.equal(r.gecti, r.evet >= 226); assert.equal(S.hukumet.tur === 'kurulu', !r.gecti); assert.equal(r.evet + r.hayir + r.cekimser + r.yok, 450);
+  }
+});
+test('CHP-MSP koalisyonu makul teklifle kurulabilir, boş teklifle kurulamaz', () => {
+  const S = M.yeniOyun('CHP', 'normal', 5); S.bosluk = 3; M.kurmaBaslat(S); M.kurmaUye(S, 'MSP');
+  assert.equal(M.kabulPuani(S, S.kurma, 'MSP').kabul, false);
+  for (const id of ['imamhatip', 'agirsanayi', 'ahlak']) M.maddeCevir(S, id);
+  assert.equal(M.kabulPuani(S, S.kurma, 'MSP').kabul, true, JSON.stringify(M.kabulPuani(S, S.kurma, 'MSP')));
+  assert.equal(M.kurmaTeklif(S).kabul, true); assert.equal(S.oylama.tur, 'guven');
+});
+test('İçerik tutarlı', () => {
+  for (const l of [OLAYLAR, KARTLAR, YASALAR]) assert.equal(new Set(l.map(x => x.id)).size, l.length);
+  for (const p in OYNANIR) for (const id of OYNANIR[p].program) assert.ok(YASA[id]);
+  const b = new Set(BAKANLIKLAR.map(x => x.id)); for (const p in ISTEK) for (const id of ISTEK[p]) assert.ok(b.has(id));
+  for (const u of Object.values(FOTO)) assert.ok(existsSync(new URL('../oyun/img/' + u, import.meta.url)));
+});
+test('Her olayda parasız kalınca da seçilebilir bir seçenek vardır', () => {
+  for (const p of ['CHP', 'AP', 'MSP']) for (const ik of [true, false]) {
+    const S = M.yeniOyun(p, 'normal', 3); S.kaynak = 0; const u = ik ? [p, 'CGP'] : ['DP', 'CGP'];
+    S.hukumet = { ...S.hukumet, tur: 'kurulu', basbakan: u[0], uyeler: u, sadakat: { CGP: 50, DP: 50 } }; S.bayrak = { kacan: 'CGP', tasari: 'af', aday: S.hukumet };
+    for (const o of OLAYLAR) assert.ok(M.secenekler(S, o).some(x => !x.engel), `${o.id} ${p} ${ik}`);
+  }
+});
+test('Kayıt ve yükleme aynı oyunu sürdürür', () => {
+  const S = M.yeniOyun('CHP', 'normal', 9); M.olaySec(S, 0); M.masayaDon(S); const K = JSON.parse(JSON.stringify(S));
+  M.ayBitir(S); M.ayBitir(K); assert.deepEqual(JSON.parse(JSON.stringify(S)), JSON.parse(JSON.stringify(K)));
+});
+test('180 oyun boyunca durum bozulmaz ve oyun biter', () => {
+  const denetle = S => {
+    assert.equal(top(S.sandalye), 450); assert.equal(S.bloklar.reduce((a, b) => a + b.n, 0), 450); assert.ok(S.bloklar.every(b => b.n >= 0));
+    for (const k of ['enf', 'buy', 'dov', 'ger', 'ord', 'dem', 'kaynak']) assert.ok(Number.isFinite(S[k]), k);
+    assert.ok(S.kaynak >= 0 && S.eylem >= 0); assert.ok(Math.abs(top(M.oyOrani(S)) - 100) < .01);
+  };
+  for (const p of ['CHP', 'AP', 'MSP']) for (const z of ['kolay', 'normal', 'zor']) for (let i = 0; i < 20; i++) { const S = botOyna(p, z, i * 101 + 1, i % 2 === 0, denetle); assert.ok(SONLAR[S.son.id]); assert.ok(S.son.puan >= 0 && S.son.puan <= 100); }
+});
