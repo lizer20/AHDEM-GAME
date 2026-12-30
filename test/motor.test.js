@@ -67,6 +67,16 @@ test('Süre dolunca görev sıradaki partiye geçer, hükûmet kurulunca biter',
   assert.equal(S.gorev.parti, 'AP');
 });
 test('Eski kayıt yeni kurallara taşınır', () => { const S = M.yeniOyun('CHP', 'normal', 4); delete S.gorev; delete S.arasi; S.kaynak = 15; S.ekran = { tur: 'masa' }; S.kuyruk = []; M.kayitUyarla(S); assert.equal(S.gorev.parti, 'CHP'); assert.equal(S.kaynak, 12); });
+test('Partisinden ayrı oy verenler sayılır, tahmin rastgeleliği bozmaz', () => {
+  let donen = 0, top = 0, icinde = 0; const n = 200;
+  for (let i = 0; i < n; i++) {
+    const S = M.yeniOyun('CHP', 'normal', i); M.oylamaBaslat(S, { tur: 'guven', sahibi: 'oyuncu', hukumet: { ad: 'x', basbakan: 'CHP', uyeler: ['CHP', 'MSP'], bakanlik: {}, protokol: [], sadakat: { MSP: 50 } } });
+    const once = JSON.stringify(S), t = M.oylamaTahmini(S); assert.equal(JSON.stringify(S), once);
+    const r = M.oyla(S); top += r.firarTop; donen += r.belirledi; icinde += r.evet >= t.alt && r.evet <= t.ust;
+  }
+  assert.ok(top / n > 25, 'firar ' + top / n); assert.ok(donen > 0, 'hiç belirleyici olmadı'); assert.ok(icinde / n > .72, 'aralık ' + icinde / n);
+  console.log('firar ort', top / n, 'belirleyici', donen / n, 'aralıkta', icinde / n);
+});
 test('Kalabalık grubu ikna etmek daha pahalıdır ve geri alınınca iade edilir', () => {
   const S = M.yeniOyun('CHP', 'normal', 4); S.kaynak = 5; M.oylamaBaslat(S, { tur: 'gensoru', sahibi: 'oyuncu' });
   const id = S.bloklar.find(b => b.parti === 'AP').id; M.iknaEt(S, id); assert.equal(S.kaynak, 2); M.iknaGeriAl(S, id); assert.equal(S.kaynak, 5);

@@ -12,9 +12,9 @@ export const tarihYaz = ay => { const t = tarih(ay); return `${AYLAR[t.ay]} ${t.
 export const ayNo = (yil, ay) => (yil - 1973) * 12 + (ay - 1) - 9; // ay: 1-12
 
 export const ZORLUKLAR = {
-  kolay: { ad: 'Kolay', aciklama: 'Üç hamle, bol siyasi güç, sabırlı ortaklar.', eylem: 3, carpan: .7, kaynak: 6, ortak: 4, oy: .55, asinma: 1.8, oynaklik: 17, kirmizi: 18, ikna: 17, bedel: 0, kisinti: 0 },
-  normal: { ad: 'Normal', aciklama: 'Siyasi güç kıt, ortaklar pazarlıkçı.', eylem: 2, carpan: 1.12, kaynak: 3, ortak: -6, oy: .38, asinma: 2.5, oynaklik: 19, kirmizi: 25, ikna: 13, bedel: 1, kisinti: 1 },
-  zor: { ad: 'Zor', aciklama: 'Kriz ağır, ortaklar alıngan, ordunun sabrı kısa.', eylem: 2, carpan: 1.4, kaynak: 2, ortak: -11, oy: .32, asinma: 3, oynaklik: 22, kirmizi: 30, ikna: 11, bedel: 1, kisinti: 1 },
+  kolay: { ad: 'Kolay', aciklama: 'Üç hamle, bol siyasi güç, sabırlı ortaklar.', eylem: 3, carpan: .7, kaynak: 6, ortak: 4, oy: .55, asinma: 1.8, oynaklik: 17, firar: .10, kirmizi: 18, ikna: 17, bedel: 0, kisinti: 0 },
+  normal: { ad: 'Normal', aciklama: 'Siyasi güç kıt, ortaklar pazarlıkçı.', eylem: 2, carpan: 1.12, kaynak: 3, ortak: -6, oy: .38, asinma: 2.5, oynaklik: 19, firar: .13, kirmizi: 25, ikna: 13, bedel: 1, kisinti: 1 },
+  zor: { ad: 'Zor', aciklama: 'Kriz ağır, ortaklar alıngan, ordunun sabrı kısa.', eylem: 2, carpan: 1.4, kaynak: 2, ortak: -11, oy: .32, asinma: 3, oynaklik: 22, firar: .16, kirmizi: 30, ikna: 11, bedel: 1, kisinti: 1 },
 };
 
 const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -226,9 +226,32 @@ export function blokTahmini(S, b, o = S.oylama) {
   const p = blokPuani(S, b, o), evet = 1 / (1 + Math.exp(-p / 8));
   return { puan: p, evet };
 }
-export function oylamaTahmini(S) {
-  let e = 0; for (const b of S.bloklar) e += b.n * .95 * blokTahmini(S, b).evet;
-  return Math.round(e);
+// Bir grupta partisinden ayrı oy vereceklerin payı. Hükûmet sıralarında, gönülsüz gruplarda ve gergin günlerde artar; ikna azaltır
+function firarPayi(S, b, o, hava, r) {
+  if (b.parti === 'BGS' || b.n < 2) return 0;
+  const huk = o.tur === 'guven' ? o.hukumet : S.hukumet, uye = huk.uyeler.includes(b.parti);
+  const bagli = b.parti === S.parti ? b.sadakat : uye ? huk.sadakat[b.parti] ?? 60 : 60;
+  const f = ZORLUKLAR[S.zorluk].firar * (uye ? 1.25 * hava : .8) + Math.max(-.05, (58 - bagli) * .0035) + (r - .5) * .16;
+  return sinirla(f * (1 - .35 * (o.ikna[b.id] || 0)), 0, .42);
+}
+function oySay(S, o, r) {
+  const dokum = [], hava = .4 + r() * 1.3; let evet = 0, hayir = 0, cekimser = 0, yok = 0;
+  for (const b of S.bloklar) {
+    if (!b.n) continue;
+    const { puan } = blokTahmini(S, b, o), x0 = 1 / (1 + Math.exp(-(puan + (r() + r() - 1) * 7) / 8)), f = firarPayi(S, b, o, hava, r()), x = x0 * (1 - f) + (1 - x0) * f;
+    const y = Math.min(b.n, Math.round(b.n * (.02 + r() * .05))), hazir = b.n - y;
+    const c = Math.round(hazir * (1 - Math.abs(2 * x - 1)) * .22), e = Math.round((hazir - c) * x), h = hazir - c - e;
+    evet += e; hayir += h; cekimser += c; yok += y;
+    dokum.push({ id: b.id, parti: b.parti, ad: b.ad, evet: e, hayir: h, cekimser: c, yok: y });
+  }
+  return { evet, hayir, cekimser, yok, gecti: gectiMi(o, evet, hayir), dokum };
+}
+const gectiMi = (o, evet, hayir) => o.tur === 'gensoru' ? evet >= 226 : evet > hayir;
+// Oylamayı oyunun rastgeleliğine dokunmadan çok kez dener; kabul oyunun olası aralığını ve geçme ihtimalini verir
+export function oylamaTahmini(S, o = S.oylama) {
+  let t = 7; const r = () => { t = (t + 0x6D2B79F5) | 0; let x = Math.imul(t ^ (t >>> 15), 1 | t); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  const N = 240, l = []; let g = 0; for (let i = 0; i < N; i++) { const s = oySay(S, o, r); l.push(s.evet); g += s.gecti; }
+  l.sort((a, b) => a - b); return { alt: l[Math.floor(N * .08)], orta: l[N / 2], ust: l[Math.floor(N * .92)], ihtimal: g / N };
 }
 // Kalabalık grubu ikna etmek daha pahalıdır
 export const iknaBedeli = (S, id) => { const n = S.bloklar.find(b => b.id === id).n; return n > 80 ? 3 : n > 30 ? 2 : 1; };
@@ -243,18 +266,12 @@ export function iknaGeriAl(S, blokId) {
   o.ikna[blokId]--; S.kaynak += iknaBedeli(S, blokId); return true;
 }
 export function oyla(S) {
-  const o = S.oylama, dokum = [];
-  let evet = 0, hayir = 0, cekimser = 0, yok = 0;
-  for (const b of S.bloklar) {
-    if (!b.n) continue;
-    const { puan } = blokTahmini(S, b, o), x = 1 / (1 + Math.exp(-(puan + gurultu(S, 7)) / 8));
-    const y = Math.min(b.n, Math.round(b.n * (.02 + rast(S) * .05))), hazir = b.n - y;
-    const c = Math.round(hazir * (1 - Math.abs(2 * x - 1)) * .22), e = Math.round((hazir - c) * x), h = hazir - c - e;
-    evet += e; hayir += h; cekimser += c; yok += y;
-    dokum.push({ id: b.id, parti: b.parti, ad: b.ad, evet: e, hayir: h, cekimser: c, yok: y });
-  }
-  const gecti = o.tur === 'gensoru' ? evet >= 226 : evet > hayir;
-  o.sonuc = { evet, hayir, cekimser, yok, gecti, dokum };
+  const o = S.oylama; o.sonuc = oySay(S, o, () => rast(S));
+  // Partisinin çoğunluğundan ayrı oy verenler ve onlar partileriyle kalsaydı ne olacağı
+  const pt = {}, firar = {}; let e2 = 0, h2 = 0, top = 0;
+  for (const d of o.sonuc.dokum) { const x = pt[d.parti] ??= [0, 0]; x[0] += d.evet; x[1] += d.hayir; }
+  for (const p in pt) { const [e, h] = pt[p]; if (p === 'BGS') { e2 += e; h2 += h; continue; } if (e > h) e2 += e + h; else h2 += e + h; const n = Math.min(e, h); if (n) { firar[p] = n; top += n; } }
+  o.sonuc.firar = firar; o.sonuc.firarTop = top; o.sonuc.belirledi = gectiMi(o, e2, h2) !== o.sonuc.gecti;
   S.ekran = { tur: 'oylamaSonuc' };
   oylamaIsle(S, o);
   return o.sonuc;
@@ -275,7 +292,7 @@ function oylamaIsle(S, o) {
       haber(S, `${y.ad} kabul edildi (${sayi}).`, 'yasa');
     } else {
       S.reddedilen[y.id] = S.ay;
-      if (o.sahibi === 'oyuncu') etkiUygula(S, { kay: -1, mer: -2 });
+      if (o.sahibi === 'oyuncu') { etkiUygula(S, { kay: -1, mer: -2 }); if (iktidarda(S)) etkiUygula(S, { ortak: -6 }); }
       haber(S, `${y.ad} reddedildi (${sayi}).`, 'kotu');
     }
   } else if (o.tur === 'butce') {
@@ -517,8 +534,8 @@ function olaylariTopla(S) {
     const kacan = ortaklar(S).find(p => S.hukumet.sadakat[p] < 20);
     if (kacan) { S.bayrak.kacan = kacan; q.push('ortak_cekildi'); }
     else if (iktidarda(S)) {
-      const g = (S.enf - 18) * .006 + (S.ger - 45) * .003 + Math.max(0, 230 - iktidarSandalye(S)) * .003;
-      if (S.ay - S.hukumet.ay > 3 && !S.bekle.gensoru && rast(S) < g) { S.bekle.gensoru = 6; q.push('gensoru_geldi'); }
+      const g = (S.enf - 18) * .006 + (S.ger - 45) * .003 + Math.max(0, 240 - iktidarSandalye(S)) * .004 + .05;
+      if (S.ay - S.hukumet.ay > 2 && !S.bekle.gensoru && rast(S) < g) { S.bekle.gensoru = 5; q.push('gensoru_geldi'); }
     } else {
       const zayif = S.hukumet.uyeler.filter(p => p !== S.hukumet.basbakan).find(p => (S.hukumet.sadakat[p] ?? 60) < 26);
       if (zayif && rast(S) < .4) { haber(S, `${PARTILER[zayif].ad} ortaklıktan ayrıldı. ${S.hukumet.ad} istifa etti.`, 'hukumet'); hukumetDussun(S); q.push('hukumet_dustu'); }

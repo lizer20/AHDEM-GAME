@@ -44,7 +44,7 @@ export function botOyna(parti, zorluk, tohum, usta = true, denetle) {
       if (S.eylem < 1) { M.ayBitir(S); continue; }
       if (!M.hukumetVar(S) && S.kaynak >= M.teklifBedeli(S) && (M.gorevBende(S) || parti === 'MSP') && (usta || r() < .3) && S.sonTeklif !== S.ay) { S.sonTeklif = S.ay; M.kurmaBaslat(S); continue; }
       const y = [...S.hukumet.protokol.filter(m => !m.durum).map(m => m.id), ...OYNANIR[parti].program].map(id => YASA[id]).find(y => !M.yasaDurumu(S, y).kapali);
-      if (M.iktidarda(S) && y && (usta || r() < .2)) { M.yasaTeklif(S, y.id); if (usta && M.oylamaTahmini(S) < 195) { M.oylamaVazgec(S); S.bekle.yasa = 1; } continue; }
+      if (M.iktidarda(S) && y && (usta || r() < .2)) { M.yasaTeklif(S, y.id); if (usta && M.oylamaTahmini(S).ihtimal < .4) { M.oylamaVazgec(S); S.bekle.yasa = 1; } continue; }
       const d = M.desteler(S).filter(d => d.sayi); if (S.el.length < 3 && d.length) M.kartCek(S, d[Math.floor(r() * d.length)].id);
       if (S.danisman === 0) { const l = M.danismanlar(S); if (M.danismanSec(S, l[Math.floor(r() * l.length)].id, 0)) continue; }
       if (S.el.length) M.kartAc(S, S.el[Math.floor(r() * S.el.length)]); else M.ayBitir(S);
