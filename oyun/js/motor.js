@@ -659,12 +659,12 @@ export function olaySec(S, i) {
 /* ---------------- kartlar ---------------- */
 export function kartUygun(S, k, eldeki) {
   if (!k || S.bekle['k_' + k.id] || (!eldeki && S.el.includes(k.id))) return false;
-  if (k.deste === 'hukumet' && !iktidarda(S)) return false;
-  if (k.deste === 'muhalefet' && iktidarda(S)) return false;
+  if ((k.deste === 'hukumet' || k.deste === 'dis') && !iktidarda(S)) return false;
+  if ((k.deste === 'muhalefet' || k.deste === 'dismuh') && iktidarda(S)) return false;
   if (k.p && !k.p.includes(S.parti)) return false;
   return !k.kosul || !!k.kosul(S);
 }
-export const desteler = S => ['parti', iktidarda(S) ? 'hukumet' : 'muhalefet', 'dis'].map(d => ({ id: d, sayi: KARTLAR.filter(k => k.deste === d && kartUygun(S, k)).length }));
+export const desteler = S => ['parti', iktidarda(S) ? 'hukumet' : 'muhalefet', iktidarda(S) ? 'dis' : 'dismuh'].map(d => ({ id: d, sayi: KARTLAR.filter(k => k.deste === d && kartUygun(S, k)).length }));
 export const EL_SINIRI = 4;
 export function kartCek(S, deste) {
   if (S.el.length >= EL_SINIRI) return false;
@@ -684,7 +684,8 @@ export function kartSec(S, i) {
   secenekUygula(S, x, k, 'kart'); return true;
 }
 export function kartKapat(S) { if (S.ekran?.tur === 'kart') S.ekran = { tur: 'masa' }; } // hamle harcamadan ele geri döner
-export const danismanlar = S => DANISMANLAR[S.parti];
+// Devlet yetkisi isteyen görevler (iktidar: 1) yalnızca hükûmetteyken, karşılıkları (muhalefet: 1) dışarıdayken görünür.
+export const danismanlar = S => DANISMANLAR[S.parti].map(d => ({ ...d, eylemler: d.eylemler.filter(x => iktidarda(S) ? !x.muhalefet : !x.iktidar) }));
 export function danismanAc(S, id) { if (!danismanlar(S).some(d => d.id === id)) return false; S.ekran = { tur: 'danisman', id }; return true; }
 export function danismanSec(S, id, i) {
   const d = danismanlar(S).find(d => d.id === id), e = d?.eylemler[i]; if (!e || S.danisman > 0 || (e.etki.kay < 0 && S.kaynak < -e.etki.kay)) return false;

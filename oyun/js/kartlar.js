@@ -1,4 +1,4 @@
-// Kartlar. deste: parti | hukumet | muhalefet | dis. bekle: yeniden çıkana kadar geçecek ay.
+// Kartlar. deste: parti | hukumet ve dis (yalnızca iktidar) | muhalefet ve dismuh (yalnızca muhalefet). bekle: yeniden çıkana kadar geçecek ay.
 import { ortaklar, hukumetVar, oyuncuHizipleri, iktidarSandalye } from './motor.js';
 import { PARTILER } from './partiler.js';
 const kisa = p => PARTILER[p].kisa;
@@ -102,7 +102,32 @@ export const KARTLAR = [
 { id: 'mahkeme', deste: 'muhalefet', ad: 'Anayasa Mahkemesi', simge: 'terazi', bekle: 12, kosul: S => Object.values(S.yasalar).some(y => y.sahibi && y.sahibi !== S.parti), metin: 'Hükûmetin çıkardığı son yasalardan birinde usul hatası bulundu. Dava açma süresi bitmek üzere.', secenek: [
   { ad: 'İptal davası aç', etki: { kay: -1, dem: 3, oy: { memur: 1 }, huk: -.4 }, sonuc: 'Mahkeme dosyayı esastan görüşmeye karar verdi.' },
   { ad: 'Dosyayı pazarlıkta kullan', etki: { kay: 2, dem: -1 }, sonuc: 'Telefonlar kısa sürede çaldı.' }] },
-/* ---- dış ilişkiler ---- */
+/* ---- dış siyaset, muhalefet: söz söyler, imza atmaz ---- */
+{ id: 'm_abd', deste: 'dismuh', ad: 'Üsler tartışması', simge: 'dunya', bekle: 8, metin: S => S.ambargo ? 'Silah ambargosu sürüyor, meydanlarda üsler konuşuluyor. Masada siz yoksunuz ama mikrofon sizde.' : 'Amerikan üsleri yine gündemde. Pazarlığı hükûmetler yapar, muhalefete hesap sormak düşer.', secenek: [
+  { ad: 'Üslerin hesabını sor', etki: { oy: { genc: 1.2, isci: .7 }, abd: -2, huk: -.3, ord: -1 }, yon: [-.6, .1], sonuc: 'Soru önergeniz Meclis\'e sunuldu, büyükelçilik bir nüshasını istedi.' },
+  { ad: 'Büyükelçiyle görüş', etki: { kay: 2, abd: 2, oy: { genc: -.7 } }, yon: [.5, -.1], sonuc: 'Çay içildi, nezaketle dinlendiniz, hiçbir şey imzalanmadı.' },
+  { ad: 'Ortak tutuma destek ver', etki: { huk: .4, ord: 1, mer: -2, il: { CHP: 3, AP: 3, CGP: 2 } }, sonuc: 'Dış politikada tek ses çağrınız alkışlandı, kendi grubunuz alkışı kısa tuttu.' }] },
+{ id: 'm_aet', deste: 'dismuh', ad: 'Ortak Pazar kürsüsü', simge: 'kursu', bekle: 9, metin: 'Ortak Pazar takvimi yine tartışmada. Kürsü boş, broşürler hazır.', secenek: [
+  { ad: 'Yerli sanayiyi savun', etki: { oy: { esnaf: 1.4, isci: .7, tuccar: -.8 }, aet: -2, huk: -.3 }, yon: [-.5, .6], sonuc: 'Küçük atölyeler konuşmanızı duvara astı.' },
+  { ad: 'Avrupalı kardeş partilerle buluş', etki: { kay: -1, aet: 2, dem: 1, oy: { tuccar: 1.2, memur: .8 } }, yon: [.3, -.7], sonuc: 'Brüksel\'de dosyalar, İstanbul\'da fotoğraflar çoğaldı.' },
+  { ad: 'Genel görüşme iste', etki: { kay: 2, huk: -.3, il: { MSP: 2, DP: 2, CGP: 2 } }, sonuc: 'Önerge gündeme alınmayı beklerken kulisler hareketlendi.' }] },
+{ id: 'm_yunan', deste: 'dismuh', ad: 'Ege genel görüşmesi', simge: 'gemi', bekle: 8, metin: S => `Ege'de gerginlik ${Math.round(S.yun)}/100. Kıta sahanlığı ve hava sahası konusunda grubunuz sizden söz bekliyor.`, secenek: [
+  { ad: 'Yumuşaklığı sert eleştir', etki: { yun: 3, ger: 1, huk: -.4, oy: { koylu: .7, esnaf: .7, genc: .7 } }, yon: [.2, .7], sonuc: 'Konuşmanız Atina gazetelerine de manşet oldu.' },
+  { ad: 'Yunan muhataplarla görüş', etki: { kay: -1, yun: -3, aet: 2, oy: { memur: 1.2, tuccar: .7, koylu: -.6 } }, yon: [0, -.7], sonuc: 'İki taraf da görüşmenin yararlı olduğunu, bağlayıcı olmadığını açıkladı.' },
+  { ad: 'Genel görüşme iste', etki: { dem: 1, kay: 1, mer: 2, huk: -.2 }, sonuc: 'Kıta sahanlığı ilk kez bazı sıralarda haritadan arandı.' }] },
+{ id: 'm_kibris', deste: 'dismuh', ad: 'Kıbrıs dosyası', simge: 'ada', bekle: 9, kosul: S => S.kibris !== 'gergin', metin: 'Kıbrıs meselesi henüz kapanmadı. Ankara ne yapacağını tartışıyor, siz de ne diyeceğinizi.', secenek: [
+  { ad: 'Millî davada destek ver', etki: { huk: .4, ord: 2, mer: -1, il: { CHP: 3, AP: 3, MSP: 3 } }, sonuc: 'Parti farkı gözetmediğinizi açıkladınız, basın bunu haber saydı.' },
+  { ad: 'Diplomasi eksiğini eleştir', etki: { huk: -.5, ord: -1, oy: { memur: 1.4, genc: .7 } }, yon: [-.2, -.5], sonuc: 'Kürsüde harita açtınız, hükûmet sıralarından itiraz yükseldi.' },
+  { ad: 'Adadaki Türklere heyet gönder', etki: { kay: -1, mer: 2, oy: { koylu: .8, esnaf: .8, genc: .5 } }, yon: [0, .4], sonuc: 'Heyetiniz Lefkoşa\'dan selam ve uzun bir ihtiyaç listesiyle döndü.' }] },
+{ id: 'm_gurbet', deste: 'dismuh', ad: 'Gurbetçilerle buluşma', simge: 'bavul', bekle: 10, metin: 'Almanya\'daki işçiler bir salon tutmuş. Dertleri pasaport, gümrük, okul ve döviz; beklentileri büyük.', secenek: [
+  { ad: 'Salon salon dolaş', etki: { kay: -2, oy: { isci: 1.6, koylu: 1 } }, sonuc: 'Köye yazılan mektuplarda adınız geçti.' },
+  { ad: 'Bağış ve aidat topla', etki: { kay: 2, mer: 1, oy: { isci: -.6 } }, sonuc: 'Kasaya mark girdi, soru cevap kısmı kısa tutuldu.' },
+  { ad: 'Alman sendikalarıyla görüş', etki: { kay: -1, aet: 2, oy: { isci: 1.1, memur: .6, tuccar: -.6 } }, yon: [-.6, -.2], sonuc: 'Frankfurt\'ta iki tercümanla uzun bir toplantı. Dertler bu defa Almanca da anlatıldı.' }] },
+{ id: 'm_petrol', deste: 'dismuh', ad: 'Petrol faturası', simge: 'petrol', bekle: 9, metin: S => S.petrol ? 'Petrol pahalandı, benzin kuyruğunda herkesin bir fikri var. Sizinkini de soruyorlar.' : 'Devletin dışarıdan alımları kabarıyor, petrol faturası başta. Kürsü için hazır malzeme.', secenek: [
+  { ad: 'Alım politikasını eleştir', etki: { huk: -.5, oy: { esnaf: 1.1, memur: .9, koylu: .7 } }, sonuc: 'Rakamlarınız manşete çıktı, küsuratı tartışıldı.' },
+  { ad: 'Yerli kaynak kampanyası aç', etki: { kay: -1, oy: { isci: 1.2, genc: 1.1, tuccar: -.8 } }, yon: [-.7, .2], sonuc: '"Kendi petrolümüz" afişleri asıldı, kuyu sayısı aynı kaldı.' },
+  { ad: 'Arap elçilerini ziyaret et', etki: { kay: 2, abd: -1, oy: { memur: -.6 } }, yon: [0, .7], sonuc: 'Kahveler acıydı, iyi dilekler boldu.' }] },
+/* ---- dış ilişkiler, yalnızca hükûmet ---- */
 { id: 'abd', deste: 'dis', ad: 'Washington hattı', simge: 'dunya', bekle: 8, metin: S => `Amerika ile ilişkiler ${S.abd > 60 ? 'sıcak' : S.abd > 38 ? 'ılık' : 'soğuk'}. ${S.ambargo ? 'Silah ambargosu sürüyor.' : 'Üsler ve yardım konusu masada.'}`, secenek: [
   { ad: 'Yakınlaş', etki: { abd: 9, ssc: -4, dov: 60 }, yon: [.7, -.1], sonuc: 'Büyükelçi akşam yemeğine kaldı.' },
   { ad: 'Ambargoyu kaldırmaları için bastır', goster: S => S.ambargo > 0, kosul: S => S.abd >= 58, engel: 'Amerika ile ilişkinin en az 58 olması gerekir.', etki: { ambargo: 0, kay: -2, ord: 6, abd: 4, huk: 1.2 }, sonuc: 'Kongre az farkla oyladı: ambargo kalkıyor.' },

@@ -3,6 +3,7 @@ import * as M from './motor.js';
 import { PARTILER, SIRA, OYNANIR, KESIMLER, BAKANLIKLAR, ISTEK } from './partiler.js';
 import { YASALAR, YASA } from './yasalar.js';
 import { OLAY } from './olaylar.js';
+import { OLAY_FOTO } from './olayfoto.js';
 import { KART } from './kartlar.js';
 import { simge } from './simgeler.js';
 import { muzikBaslat, sesDugmesi } from './ses.js';
@@ -22,7 +23,7 @@ const dugme = (e, ic, o = {}) => `<button type="button" class="${o.s || 'dugme'}
 /* ---------- kayıt ---------- */
 function yuvayaYaz(n, durum) { try { localStorage.setItem(KAYIT + n, JSON.stringify({ ...durum, kayitZamani: Date.now() })); return true; } catch { return false; } }
 function kaydet() { if (S && yuva) yuvayaYaz(yuva, S); }
-function yukle(n) { try { const k = JSON.parse(localStorage.getItem(KAYIT + n)); return k && k.surum === M.SURUM ? k : null; } catch { return null; } }
+function yukle(n) { try { const k = JSON.parse(localStorage.getItem(KAYIT + n)); if (!k || k.surum !== M.SURUM) return null; k.el = (k.el || []).filter(id => KART[id] && M.kartUygun(k, KART[id], true)); return k; } catch { return null; } }
 function sil(n) { try { localStorage.removeItem(KAYIT + n); } catch { /* */ } }
 (() => { // tek kayıtlı ilk sürümden kalan oyunu 1. yuvaya taşı
   try { const e = localStorage.getItem(ESKI); if (e && !localStorage.getItem(KAYIT + 1)) { localStorage.setItem(KAYIT + 1, e); localStorage.removeItem(ESKI); } } catch { /* */ }
@@ -156,14 +157,15 @@ function pAnket() {
 const pGunluk = () => `<h3>Günlük</h3><ol class="gunluk">${S.gunluk.map(g => `<li class="${g.tur}"><span>${M.tarihYaz(g.ay)}</span>${yaz(g.metin)}</li>`).join('') || '<li>Henüz kayda değer bir şey olmadı.</li>'}</ol>`;
 
 /* ---------- orta alan ---------- */
-function gazete(ust, baslik, govde, sim, kisi, alt = '') {
+const olayFoto = o => o ? `<figure class="olay-foto"><div class="foto"><img src="img/olay/${o.dosya}" alt="${yaz(o.ne)}"></div><figcaption>${yaz(o.ne)}</figcaption></figure>` : '';
+function gazete(ust, baslik, govde, sim, kisi, alt = '', resim = '') {
   return `<article class="gazete"><header><div class="logo-g">BAŞKENT POSTASI</div><div class="kunye"><span>${M.tarihYaz(S.ay)}</span><span>Bağımsız siyasî gazete</span><span>${S.ay < 14 ? '100' : S.ay < 30 ? '150' : '250'} kuruş</span></div></header>
-  <p class="spot">${yaz(ust)}</p><h2 tabindex="-1">${yaz(baslik)}</h2><div class="g-govde">${kisi ? foto(kisi, sim, 'klise') : `<span class="klise-s">${simge(sim)}</span>`}<div>${govde}</div></div>${alt}</article>`;
+  <p class="spot">${yaz(ust)}</p><h2 tabindex="-1">${yaz(baslik)}</h2>${resim}<div class="g-govde${resim ? ' resimli' : ''}">${resim ? '' : kisi ? foto(kisi, sim, 'klise') : `<span class="klise-s">${simge(sim)}</span>`}<div>${govde}</div></div>${alt}</article>`;
 }
 const secenekListe = (l, e) => `<div class="secenekler">${l.map((x, i) => `<button type="button" class="secenek" data-e="${e}" data-d="${i}"${x.engel ? ' disabled' : ''}><b>${yaz(x.ad)}</b>${etkiRozet(x.etki)}${x.engel ? `<small>${yaz(x.engel)}</small>` : ''}</button>`).join('')}</div>`;
 function eOlay() {
   const o = OLAY[S.ekran.id], ki = { rakip_hukumet: S.bayrak.aday && P(S.bayrak.aday.basbakan).lider, ktfd: 'Rauf Denktaş', gorev_verildi: 'Fahri Korutürk' }[o.id];
-  return gazete(cagir(o.ust), cagir(o.ad), `<p>${yaz(cagir(o.metin))}</p>`, o.simge, ki && FOTO[ki] ? ki : null) + secenekListe(M.secenekler(S, o), 'olay');
+  return gazete(cagir(o.ust), cagir(o.ad), `<p>${yaz(cagir(o.metin))}</p>`, o.simge, ki && FOTO[ki] ? ki : null, '', olayFoto(OLAY_FOTO[o.id])) + secenekListe(M.secenekler(S, o), 'olay');
 }
 function eSonuc() {
   const e = S.ekran;
@@ -173,7 +175,7 @@ function eKart() {
   const k = KART[S.ekran.id];
   return `<div class="kutu"><div class="kart-bas"><span class="klise-s">${simge(k.simge)}</span><div><h2 tabindex="-1">${yaz(cagir(k.ad))}</h2><p>${yaz(cagir(k.metin))}</p></div></div></div>${secenekListe(M.secenekler(S, k), 'kartSec')}<div class="alt-d">${dugme('kartKapat', 'Kartı elinde tut', { s: 'dugme ince' })}${dugme('kartAt', 'Kartı at', { s: 'dugme ince', d: k.id })}</div>`;
 }
-const DESTE = { parti: ['Parti işleri', 'el'], hukumet: ['Hükûmet işleri', 'kabine'], muhalefet: ['Muhalefet', 'megafon'], dis: ['Dış ilişkiler', 'dunya'] };
+const DESTE = { parti: ['Parti işleri', 'el'], hukumet: ['Hükûmet işleri', 'kabine'], muhalefet: ['Muhalefet', 'megafon'], dis: ['Dış ilişkiler', 'dunya'], dismuh: ['Dış siyaset', 'dunya'] };
 function eMasa() {
   const huk = M.hukumetVar(S), ik = M.iktidarda(S), bitti = S.eylem < 1, elDolu = S.el.length >= M.EL_SINIRI, g = S.gorev, bende = M.gorevBende(S), gucsuz = S.kaynak < M.teklifBedeli(S);
   return `<div class="kutu masa-ust"><div class="masa-meclis">${meclis(partiGruplari(huk ? S.hukumet.uyeler : null), huk ? M.iktidarSandalye(S) : '450', huk ? 'hükûmet sandalyesi' : 'hükûmet yok')}</div>

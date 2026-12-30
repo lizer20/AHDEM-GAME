@@ -114,26 +114,35 @@ export const ILISKILER = {
 export const DANISMANLAR = {
   CHP: [
     { id: 'gunes', ad: 'Turan Güneş', gorev: 'Dış siyaset', simge: 'dunya', eylemler: [
-      { ad: 'Batı başkentlerini dolaşsın', etki: { abd: 6, aet: 6 }, sonuc: 'Heyet Washington ve Brüksel\'den ılık karşılıklarla döndü.' },
-      { ad: 'Kıbrıs dosyasını hazırlasın', etki: { yun: -5, dem: 1, kay: 1 }, sonuc: 'Dosya hazır. Dışişleri artık masaya daha güçlü oturuyor.' }] },
+      { muhalefet: 1, ad: 'Avrupa\'daki kardeş partilerle görüşsün', etki: { aet: 3, kay: 1 }, sonuc: 'Bonn ve Stockholm\'de kapılar açıldı. İmza yok, dostluk var.' },
+      { muhalefet: 1, ad: 'Dış siyaset raporu yazsın', etki: { kay: -1, huk: -.3, oy: { memur: 1.4, genc: .6 } }, sonuc: 'Rapor basına dağıtıldı. Dışişleri koridorlarında elden ele dolaştı.' },
+      { iktidar: 1, ad: 'Batı başkentlerini dolaşsın', etki: { abd: 6, aet: 6 }, sonuc: 'Heyet Washington ve Brüksel\'den ılık karşılıklarla döndü.' },
+      { iktidar: 1, ad: 'Kıbrıs dosyasını hazırlasın', etki: { yun: -5, dem: 1, kay: 1 }, sonuc: 'Dosya hazır. Dışişleri artık masaya daha güçlü oturuyor.' }] },
     { id: 'baykal', ad: 'Deniz Baykal', gorev: 'Maliye', simge: 'para', eylemler: [
-      { ad: 'Bütçe disiplini çalışsın', etki: { but: .8, enf: -.6, oy: { memur: -.8 } }, yon: [.4, 0], sonuc: 'Harcamalar gözden geçirildi, bazı kalemler kısıldı.' },
-      { ad: 'Vergi kaçağının üstüne gitsin', etki: { but: .6, oy: { tuccar: -1.5, isci: .8 } }, yon: [-.7, 0], sonuc: 'Denetim ekipleri büyük şehirlere dağıldı.' }] },
+      { muhalefet: 1, ad: 'Bütçeyi satır satır incelesin', etki: { huk: -.4, oy: { memur: 1.2, esnaf: .6 } }, sonuc: 'Komisyonda sorduğu sorular ertesi gün gazetelerin ekonomi sayfasındaydı.' },
+      { muhalefet: 1, ad: 'Alternatif vergi programı hazırlasın', etki: { kay: -1, oy: { isci: 1.3, memur: .8, tuccar: -.6 } }, sonuc: 'Broşür kısa, rakamlar uzun. Sendikalar ilgiyle okudu.' },
+      { iktidar: 1, ad: 'Bütçe disiplini çalışsın', etki: { but: .8, enf: -.6, oy: { memur: -.8 } }, yon: [.4, 0], sonuc: 'Harcamalar gözden geçirildi, bazı kalemler kısıldı.' },
+      { iktidar: 1, ad: 'Vergi kaçağının üstüne gitsin', etki: { but: .6, oy: { tuccar: -1.5, isci: .8 } }, yon: [-.7, 0], sonuc: 'Denetim ekipleri büyük şehirlere dağıldı.' }] },
     { id: 'eyuboglu', ad: 'Orhan Eyüboğlu', gorev: 'Parti örgütü', simge: 'el', eylemler: [
       { ad: 'Hizipleri barıştırsın', etki: { mer: 7 }, sonuc: 'Uzun gecelerin ardından grup toplantısı sakin geçti.' },
       { ad: 'Aidatları toplasın', etki: { kay: 2 }, sonuc: 'İl örgütlerinden gelen para kasaya girdi.' }] },
     { id: 'isik', ad: 'Hasan Esat Işık', gorev: 'Millî savunma', simge: 'kalkan', eylemler: [
-      { ad: 'Komutanlarla temas kursun', etki: { ord: 8, kay: -1 }, sonuc: 'Görüşmeler nezaket içinde geçti, kuşkular bir ölçüde dağıldı.' }] },
+      { muhalefet: 1, ad: 'Emekli komutanlarla görüşsün', etki: { ord: 3, kay: -1 }, sonuc: 'Eski silah arkadaşları partiyi dikkatle dinledi.' },
+      { iktidar: 1, ad: 'Komutanlarla temas kursun', etki: { ord: 8, kay: -1 }, sonuc: 'Görüşmeler nezaket içinde geçti, kuşkular bir ölçüde dağıldı.' }] },
     { id: 'topuz', ad: 'Ali Topuz', gorev: 'İstanbul örgütü', simge: 'fabrika', eylemler: [
       { ad: 'Gecekondularda çalışsın', etki: { oy: { isci: 1.6, genc: .8 }, kay: -1 }, sonuc: 'Mahalle toplantıları doldu taştı.' }] },
   ],
   AP: [
     { id: 'caglayangil', ad: 'İhsan Sabri Çağlayangil', gorev: 'Dış siyaset', simge: 'dunya', eylemler: [
-      { ad: 'Washington\'la konuşsun', etki: { abd: 9, ssc: -2 }, sonuc: 'Eski dostluklar tazelendi, kapılar aralandı.' },
-      { ad: 'Moskova\'yla ticareti açsın', etki: { ssc: 8, dov: 60 }, sonuc: 'Sanayi tesisleri için yeni bir kredi görüşmesi başladı.' }] },
+      { muhalefet: 1, ad: 'Büyükelçilerle yemek yesin', etki: { abd: 3, kay: 1 }, sonuc: 'Davetli listesi kabarıktı. Söz verilmedi, not alındı.' },
+      { muhalefet: 1, ad: 'Hükûmetin dış siyasetini eleştirsin', etki: { huk: -.4, oy: { memur: 1, tuccar: .7 } }, sonuc: 'Eski Dışişleri Bakanı kürsüde konuşunca salon sustu.' },
+      { iktidar: 1, ad: 'Washington\'la konuşsun', etki: { abd: 9, ssc: -2 }, sonuc: 'Eski dostluklar tazelendi, kapılar aralandı.' },
+      { iktidar: 1, ad: 'Moskova\'yla ticareti açsın', etki: { ssc: 8, dov: 60 }, sonuc: 'Sanayi tesisleri için yeni bir kredi görüşmesi başladı.' }] },
     { id: 'ergenekon', ad: 'Yılmaz Ergenekon', gorev: 'Maliye', simge: 'para', eylemler: [
-      { ad: 'Piyasaları yatıştırsın', etki: { enf: -.8, oy: { tuccar: 1.2 } }, sonuc: 'İş çevreleri bir nebze rahatladı.' },
-      { ad: 'Dış kredi arasın', etki: { dov: 180, but: -.3 }, sonuc: 'Kısa vadeli bir kredi bulundu. Vadesi de çabuk gelecek.' }] },
+      { muhalefet: 1, ad: 'Ekonomi raporu yazsın', etki: { kay: -1, huk: -.3, oy: { tuccar: 1.6, esnaf: .7 } }, sonuc: 'Rapor sanayi odalarında çoğaltılıp dağıtıldı.' },
+      { muhalefet: 1, ad: 'İş çevrelerinden destek arasın', etki: { kay: 2, oy: { isci: -.5 } }, sonuc: 'Sanayi odasındaki yemekten hem fikir hem bağış çıktı.' },
+      { iktidar: 1, ad: 'Piyasaları yatıştırsın', etki: { enf: -.8, oy: { tuccar: 1.2 } }, sonuc: 'İş çevreleri bir nebze rahatladı.' },
+      { iktidar: 1, ad: 'Dış kredi arasın', etki: { dov: 180, but: -.3 }, sonuc: 'Kısa vadeli bir kredi bulundu. Vadesi de çabuk gelecek.' }] },
     { id: 'bilgic', ad: 'Sadettin Bilgiç', gorev: 'Anadolu teşkilatı', simge: 'el', eylemler: [
       { ad: 'DP\'li eski dostlarla görüşsün', etki: { il: { DP: 8 }, oy: { koylu: .8 } }, sonuc: 'Eski yol arkadaşları aynı sofraya oturdu.' },
       { ad: 'Teşkilatı toparlasın', etki: { mer: 7 }, sonuc: 'İl başkanları genel merkeze bağlılık bildirdi.' }] },
@@ -144,10 +153,11 @@ export const DANISMANLAR = {
   ],
   MSP: [
     { id: 'asilturk', ad: 'Oğuzhan Asiltürk', gorev: 'İçişleri', simge: 'kalkan', eylemler: [
-      { ad: 'Asayişe eğilsin', etki: { ger: -5, dem: -1 }, sonuc: 'Valilere gönderilen talimatlar bir süreliğine etkisini gösterdi.' }] },
+      { muhalefet: 1, ad: 'Asayiş raporu hazırlasın', etki: { huk: -.4, oy: { esnaf: 1.2, koylu: .5 } }, sonuc: 'İl il olay dökümü Meclise sunuldu.' },
+      { iktidar: 1, ad: 'Asayişe eğilsin', etki: { ger: -5, dem: -1 }, sonuc: 'Valilere gönderilen talimatlar bir süreliğine etkisini gösterdi.' }] },
     { id: 'kozal', ad: 'Korkut Özal', gorev: 'Tarım', simge: 'bugday', eylemler: [
       { ad: 'Çiftçiyle buluşsun', etki: { oy: { koylu: 1.4 }, kay: -1 }, sonuc: 'Orta Anadolu\'da toplantılar ilgi gördü.' },
-      { ad: 'Petrol için Arap ülkelerine gitsin', etki: { dov: 150, abd: -2 }, sonuc: 'Ödemede kolaylık sözü alındı.' }] },
+      { iktidar: 1, ad: 'Petrol için Arap ülkelerine gitsin', etki: { dov: 150, abd: -2 }, sonuc: 'Ödemede kolaylık sözü alındı.' }] },
     { id: 'emre', ad: 'Süleyman Arif Emre', gorev: 'Parti kurmayı', simge: 'el', eylemler: [
       { ad: 'Grubu bir arada tutsun', etki: { mer: 8 }, sonuc: 'Kapalı grup toplantısından birlik kararı çıktı.' },
       { ad: 'Büyük partileri yoklasın', etki: { il: { CHP: 5, AP: 5 } }, sonuc: 'İki taraf da kapıyı açık bıraktı.' }] },

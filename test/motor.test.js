@@ -114,3 +114,18 @@ test('180 oyun boyunca durum bozulmaz ve oyun biter', () => {
   };
   for (const p of ['CHP', 'AP', 'MSP']) for (const z of ['kolay', 'normal', 'zor']) for (let i = 0; i < 20; i++) { const S = botOyna(p, z, i * 101 + 1, i % 2 === 0, denetle); assert.ok(SONLAR[S.son.id]); assert.ok(S.son.puan >= 0 && S.son.puan <= 100); }
 });
+
+test('muhalefet devlet yetkisi kullanamaz', () => {
+  const DEVLET = ['but', 'dov', 'dovA', 'enf', 'buy', 'isz', 'ambargo', 'kitlik', 'kibris', 'ortak'];
+  for (const p of Object.keys(OYNANIR)) {
+    const S = M.yeniOyun(p, 'normal', 3); S.kuyruk = []; S.el = [];
+    assert.ok(!M.iktidarda(S));
+    assert.deepEqual(M.desteler(S).map(d => d.id), ['parti', 'muhalefet', 'dismuh']);
+    for (const k of KARTLAR.filter(k => k.deste === 'dis' || k.deste === 'hukumet')) assert.ok(!M.kartUygun(S, k), k.id);
+    for (const k of KARTLAR.filter(k => k.deste === 'dismuh')) for (const x of k.secenek) for (const e of DEVLET) assert.ok(!(e in x.etki), `${k.id}: ${e}`);
+    for (const d of M.danismanlar(S)) { assert.ok(d.eylemler.length, d.id); for (const x of d.eylemler) for (const e of DEVLET) assert.ok(!(e in x.etki), `${d.id}: ${e}`); }
+    S.hukumet = { tur: 'kurulu', ad: 'Deneme', uyeler: [p], basbakan: p, sadakat: {}, bakanlik: {}, program: [] };
+    assert.deepEqual(M.desteler(S).map(d => d.id), ['parti', 'hukumet', 'dis']);
+    for (const d of M.danismanlar(S)) assert.ok(d.eylemler.length && !d.eylemler.some(x => x.muhalefet), d.id);
+  }
+});
