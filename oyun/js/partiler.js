@@ -3,15 +3,19 @@
 
 export const PARTILER = {
   CHP: { ad: 'Cumhuriyet Halk Partisi', kisa: 'CHP', lider: 'Bülent Ecevit', renk: '#C8372D', konum: [-1.2, -1.0], sandalye: 185, oy: 33.3 },
+  HYP: { ad: 'Halkçı Yol Partisi', kisa: 'HYP', lider: 'Halkçı Yol genel başkanı', renk: '#E58A7B', konum: [-1.0, -0.9], sandalye: 0, oy: .01 },
   TBP: { ad: 'Türkiye Birlik Partisi', kisa: 'TBP', lider: 'Mustafa Timisi', renk: '#8E3B75', konum: [-1.3, -1.5], sandalye: 1, oy: 1.1 },
   CGP: { ad: 'Cumhuriyetçi Güven Partisi', kisa: 'CGP', lider: 'Turhan Feyzioğlu', renk: '#6F8F3A', konum: [0.6, -0.5], sandalye: 13, oy: 5.3 },
   BGS: { ad: 'Bağımsızlar', kisa: 'Bağımsız', lider: '', renk: '#8C97A6', konum: [0.3, 0], sandalye: 6, oy: 2.8 },
   DP: { ad: 'Demokratik Parti', kisa: 'DP', lider: 'Ferruh Bozbeyli', renk: '#D98A2B', konum: [1.2, 0.9], sandalye: 45, oy: 11.9 },
+  YUP: { ad: 'Yeni Ufuk Partisi', kisa: 'YUP', lider: 'Yeni Ufuk genel başkanı', renk: '#C9A227', konum: [0.9, 0.7], sandalye: 0, oy: .01 },
   AP: { ad: 'Adalet Partisi', kisa: 'AP', lider: 'Süleyman Demirel', renk: '#2F6DB5', konum: [1.0, 0.6], sandalye: 149, oy: 29.8 },
   MSP: { ad: 'Millî Selâmet Partisi', kisa: 'MSP', lider: 'Necmettin Erbakan', renk: '#16838A', konum: [0.2, 1.8], sandalye: 48, oy: 11.8 },
   MHP: { ad: 'Milliyetçi Hareket Partisi', kisa: 'MHP', lider: 'Alparslan Türkeş', renk: '#5A4632', konum: [0.4, 1.3], sandalye: 3, oy: 3.4 },
 };
 export const SIRA = Object.keys(PARTILER);
+// Kopan grupların kurduğu kurgusal partiler; oyun başında yokturlar
+export const KURULACAK = ['HYP', 'YUP'];
 
 export const HIZIPLER = {
   CHP: [
@@ -74,6 +78,7 @@ export const YAKINLIK = {
   tuccar: { CHP: .4, AP: 1.7, MSP: .9, DP: 1.3, CGP: 1.2, MHP: .5, TBP: .1, BGS: .6 },
   genc: { CHP: 1.4, AP: .7, MSP: .8, DP: .6, CGP: .6, MHP: 1.9, TBP: 1.6, BGS: .6 },
 };
+for (const k in YAKINLIK) { YAKINLIK[k].HYP = 1; YAKINLIK[k].YUP = 1; }
 
 export const BAKANLIKLAR = [
   ['icisleri', 'İçişleri'], ['disisleri', 'Dışişleri'], ['maliye', 'Maliye'], ['savunma', 'Millî Savunma'],
@@ -91,6 +96,8 @@ export const ISTEK = {
   CGP: ['savunma', 'egitim', 'disisleri'],
   MHP: ['egitim', 'kultur'],
   TBP: ['kultur', 'saglik'],
+  HYP: ['calisma', 'koy', 'kultur'],
+  YUP: ['ticaret', 'bayindirlik', 'tarim'],
 };
 
 // Özel geçmişler: simetrik düzeltmeler
@@ -100,6 +107,8 @@ export const ILISKILER = {
   'CHP|DP': 36, 'CHP|MSP': 52, 'CGP|CHP': 34, 'CHP|MHP': 10, 'CHP|TBP': 68,
   'DP|MSP': 56, 'CGP|DP': 48, 'DP|MHP': 46, 'DP|TBP': 30, 'CGP|MSP': 32, 'MHP|MSP': 50, 'MSP|TBP': 10,
   'CGP|MHP': 50, 'CGP|TBP': 32, 'MHP|TBP': 5,
+  'CHP|HYP': 28, 'HYP|TBP': 55, 'AP|HYP': 40, 'CGP|HYP': 55, 'DP|HYP': 45, 'HYP|MSP': 42, 'HYP|MHP': 18, 'HYP|YUP': 48,
+  'AP|YUP': 30, 'DP|YUP': 54, 'MSP|YUP': 46, 'CHP|YUP': 38, 'CGP|YUP': 55, 'MHP|YUP': 45, 'TBP|YUP': 30,
 };
 
 export const DANISMANLAR = {

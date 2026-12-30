@@ -66,7 +66,7 @@ test('Süre dolunca görev sıradaki partiye geçer, hükûmet kurulunca biter',
   for (let i = 0; i < M.GOREV_SURESI; i++) M.ayBitir(S);
   assert.equal(S.gorev.parti, 'AP');
 });
-test('Eski kayıt yeni kurallara taşınır', () => { const S = M.yeniOyun('CHP', 'normal', 4); delete S.gorev; delete S.arasi; S.kaynak = 15; S.ekran = { tur: 'masa' }; S.kuyruk = []; M.kayitUyarla(S); assert.equal(S.gorev.parti, 'CHP'); assert.equal(S.kaynak, 12); });
+test('Eski kayıt yeni kurallara taşınır', () => { const S = M.yeniOyun('CHP', 'normal', 4); delete S.gorev; delete S.arasi; delete S.kapali; delete S.kopus; for (const p of ['HYP', 'YUP']) { delete S.sandalye[p]; delete S.iliski[p]; for (const k in S.oy) delete S.oy[k][p]; } S.bloklar = S.bloklar.filter(b => !['HYP', 'YUP'].includes(b.parti)); S.kaynak = 15; S.ekran = { tur: 'masa' }; S.kuyruk = []; M.kayitUyarla(S); assert.equal(S.gorev.parti, 'CHP'); assert.equal(S.kaynak, 12); for (let i = 0; i < 6; i++) { S.ekran = { tur: 'masa' }; M.ayBitir(S); } assert.ok(Number.isFinite(top(M.oyOrani(S)))); assert.equal(top(S.sandalye), 450); });
 test('Partisinden ayrı oy verenler sayılır, tahmin rastgeleliği bozmaz', () => {
   let donen = 0, top = 0, icinde = 0; const n = 200;
   for (let i = 0; i < n; i++) {
@@ -76,6 +76,13 @@ test('Partisinden ayrı oy verenler sayılır, tahmin rastgeleliği bozmaz', () 
   }
   assert.ok(top / n > 25, 'firar ' + top / n); assert.ok(donen > 0, 'hiç belirleyici olmadı'); assert.ok(icinde / n > .72, 'aralık ' + icinde / n);
   console.log('firar ort', top / n, 'belirleyici', donen / n, 'aralıkta', icinde / n);
+});
+test('Blok koparsa yeni parti doğar, birleşince kapanır, sandalye toplamı korunur', () => {
+  const S = M.yeniOyun('CHP', 'normal', 4), t = () => { assert.equal(top(S.sandalye), 450); assert.equal(S.bloklar.reduce((a, b) => a + b.n, 0), 450); assert.ok(Math.abs(top(M.oyOrani(S)) - 100) < .01); };
+  assert.equal(M.blokKop(S, 'AP', 15).tur, 'yeni'); t(); assert.equal(S.sandalye.YUP, 15); assert.ok(!S.kapali.YUP); assert.ok(M.oyOrani(S).YUP > .8);
+  S.hukumet = { ...S.hukumet, tur: 'kurulu', basbakan: 'CHP', uyeler: ['CHP', 'YUP'], sadakat: { YUP: 50 }, bakanlik: { tarim: 'YUP' } };
+  M.birles(S, 'YUP', 'DP'); t(); assert.equal(S.sandalye.DP, 60); assert.ok(S.kapali.YUP); assert.deepEqual(S.hukumet.uyeler, ['CHP']); assert.equal(S.hukumet.bakanlik.tarim, 'CHP');
+  M.secimYap(S); assert.equal(S.sandalye.YUP, 0); assert.equal(S.sandalye.HYP, 0); t();
 });
 test('Kalabalık grubu ikna etmek daha pahalıdır ve geri alınınca iade edilir', () => {
   const S = M.yeniOyun('CHP', 'normal', 4); S.kaynak = 5; M.oylamaBaslat(S, { tur: 'gensoru', sahibi: 'oyuncu' });
@@ -90,7 +97,7 @@ test('İçerik tutarlı', () => {
 test('Her olayda parasız kalınca da seçilebilir bir seçenek vardır', () => {
   for (const p of ['CHP', 'AP', 'MSP']) for (const ik of [true, false]) {
     const S = M.yeniOyun(p, 'normal', 3); S.kaynak = 0; const u = ik ? [p, 'CGP'] : ['DP', 'CGP'];
-    S.hukumet = { ...S.hukumet, tur: 'kurulu', basbakan: u[0], uyeler: u, sadakat: { CGP: 50, DP: 50 } }; S.bayrak = { kacan: 'CGP', tasari: 'af', aday: S.hukumet };
+    S.hukumet = { ...S.hukumet, tur: 'kurulu', basbakan: u[0], uyeler: u, sadakat: { CGP: 50, DP: 50 } }; S.bayrak = { hareket: { tur: 'yeni', ana: 'AP', hedef: 'YUP', n: 9 }, kanat: S.bloklar.find(b => b.parti === p).id, kacan: 'CGP', tasari: 'af', aday: S.hukumet };
     for (const o of OLAYLAR) assert.ok(M.secenekler(S, o).some(x => !x.engel), `${o.id} ${p} ${ik}`);
   }
 });

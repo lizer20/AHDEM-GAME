@@ -69,6 +69,7 @@ const NOKTALAR = (() => {
   return n.sort((a, b) => a[2] - b[2] || b[3] - a[3]);
 })();
 function meclis(gruplar, orta = '', alt = '') { // gruplar: [{n, renk, ad, sinif}]
+  gruplar = gruplar.filter(g => g.n);
   let i = 0, c = '';
   for (const g of gruplar) { c += `<g fill="${g.renk}" class="${g.sinif || ''}"><title>${yaz(g.ad)}: ${g.n}</title>`; for (let k = 0; k < g.n && i < 450; k++, i++) c += `<circle cx="${NOKTALAR[i][0].toFixed(1)}" cy="${NOKTALAR[i][1].toFixed(1)}" r="4.1"/>`; c += '</g>'; }
   return `<svg class="meclis" viewBox="0 0 400 214" role="img" aria-label="Meclis dağılımı: ${yaz(gruplar.map(g => g.ad + ' ' + g.n).join(', '))}">${c}<text x="200" y="178" class="m1${String(orta).length > 5 ? ' uzun' : ''}">${orta}</text><text x="200" y="199" class="m2">${alt}</text></svg>`;
@@ -147,7 +148,7 @@ function cizgi() {
 }
 function pAnket() {
   const o = M.oyOrani(S), g = S.gecmis, n = g.length, l = SIRA.filter(p => o[p] >= .8).sort((a, b) => o[b] - o[a]), en = Math.max(...l.map(p => o[p]), 30);
-  const hat = n < 3 ? '' : `<figure class="cizgi"><svg viewBox="0 0 234 104" role="img" aria-label="Partilerin oy seyri">${['CHP', 'AP', 'MSP', 'DP', 'MHP'].map(p => `<polyline points="${g.map((x, i) => `${(i / (n - 1) * 230 + 2).toFixed(1)},${(100 - x.oy[p] / 60 * 96).toFixed(1)}`).join(' ')}" fill="none" stroke="${P(p).renk}" stroke-width="${p === S.parti ? 3 : 1.7}"/>`).join('')}</svg><figcaption>Ekim 1973'ten bugüne oy oranları</figcaption></figure>`;
+  const hat = n < 3 ? '' : `<figure class="cizgi"><svg viewBox="0 0 234 104" role="img" aria-label="Partilerin oy seyri">${['CHP', 'AP', 'MSP', 'DP', 'MHP'].map(p => `<polyline points="${g.map((x, i) => `${(i / (n - 1) * 230 + 2).toFixed(1)},${(100 - (x.oy[p] || 0) / 60 * 96).toFixed(1)}`).join(' ')}" fill="none" stroke="${P(p).renk}" stroke-width="${p === S.parti ? 3 : 1.7}"/>`).join('')}</svg><figcaption>Ekim 1973'ten bugüne oy oranları</figcaption></figure>`;
   return `<h3>Bugün seçim olsa</h3>${l.map(p => `<div class="olcu"><div><span>${P(p).kisa}</span><b>%${f(o[p], 1)}</b></div><i><em style="width:${o[p] / en * 100}%;background:${P(p).renk}"></em></i></div>`).join('')}${hat}
   <h3>${P(S.parti).kisa} kimden oy alıyor?</h3>${Object.entries(KESIMLER).map(([k, d]) => cubuk(`${d.ad} <small>seçmenin %${d.pay}'${{ 20: 'si', 40: 'ı', 14: 'ü', 11: 'i', 4: 'ü' }[d.pay]}</small>`, S.oy[k][S.parti], P(S.parti).renk, '%' + f(S.oy[k][S.parti]))).join('')}`;
 }
@@ -223,7 +224,7 @@ function eOylamaSonuc() {
   <div class="alt-d">${dugme('devamEt', 'Devam')}</div></div>`;
 }
 function eSecim() {
-  const s = S.sonSecim, l = [...SIRA].sort((a, b) => s.sandalye[b] - s.sandalye[a] || s.oy[b] - s.oy[a]), bir = l[0];
+  const s = S.sonSecim, l = SIRA.filter(p => s.sandalye[p] || s.eski[p] || s.oy[p] > .3).sort((a, b) => s.sandalye[b] - s.sandalye[a] || s.oy[b] - s.oy[a]), bir = l[0];
   return gazete('SEÇİMİN KESİN SONUCU', `${P(bir).kisa} ${s.sandalye[bir]} vekille birinci`, `<p>${s.sandalye[bir] >= 226 ? 'Sandıktan tek başına iktidar çıktı.' : 'Yine kimse tek başına çoğunluğu bulamadı.'} Partiniz %${f(s.oy[S.parti], 1)} oy ve ${s.sandalye[S.parti]} vekil aldı.</p>`, 'sandik', P(bir).lider && FOTO[P(bir).lider] ? P(bir).lider : null)
     + `<div class="kutu oy-sonuc">${meclis(SIRA.map(p => ({ n: s.sandalye[p], renk: P(p).renk, ad: P(p).ad })), '450', M.tarihYaz(s.ay) + ' Meclisi')}<table><thead><tr><th>Parti</th><th>Oy</th><th>Vekil</th><th>Fark</th></tr></thead><tbody>${l.map(p => { const d = s.sandalye[p] - s.eski[p]; return `<tr${p === S.parti ? ' class="ben"' : ''}><td><i style="background:${P(p).renk}"></i>${P(p).ad}</td><td>%${f(s.oy[p], 1)}</td><td>${s.sandalye[p]}</td><td class="${d > 0 ? 'iyi' : d < 0 ? 'kotu' : ''}">${d > 0 ? '+' : ''}${d}</td></tr>`; }).join('')}</tbody></table><div class="alt-d">${dugme('secimDevam', s.final ? 'Dönemin karnesini gör' : 'Devam')}</div></div>`;
 }

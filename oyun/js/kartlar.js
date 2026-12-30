@@ -2,6 +2,7 @@
 import { ortaklar, hukumetVar, oyuncuHizipleri, iktidarSandalye } from './motor.js';
 import { PARTILER } from './partiler.js';
 const kisa = p => PARTILER[p].kisa;
+const catiAday = S => Object.keys(S.iliski).filter(p => p !== 'BGS' && S.sandalye[p] > 0 && S.sandalye[p] <= 25 && S.iliski[p] >= 60 && !S.hukumet.uyeler.includes(p));
 
 export const KARTLAR = [
 /* ---- parti ---- */
@@ -83,6 +84,16 @@ export const KARTLAR = [
   { ad: 'Ekonomi programı', etki: { kay: -1, oy: { tuccar: 1.5, memur: 1.3, isci: .7 } }, sonuc: 'İstanbul ve Ankara\'da iki kalabalık toplantı.' },
   { ad: 'Toplumsal barış programı', etki: { kay: -1, ger: -3, oy: { memur: 1, genc: .8 } }, sonuc: 'Barolardan ve odalardan destek geldi.' },
   { ad: 'Köy kalkınma programı', etki: { kay: -1, oy: { koylu: 1.6 } }, sonuc: 'Muhtarlar metni satır satır tartıştı.' }] },
+{ id: 'transfer', deste: 'parti', ad: 'Vekil transferi', simge: 'el', bekle: 6, metin: 'Teşkilatın elinde partisinden memnun olmayan vekillerin listesi var. Hangi kapıyı çalacaksınız?',
+  secenek: S => Object.keys(S.iliski).filter(p => S.sandalye[p] > 3).sort((a, b) => S.sandalye[b] - S.sandalye[a]).slice(0, 5).map(p => ({ ad: p === 'BGS' ? 'Bağımsızları davet et' : `${PARTILER[p].kisa} sıralarından vekil çek`, etki: { kay: -3, dem: -2 }, sonuc: '', yap: (S, A) => {
+    const n = A.vekilTasi(S, p, S.parti, Math.min(S.sandalye[p] - 1, 1 + Math.floor(A.rast(S) * (p === 'BGS' ? 3 : 5)))); if (p !== 'BGS') A.iliskiDegis(S, S.parti, p, -10);
+    A.haber(S, `${n} ${p === 'BGS' ? 'bağımsız vekil' : PARTILER[p].kisa + ' vekili'} ${PARTILER[S.parti].kisa} sıralarına geçti.`, 'hukumet'); S.ekran = { tur: 'sonuc', baslik: 'Yeni rozetler takıldı', metin: `${n} vekil grubunuza katıldı. Artık ${S.sandalye[S.parti]} vekilsiniz.${p === 'BGS' ? '' : ' Eski partileri bunu unutmayacak.'}`, etki: { kay: -3, dem: -2 } };
+  } })).concat([{ ad: 'Listeyi yırt', etki: { dem: 2, mer: 2 }, sonuc: 'Transfer yapmadınız, saygı topladınız.' }]) },
+{ id: 'cati', deste: 'parti', ad: 'Birleşme çağrısı', simge: 'el', bekle: 8, kosul: S => catiAday(S).length > 0, metin: 'Küçük bir partiyi kendi çatınıza davet edebilirsiniz. İlişkiniz 60 ve üstündeyse kapı açıktır; kabul etme ihtimali ilişkiyle artar.',
+  secenek: S => catiAday(S).slice(0, 4).map(p => ({ ad: `${PARTILER[p].kisa} ile birleş (${S.sandalye[p]} vekil, ilişki ${Math.round(S.iliski[p])})`, etki: { kay: -4 }, sonuc: '', yap: (S, A) => {
+    const ok = A.rast(S) < (S.iliski[p] - 45) / 50, n = S.sandalye[p]; if (ok) A.birles(S, p, S.parti); else A.iliskiDegis(S, S.parti, p, -3);
+    S.ekran = { tur: 'sonuc', baslik: ok ? 'Tek çatı altında' : 'Teklif geri çevrildi', metin: ok ? `${n} vekil grubunuza katıldı. Artık ${S.sandalye[S.parti]} vekilsiniz.` : `${PARTILER[p].ad} tabelasını indirmeye razı olmadı.`, etki: { kay: -4 } };
+  } })).concat([{ ad: 'Çağrıyı ertele', etki: { mer: 1 }, sonuc: 'Dosya rafa kalktı.' }]) },
 { id: 'arabulucu', deste: 'parti', ad: 'Arabuluculuk', simge: 'el', bekle: 5, metin: 'Ortak olmasını istediğiniz iki parti birbirine küsse kabine kurulmaz. Hangi iki lideri aynı sofraya oturtacaksınız?',
   secenek: S => Object.entries(S.arasi).map(([c, v]) => [c.split('|'), v]).filter(([c]) => !c.includes(S.parti) && !c.includes('TBP') && c.every(p => S.sandalye[p])).sort((a, b) => a[1] - b[1]).slice(0, 4)
     .map(([[a, b], v]) => ({ ad: `${PARTILER[a].kisa} ile ${PARTILER[b].kisa} arasını bul (şimdi ${Math.round(v)})`, etki: { kay: -1 }, yap: (S, A) => A.iliskiDegis(S, a, b, 12), sonuc: `${PARTILER[a].lider} ile ${PARTILER[b].lider} aynı masada çay içti. Aradaki buz biraz çözüldü.` }))
