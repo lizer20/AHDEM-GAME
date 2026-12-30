@@ -159,7 +159,7 @@ function pAnket() {
 const pGunluk = () => `<h3>Günlük</h3><ol class="gunluk">${S.gunluk.map(g => `<li class="${g.tur}"><span>${M.tarihYaz(g.ay)}</span>${yaz(g.metin)}</li>`).join('') || '<li>Henüz kayda değer bir şey olmadı.</li>'}</ol>`;
 
 /* ---------- orta alan ---------- */
-const olayFoto = o => o ? `<figure class="olay-foto"><div class="foto"><img src="img/olay/${o.dosya}" alt="${yaz(o.ne)}"></div><figcaption>${yaz(o.ne)}</figcaption></figure>` : '';
+const olayFoto = o => o && (!o.parti || o.parti === S.parti) ? `<figure class="olay-foto${o.dik ? ' dik' : ''}"><div class="foto"><img src="img/olay/${o.dosya}" alt="${yaz(o.ne)}" style="object-position:50% ${o.odak ?? 40}%"></div><figcaption>${yaz(o.ne)}</figcaption></figure>` : '';
 function gazete(ust, baslik, govde, sim, kisi, alt = '', resim = '') {
   return `<article class="gazete"><header><div class="logo-g">BAŞKENT POSTASI</div><div class="kunye"><span>${M.tarihYaz(S.ay)}</span><span>Bağımsız siyasî gazete</span><span>${S.ay < 14 ? '100' : S.ay < 30 ? '150' : '250'} kuruş</span></div></header>
   <p class="spot">${yaz(ust)}</p><h2 tabindex="-1">${yaz(baslik)}</h2>${resim}<div class="g-govde${resim ? ' resimli' : ''}">${resim ? '' : kisi ? foto(kisi, sim, 'klise') : `<span class="klise-s">${simge(sim)}</span>`}<div>${govde}</div></div>${alt}</article>`;
@@ -263,7 +263,7 @@ function pencereAc(tur, veri) {
   pencere.innerHTML = `<div class="perde" data-e="perde"><div class="pen" role="dialog" aria-modal="true" tabindex="-1">${dugme('kapat', '×', { s: 'kapat', ek: ' aria-label="Kapat"' })}${ic}</div></div>`;
   $('.pen').focus();
 }
-const kaynaklar = () => `<h3>Fotoğraflar</h3><p>${FOTO_ALBUM.join(', ')}: <a href="https://acikerisim.tbmm.gov.tr/items/030acf9a-7173-4b67-9c92-7c9547ebfd1f/full" target="_blank" rel="noopener">TBMM Albümü 1920-2010, 2. cilt</a>, 1973-1977 dönemi. Hakları ilgili kurumlara aittir.</p><p>Ötekiler aşağıda. Fotoğrafların boyutu küçültüldü ve ekranda siyah beyaz gösteriliyor.</p><ul class="kaynak">${FOTO_KAYNAK.map(k => `<li><b>${k.ad}</b>: ${yaz(k.yapan)}, ${k.yil}. <a href="${k.url}" target="_blank" rel="noopener">${k.lisans}</a></li>`).join('')}</ul>`;
+const kaynaklar = () => `<h3>Fotoğraflar</h3><p>${FOTO_ALBUM.join(', ')}: <a href="https://acikerisim.tbmm.gov.tr/items/030acf9a-7173-4b67-9c92-7c9547ebfd1f/full" target="_blank" rel="noopener">TBMM Albümü 1920-2010, 2. cilt</a>, 1973-1977 dönemi. Hakları ilgili kurumlara aittir.</p><p>Ötekiler aşağıda. Fotoğraflar küçültüldü ve siyah beyaza çevrildi.</p><ul class="kaynak">${FOTO_KAYNAK.map(k => `<li><b>${k.ad}</b>: ${yaz(k.yapan)}, ${k.yil}. <a href="${k.url}" target="_blank" rel="noopener">${k.lisans}</a></li>`).join('')}</ul><h4>Olay fotoğrafları</h4><ul class="kaynak">${Object.values(OLAY_FOTO).map(o => `<li><a href="${yaz(o.url)}" target="_blank" rel="noopener">${yaz(o.ne)}</a>: ${yaz(o.yapan)}, ${yaz(o.lisans)}</li>`).join('')}</ul>`;
 function pencereKapat() { pencere.innerHTML = ''; sonOdak?.focus?.(); }
 function bildir(m) { const d = document.createElement('div'); d.className = 'bildir'; d.setAttribute('role', 'status'); d.textContent = m; document.body.append(d); setTimeout(() => d.remove(), 2600); }
 

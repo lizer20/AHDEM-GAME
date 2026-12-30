@@ -6,6 +6,7 @@ import { YASALAR, YASA } from '../oyun/js/yasalar.js';
 import { OLAYLAR } from '../oyun/js/olaylar.js';
 import { KARTLAR } from '../oyun/js/kartlar.js';
 import { SONLAR, FOTO } from '../oyun/js/metinler.js';
+import { OLAY_FOTO } from '../oyun/js/olayfoto.js';
 import { existsSync } from 'node:fs';
 import { botOyna } from './denge.js';
 
@@ -145,5 +146,12 @@ test('erken seçimden sonra görev yeni birinci partinindir', () => {
     else assert.equal(S.gorev.parti, 'CHP');
     M.secimYap(S);
     assert.equal(S.gorev.parti, 'AP'); assert.ok(S.sandalye.AP > 225);
+  }
+});
+
+test('olay fotoğrafları var olan olaylara ve dosyalara bağlı', () => {
+  for (const [id, o] of Object.entries(OLAY_FOTO)) {
+    assert.ok(OLAYLAR.some(x => x.id === id), id); assert.ok(o.ne && o.yapan && o.url && o.lisans, id);
+    assert.ok(existsSync(new URL('../oyun/img/olay/' + o.dosya, import.meta.url)), o.dosya);
   }
 });
