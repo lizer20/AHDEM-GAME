@@ -23,11 +23,13 @@ export const FOTO = {
   'Hasan Esat Işık': 'isik.jpg',
   'İhsan Sabri Çağlayangil': 'caglayangil.jpg',
   'Rauf Denktaş': 'denktas.jpg',
+  'Teşkilat müfettişleri': 'ap-teskilat.jpg',
 };
 // TBMM Albümü 1920-2010, 2. cilt (1950-1980), XV. dönem vesikalıkları. Kullanım izni henüz alınmadı
 export const FOTO_ALBUM = ['Bülent Ecevit', 'Süleyman Demirel', 'Necmettin Erbakan', 'Alparslan Türkeş', 'Ferruh Bozbeyli', 'Turhan Feyzioğlu', 'Mustafa Timisi', 'Turan Güneş', 'Deniz Baykal', 'Orhan Eyüboğlu', 'Ali Topuz', 'Yılmaz Ergenekon', 'Sadettin Bilgiç', 'Nahit Menteşe', 'Oğuzhan Asiltürk', 'Korkut Özal', 'Süleyman Arif Emre', 'Şevket Kazan', 'Fehim Adak'];
 const C = 'https://commons.wikimedia.org/wiki/File:';
 export const FOTO_KAYNAK = [
+  { ad: 'Teşkilat müfettişleri (Demirel partililerle)', yapan: 'Ekspres gazetesi, 8 Temmuz; M. Akdağ\'ın ÇTTAD 35 (2017) makalesinden', yil: 1979, lisans: 'telif durumu netleşmedi', url: 'https://dergipark.org.tr/tr/download/article-file/474443' },
   { ad: 'Fahri Korutürk', yapan: 'Cumhurbaşkanlığı', yil: 'tarihi belirtilmemiş', lisans: 'telif durumu netleşmedi', url: 'https://tccb.gov.tr/cumhurbaskanlarimiz/fahri_koruturk/' },
   { ad: 'Hasan Esat Işık', yapan: 'Marcelle Jamar, European Communities', yil: 1963, lisans: 'CC BY 4.0', url: C + 'Hasan_Esat_I%C5%9F%C4%B1k.jpg' },
   { ad: 'İhsan Sabri Çağlayangil', yapan: 'Joost Evers / Anefo', yil: 1968, lisans: 'CC BY-SA 3.0 NL', url: C + 'Ihsan_Sabri_Caglayangil_(1968).jpg' },
