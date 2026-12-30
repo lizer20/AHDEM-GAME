@@ -155,3 +155,14 @@ test('olay fotoğrafları var olan olaylara ve dosyalara bağlı', () => {
     assert.ok(existsSync(new URL('../oyun/img/olay/' + o.dosya, import.meta.url)), o.dosya);
   }
 });
+
+test('ekranda görünen etki, uygulanan etkiyle aynıdır', () => {
+  const kur = p => { const S = M.yeniOyun(p, 'normal', 4), o = p === 'MSP' ? 'CHP' : 'MSP'; S.hukumet = { tur: 'kurulu', ad: 'Deneme', uyeler: [p, o], basbakan: p, sadakat: { [o]: 50 }, bakanlik: {}, protokol: [], ay: 0 }; Object.assign(S, { dov: 2000, ger: 50, ord: 50, dem: 50, abd: 50, ssc: 50, aet: 50, yun: 50, enf: 30, but: -3, isz: 9, buy: 3 }); S.bloklar.forEach(b => { b.sadakat = 50; }); return [S, o]; };
+  for (const p of Object.keys(OYNANIR)) for (const t of [...OLAYLAR, ...KARTLAR]) for (const l of [t.secenek, t.iktidar]) if (Array.isArray(l)) for (const x of l) {
+    const [S, o] = kur(p), g = M.gorunenEtki(S, x.etki, x.yon), once = structuredClone(S), yer = `${p} ${t.id}: ${x.ad}`;
+    M.etkiUygula(S, x.etki, x.yon);
+    for (const k of ['enf', 'buy', 'isz', 'dov', 'dovA', 'but', 'ger', 'ord', 'dem', 'abd', 'ssc', 'aet', 'yun']) assert.equal(Math.sign(+(S[k] - once[k]).toFixed(6)), Math.sign(g[k] || 0), `${yer}: ${k}`);
+    const gv = S.hukumet.sadakat[o] - 50; if (Math.abs(gv) >= 1) assert.equal(Math.sign(gv), Math.sign(g.ortaklar[o] || 0), `${yer}: ortak`);
+    const h = M.oyuncuHizipleri(S), n = h.reduce((a, b) => a + b.n, 0), mer = h.reduce((a, b) => a + (b.sadakat - 50) * b.n, 0) / n; if (Math.abs(mer) >= 1) assert.equal(Math.sign(mer), Math.sign(g.mer), `${yer}: birlik ${mer} ${g.mer}`);
+  }
+});

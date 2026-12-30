@@ -45,15 +45,22 @@ const ETIKET = {
   ger: ['Sokak gerilimi', -1], ord: ['Ordunun sabrı', 1], dem: ['Demokrasi', 1], abd: ['ABD', 1], ssc: ['SSCB', 1], aet: ['AET', 1], yun: ['Ege gerginliği', -1],
   kay: ['Siyasi güç', 1], mer: ['Parti birliği', 1], huk: ['Hükûmete destek', 1], ortak: ['Ortakların güveni', 1],
 };
-function etkiRozet(e = {}, sinif = '') {
-  const l = [];
-  const ek = (ad, v, iyi) => { if (!v) return; const b = Math.abs(v); l.push(`<span class="rozet ${v * iyi > 0 ? 'iyi' : 'kotu'}">${ad} <b>${v > 0 ? '▲' : '▼'}${ad === 'Siyasi güç' ? b : ''}</b></span>`); };
+// Bu büyüklükten sonrası iki okla gösterilir
+const GUCLU = { enf: 1.2, buy: .5, isz: .2, dov: 300, dovA: 12, but: .8, ger: 5, ord: 5, dem: 4, abd: 6, ssc: 6, aet: 6, yun: 8, mer: 5, huk: 1, ortak: 8, oy: 1.2, il: 5 };
+function etkiRozet(etki = {}, yon, ekler, sinif = '') {
+  const l = [], e = M.gorunenEtki(S, etki, yon);
+  const ek = (ad, v, iyi, tur) => {
+    if (!v) return; const b = Math.abs(v), cok = b >= GUCLU[tur], ok = v > 0 ? '▲' : '▼';
+    l.push(`<span class="rozet ${v * iyi > 0 ? 'iyi' : 'kotu'}">${ad} <b aria-hidden="true">${tur === 'kay' ? ok + b : cok ? ok + ok : ok}</b><i class="sr">${tur === 'kay' ? b + ' ' : cok ? 'çok ' : ''}${v > 0 ? 'artar' : 'azalır'}</i></span>`);
+  };
   for (const k in e) {
-    if (k === 'kay') ek('Siyasi güç', M.gercekGuc(S, e.kay), 1);
-    else if (ETIKET[k]) ek(ETIKET[k][0], e[k], ETIKET[k][1]);
-    else if (k === 'oy') for (const q in e.oy) ek(KESIMLER[q].ad, e.oy[q], 1);
-    else if (k === 'il') for (const q in e.il) if (q !== S.parti) ek(P(q).kisa + ' ile ilişki', e.il[q], 1);
+    if (k === 'huk') ek('Hükûmete destek', e.huk, M.iktidarda(S) ? 1 : -1, 'huk');
+    else if (ETIKET[k]) ek(ETIKET[k][0], e[k], ETIKET[k][1], k);
+    else if (k === 'oy') for (const q in e.oy) ek(KESIMLER[q].ad, e.oy[q], 1, 'oy');
+    else if (k === 'il') { for (const q in e.il) if (q !== S.parti) ek(P(q).kisa + ' ile ilişki', e.il[q], 1, 'il'); }
+    else if (k === 'ortaklar') { const o = Object.entries(e.ortaklar); for (const [p, v] of o) ek(P(p).kisa + ' güveni', v, 1, 'ortak'); }
   }
+  for (const [ad, v, tur = 'mer'] of ekler || []) ek(ad, v, 1, tur);
   return l.length ? `<span class="rozetler ${sinif}">${l.join('')}</span>` : '';
 }
 function foto(ad, sim, sinif = '') {
@@ -164,14 +171,14 @@ function gazete(ust, baslik, govde, sim, kisi, alt = '', resim = '') {
   return `<article class="gazete"><header><div class="logo-g">BAŞKENT POSTASI</div><div class="kunye"><span>${M.tarihYaz(S.ay)}</span><span>Bağımsız siyasî gazete</span><span>${S.ay < 14 ? '100' : S.ay < 30 ? '150' : '250'} kuruş</span></div></header>
   <p class="spot">${yaz(ust)}</p><h2 tabindex="-1">${yaz(baslik)}</h2>${resim}<div class="g-govde${resim ? ' resimli' : ''}">${resim ? '' : kisi ? foto(kisi, sim, 'klise') : `<span class="klise-s">${simge(sim)}</span>`}<div>${govde}</div></div>${alt}</article>`;
 }
-const secenekListe = (l, e) => `<div class="secenekler">${l.map((x, i) => `<button type="button" class="secenek" data-e="${e}" data-d="${i}"${x.engel ? ' disabled' : ''}><b>${yaz(x.ad)}</b>${etkiRozet(x.etki)}${x.engel ? `<small>${yaz(x.engel)}</small>` : ''}</button>`).join('')}</div>`;
+const secenekListe = (l, e) => `<div class="secenekler">${l.map((x, i) => `<button type="button" class="secenek" data-e="${e}" data-d="${i}"${x.engel ? ' disabled' : ''}><b>${yaz(x.ad)}</b>${etkiRozet(x.etki, x.yon, x.ek)}${x.not ? `<small class="not">${yaz(x.not)}</small>` : ''}${x.engel ? `<small>${yaz(x.engel)}</small>` : ''}</button>`).join('')}</div>`;
 function eOlay() {
   const o = OLAY[S.ekran.id], ki = { rakip_hukumet: S.bayrak.aday && P(S.bayrak.aday.basbakan).lider, ktfd: 'Rauf Denktaş', gorev_verildi: 'Fahri Korutürk' }[o.id];
   return gazete(cagir(o.ust), cagir(o.ad), `<p>${yaz(cagir(o.metin))}</p>`, o.simge, ki && FOTO[ki] ? ki : null, '', olayFoto(OLAY_FOTO[o.id])) + secenekListe(M.secenekler(S, o), 'olay');
 }
 function eSonuc() {
   const e = S.ekran;
-  return `<div class="kutu sonuc"><h2 tabindex="-1">${yaz(e.baslik)}</h2><p class="buyuk">${yaz(e.metin)}</p>${etkiRozet(e.etki)}<div class="alt-d">${dugme('devamEt', 'Devam')}</div></div>`;
+  return `<div class="kutu sonuc"><h2 tabindex="-1">${yaz(e.baslik)}</h2><p class="buyuk">${yaz(e.metin)}</p>${etkiRozet(e.etki, e.yon, e.ek)}${e.ulke ? `<div class="ulke"><small>Seçiminizden bağımsız, ülkede olanlar</small>${etkiRozet(e.ulke) || '<small>Gündem değişti.</small>'}</div>` : ''}<div class="alt-d">${dugme('devamEt', 'Devam')}</div></div>`;
 }
 function eKart() {
   const k = KART[S.ekran.id];
@@ -191,7 +198,7 @@ function eMasa() {
 function eDanisman() {
   const d = M.danismanlar(S).find(d => d.id === S.ekran.id);
   return `<div class="kutu"><div class="kart-bas">${foto(d.ad, d.simge, 'dan-foto')}<div><h2 tabindex="-1">${d.ad}</h2><p class="buyuk">${d.gorev}</p><p>Hangi görevi verelim? Görev verdikten sonra danışmanlar dört ay boyunca yeni iş alamaz.</p></div></div></div>
-  <div class="secenekler">${d.eylemler.map((x, i) => { const yok = x.etki.kay < 0 && S.kaynak < -x.etki.kay; return `<button type="button" class="secenek" data-e="danismanSec" data-d="${d.id}|${i}"${yok ? ' disabled' : ''}><b>${x.ad}</b>${etkiRozet(x.etki)}${yok ? `<small>En az ${-x.etki.kay} siyasi güç gerekir.</small>` : ''}</button>`; }).join('')}</div><div class="alt-d">${dugme('vazgec', 'Masaya dön', { s: 'dugme ince' })}</div>`;
+  <div class="secenekler">${d.eylemler.map((x, i) => { const yok = x.etki.kay < 0 && S.kaynak < -x.etki.kay; return `<button type="button" class="secenek" data-e="danismanSec" data-d="${d.id}|${i}"${yok ? ' disabled' : ''}><b>${x.ad}</b>${etkiRozet(x.etki, x.yon)}${yok ? `<small>En az ${-x.etki.kay} siyasi güç gerekir.</small>` : ''}</button>`; }).join('')}</div><div class="alt-d">${dugme('vazgec', 'Masaya dön', { s: 'dugme ince' })}</div>`;
 }
 function eKurma() {
   const k = S.kurma, top = k.uyeler.reduce((a, p) => a + S.sandalye[p], 0), pu = k.uyeler.filter(p => p !== S.parti).map(p => [p, M.kabulPuani(S, k, p)]), tamam = pu.every(x => x[1].kabul), bende = M.gorevBende(S), kuran = S.gorev.parti, tepki = M.partiTepkisi(S);
@@ -208,7 +215,7 @@ function eYasalar() {
   const pr = OYNANIR[S.parti].program;
   const l = [...YASALAR].sort((a, b) => (!!S.yasalar[a.id] - !!S.yasalar[b.id]) || (S.hukumet.protokol.some(m => m.id === b.id) - S.hukumet.protokol.some(m => m.id === a.id)) || (pr.includes(b.id) - pr.includes(a.id)));
   return `<div class="kutu"><h2 tabindex="-1">Yasa teklifi</h2><p>Bir teklif bir hamle harcar ve komisyonu üç ay meşgul eder. Oylamaya geçmeden önce tahmini sonucu görürsünüz.</p><div class="alt-d">${dugme('vazgec', 'Masaya dön', { s: 'dugme ince' })}</div></div>
-  <div class="yasalar">${l.map(y => { const d = M.yasaDurumu(S, y); return `<article class="yasa${S.yasalar[y.id] ? ' gecti' : ''}"><small>${y.alan}${pr.includes(y.id) ? ' · parti programı' : ''}${S.hukumet.protokol.some(m => m.id === y.id) ? ' · protokol' : ''}</small><h4>${y.ad}</h4><p>${y.metin}</p>${etkiRozet(y.etki)}${dugme('teklif', d.kapali || 'Meclise getir', { d: y.id, kapali: !!d.kapali, s: 'dugme ince' })}</article>`; }).join('')}</div>`;
+  <div class="yasalar">${l.map(y => { const d = M.yasaDurumu(S, y); return `<article class="yasa${S.yasalar[y.id] ? ' gecti' : ''}"><small>${y.alan}${pr.includes(y.id) ? ' · parti programı' : ''}${S.hukumet.protokol.some(m => m.id === y.id) ? ' · protokol' : ''}</small><h4>${y.ad}</h4><p>${y.metin}</p>${etkiRozet(y.etki, y.yon)}${dugme('teklif', d.kapali || 'Meclise getir', { d: y.id, kapali: !!d.kapali, s: 'dugme ince' })}</article>`; }).join('')}</div>`;
 }
 function eOylama() {
   const o = S.oylama, t = M.oylamaTahmini(S), g = o.tur === 'gensoru', hedef = o.hedef ?? 1;

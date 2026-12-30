@@ -228,6 +228,15 @@ function yonUygula(S, yon, guc) {
   for (const b of oyuncuHizipleri(S)) b.sadakat = yuzde(b.sadakat + sinirla(nokta(yon, b.konum) * 1.7 * guc, -9, 7));
   for (const p of ortaklar(S)) S.hukumet.sadakat[p] = yuzde(S.hukumet.sadakat[p] + sinirla(nokta(yon, PARTILER[p].konum) * 2.8 * guc, -15, 11));
 }
+// Ekranda gösterilecek etki: yazılı etkiye, siyasi yönün partide ve ortaklarda yarattığı kaymayı ekler. Uygulanan neyse görünen odur.
+export function gorunenEtki(S, e = {}, yon) {
+  const g = { ...e, ortaklar: {} }, h = oyuncuHizipleri(S), n = h.reduce((a, b) => a + b.n, 0) || 1;
+  const yp = yon ? h.reduce((a, b) => a + sinirla(nokta(yon, b.konum) * 1.7, -9, 7) * b.n, 0) / n : 0;
+  g.mer = (e.mer || 0) + (Math.abs(yp) >= .8 ? yp : 0);
+  for (const p of ortaklar(S)) { const v = (e.ortak || 0) + (yon ? sinirla(nokta(yon, PARTILER[p].konum) * 2.8, -15, 11) : 0); if (Math.abs(v) >= 1) g.ortaklar[p] = v; }
+  delete g.ortak; if (e.kay) g.kay = gercekGuc(S, e.kay); if (!S.hukumet.uyeler.length) delete g.huk;
+  return g;
+}
 export const iktidarda = S => S.hukumet.uyeler.includes(S.parti);
 export const basbakanMi = S => S.hukumet.basbakan === S.parti;
 export const ortaklar = S => iktidarda(S) ? S.hukumet.uyeler.filter(p => p !== S.parti) : [];
@@ -645,11 +654,12 @@ export function secenekler(S, tanim) {
 }
 function secenekUygula(S, x, tanim, kaynakTur) {
   etkiUygula(S, x.etki, x.yon);
-  if (kaynakTur === 'olay' && !iktidarda(S) && tanim.gidis) etkiUygula(S, tanim.gidis);
+  const ulke = kaynakTur === 'olay' ? (iktidarda(S) ? tanim.gelis : tanim.gidis) : null; // seçimden bağımsız, olayın kendi getirdiği
+  if (ulke) etkiUygula(S, ulke);
   const once = S.ekran;
   if (x.yap) x.yap(S, API);
   if (S.bitti) return;
-  if (S.ekran === once) S.ekran = { tur: 'sonuc', baslik: cagir(tanim.ad, S), metin: cagir(x.sonuc, S) || '', etki: x.etki || {}, yon: x.yon };
+  if (S.ekran === once) S.ekran = { tur: 'sonuc', baslik: cagir(tanim.ad, S), metin: cagir(x.sonuc, S) || '', etki: x.etki || {}, yon: x.yon, ek: x.ek, ulke };
 }
 export function olaySec(S, i) {
   const o = OLAY[S.ekran.id], x = secenekler(S, o)[i]; if (!x || x.engel) return false;
