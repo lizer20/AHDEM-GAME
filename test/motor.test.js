@@ -187,7 +187,7 @@ test('yeni tarihî olaylar üç partide, iktidarda ve muhalefette metin ve seçe
 });
 test('köprü açılışta, Taksim uyarısı seçimden hemen önce gelir', () => {
   const S = M.yeniOyun('CHP', 'normal', 3); assert.deepEqual([S.ekran.id, ...S.kuyruk], ['secim_sonucu', 'bogaz_koprusu', 'gorev_verildi']);
-  S.ay = M.SON_AY - 1; S.kuyruk = []; M.ayBitir(S); assert.deepEqual([S.ekran.id, ...S.kuyruk], ['taksim_mektup', 'genel_secim']);
+  S.ay = M.SON_AY - 1; S.kuyruk = []; M.ayBitir(S); assert.deepEqual([S.ekran.id, ...S.kuyruk], ['ersun', 'taksim_mektup', 'genel_secim']); // 1 Haziran'daki emeklilik son aya eklendi
 });
 
 const ayGecir = (S, n, her) => { for (let i = 0; i < n; i++) { S.kuyruk = []; S.ekran = { tur: 'masa' }; her?.(S); M.ayBitir(S); } return S; };
@@ -336,4 +336,39 @@ test('Çağrı her görevlendirmede en çok bir kez gelir, görev sizdeyken gelm
   const C = M.yeniOyun('CHP', 'normal', 3); assert.equal(C.gorev.parti, 'CHP'); assert.equal(M.ortaklikTeklifi(C), null);
   let gelen = 0; for (let i = 0; i < 40; i++) { const S = M.yeniOyun('MSP', 'normal', i); S.gorev.kalan = 99; let n = 0; const g = S.gorev.parti; for (let a = 0; a < 6; a++) { S.kuyruk = []; S.ekran = { tur: 'masa' }; M.ayBitir(S); if (S.gorev?.parti !== g) break; if ([S.ekran.id, ...S.kuyruk].includes('ortaklik_teklifi')) n++; } assert.ok(n <= 1); gelen += n; }
   assert.ok(gelen > 0);
+});
+
+const KALAN = ['aym_af', 'yumurtalik', 'irmak', 'ege_ordusu', 'aselsan', 'niksar', 'cigli', 'metal_grevi', 'ersun'];
+test('kalan dokuz tarihî olay üç partide, iktidarda ve muhalefette metin ve seçenek üretir', () => {
+  for (const p of ['CHP', 'AP', 'MSP']) for (const u of [[p, 'CGP'], ['AP', 'MSP'], ['CHP', 'MSP'], ['AP', 'CGP'], []]) {
+    const S = M.yeniOyun(p, 'normal', 3); S.ambargo = 1;
+    if (u.length) S.hukumet = { ...S.hukumet, tur: 'kurulu', basbakan: u[0], uyeler: [...new Set(u)], sadakat: { CGP: 50, MSP: 50 } };
+    for (const id of KALAN) {
+      const o = OLAY[id], yaz = x => typeof x === 'function' ? x(S) : x, yer = `${id} ${p} ${u}`;
+      for (const m of [yaz(o.ad), yaz(o.metin), yaz(o.ust)]) assert.ok(m && !/undefined|null|\[object|\u2014/.test(m), `${yer}: ${m}`);
+      const l = M.secenekler(S, o); assert.ok(l.length >= 2 && l.length <= 3, yer); assert.ok(l.every(x => x.ad && x.sonuc), yer);
+      for (let i = 0; i < l.length; i++) { const K = structuredClone(S); K.ekran = { tur: 'olay', id }; K.kaynak = 5; assert.ok(M.olaySec(K, i), yer); }
+    }
+  }
+});
+test('Irmak hükûmeti yalnızca hükûmet yokken gelir ve adı günceller', () => {
+  const S = M.yeniOyun('CHP', 'normal', 3); S.kuyruk = ['irmak']; M.siradaki(S);
+  assert.equal(S.ekran.id, 'irmak'); assert.match(S.hukumet.ad, /Irmak/);
+  const K = M.yeniOyun('CHP', 'normal', 3); K.hukumet = { ...K.hukumet, tur: 'kurulu', basbakan: 'AP', uyeler: ['AP'], sadakat: { AP: 60 } }; K.kuyruk = ['irmak']; M.siradaki(K);
+  assert.notEqual(K.ekran.id, 'irmak'); assert.ok(!OLAY.irmak.kosul(K));
+});
+test('dokuz olay doğru ayda uygun olur ve bir aya üçten fazla tarihî olay yığılmaz', () => {
+  const ay = Object.fromEntries(KALAN.map(id => [id, OLAY[id].ay]));
+  assert.deepEqual(ay, { aym_af: 9, yumurtalik: 11, irmak: 13, ege_ordusu: 21, aselsan: 25, niksar: 42, cigli: 43, metal_grevi: 43, ersun: undefined });
+  for (let t = 0; t < 40; t++) {
+    const S = M.yeniOyun(['CHP', 'AP', 'MSP'][t % 3], 'normal', t * 31 + 1); let n = 0; const say = {};
+    while (!S.bitti && n++ < 600) {
+      if (S.ekran.tur === 'olay') { const o = OLAY[S.ekran.id]; if (o.ay !== undefined) say[S.ay] = (say[S.ay] || 0) + 1; M.olaySec(S, M.secenekler(S, o).findIndex(x => !x.engel)); }
+      else if (S.ekran.tur === 'oylama') M.oyla(S);
+      else if (S.ekran.tur === 'secim') M.secimSonrasi(S);
+      else if (S.ekran.tur === 'masa') M.ayBitir(S);
+      else M.masayaDon(S);
+    }
+    assert.ok(Object.values(say).every(v => v <= 3), JSON.stringify(say));
+  }
 });

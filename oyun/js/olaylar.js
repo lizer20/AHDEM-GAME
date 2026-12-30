@@ -564,6 +564,104 @@ export const OLAYLAR = [
     { ad: 'Kadın kotası sözü ver', etki: { oy: { memur: 1.2, genc: .9, koylu: -.5 }, mer: -4, dem: 2 }, yon: [-.3, -.8], sonuc: 'Salon ayağa kalktı. Listede yerini kaybedecek erkek vekiller kalkmadı.' },
     { ad: 'Kreş ve çalışma izni iste', etki: { oy: { isci: 1, memur: .7, tuccar: -.8 }, kay: -1 }, yon: [-.5, 0], sonuc: 'Dokuma fabrikalarında imza toplandı.' },
     { ad: 'Aile değerlerini öne çıkar', etki: { oy: { koylu: .8, esnaf: .6, memur: -.8 } }, yon: [0, .9], sonuc: 'Dernekler salonu terk etti, taşra teşkilatı memnun.' }] },
+/* ---- kalan tarihî olaylar ---- */
+{ id: 'aym_af', ay: 9, pencere: 2, simge: 'terazi', kosul: S => S.gorulen.af_catlagi !== undefined && !S.yasalar.af, ust: 'CEZAEVİ KAPILARI AÇILIYOR', ad: 'Anayasa Mahkemesi affı genişletti',
+  metin: 'Anayasa Mahkemesi, af dışında bırakılan 141 ve 142. madde hükümlülerinin de yararlanmasının yolunu açtı. Tahliyeler başladı. Karar Meclis kulisinde de sokakta da tartışılıyor.',
+  gidis: { dem: 2, ord: -2 },
+  iktidar: [
+    { ad: 'Kararı memnuniyetle karşıla', etki: { dem: 4, ord: -5, oy: { genc: 1.3, esnaf: -.7 } }, yon: [-.5, -.5], sonuc: 'Kapıda bekleyen aileler sözünüzü radyodan dinledi. Kışlada yüzler asıldı.' },
+    { ad: 'Yorumsuz uygula', etki: { dem: 1, kay: 1 }, sonuc: 'Tahliye listeleri sessizce imzalandı. Tartışma sizin adınız anılmadan sürdü.' },
+    { ad: 'Mahkemeyi eleştir', etki: { dem: -4, ord: 3, oy: { esnaf: .7, koylu: .6, genc: -1 } }, yon: [.3, .5], sonuc: 'Sağ basın alkışladı. Hukukçular "yargıya karışılmaz" diye yazdı.' }],
+  muhalefet: [
+    { ad: 'Karara sahip çık', etki: { dem: 1, oy: { genc: 1.2, memur: .6, koylu: -.5 } }, yon: [-.5, -.4], sonuc: 'Barolar ve öğrenci dernekleri sözünüzü alıntıladı.' },
+    { ad: 'Kararı sert dille eleştir', etki: { ger: 3, oy: { esnaf: 1, koylu: .8, genc: -1 } }, yon: [.4, .5], sonuc: 'Kasaba meydanında karşılık buldu, amfilerde öfke uyandırdı.' }] },
+{ id: 'yumurtalik', ay: 11, pencere: 2, simge: 'terazi', ust: 'YUMURTALIK\'TAN ACI HABER', ad: 'Yargıç hayatını kaybetti, Yılmaz Güney tutuklandı',
+  metin: '13 Eylül\'de Adana\'nın Yumurtalık ilçesinde yargıç Sefa Mutlu hayatını kaybetti. Sinema oyuncusu ve yönetmen Yılmaz Güney tutuklandı. Haber bütün gazetelerin birinci sayfasında.',
+  iktidar: [
+    { ad: '"Yargı işini yapacaktır" de', etki: { ord: 2, oy: { esnaf: .6, genc: -.5 } }, sonuc: 'Kısa bir cümleydi. Başka soru almadınız.' },
+    { ad: 'Yargıçların güvenliği için önlem al', etki: { but: -.3, oy: { memur: 1 } }, sonuc: 'Adliyelere nöbetçi verildi. Yargıçlar derneği teşekkür etti.' },
+    { ad: 'Yorum yapma', etki: { kay: 1 }, sonuc: 'Gündem kendiliğinden döndü, gücünüz cebinizde kaldı.' }],
+  muhalefet: [
+    { ad: 'Yargıya saygı çağrısı yap', etki: { ger: -1, oy: { memur: .7 } }, sonuc: 'Açıklamanız ölçülü bulundu.' },
+    { ad: 'Adil bir yargılama iste', etki: { dem: 2, oy: { genc: .8, esnaf: -.6 } }, sonuc: 'Sinema çevreleri sözünüzü not etti, taşrada kaşlar çatıldı.' }] },
+{ id: 'irmak', ay: 13, pencere: 4, simge: 'kabine', kosul: S => !hukumetVar(S), ust: 'PARTİLER ÜSTÜ KABİNE', ad: 'Sadi Irmak hükûmeti kuruldu',
+  metin: 'Partiler kabinede anlaşamayınca Cumhurbaşkanı Korutürk, Senatör Sadi Irmak\'ı görevlendirdi. Irmak\'ın kurduğu kabine güvenoylamasında yalnız 17 kabul alabildi. Yeni bir hükûmet kurulana kadar vekâleten görevde kalacak, parti liderlerinin arayışı ise sürüyor.',
+  giris: S => { S.hukumet = { ...S.hukumet, ad: 'Sadi Irmak hükûmeti (vekâleten)' }; },
+  secenek: [
+    { ad: '"Millî irade Meclistedir" de', etki: { ord: -3, ger: 2, oy: { koylu: .9, esnaf: .7 } }, sonuc: 'Meydanda karşılık buldu. Köşkte ise pek hoş karşılanmadı.' },
+    { ad: 'Kabineyle el altından anlaş', etki: { kay: 3, mer: -5 }, sonuc: 'Birkaç atama sizin istediğiniz gibi çıktı. Grubunuzda "pazarlık mı yaptık" diye soruluyor.' },
+    { ad: 'Ülke sahipsiz kalmasın de', etki: { ord: 3, ger: -2, mer: -2, oy: { memur: .7 } }, sonuc: 'Bürokrasi ve karargâh sözünüzü olumlu buldu.' }] },
+{ id: 'ege_ordusu', ay: 21, pencere: 1, simge: 'kalkan', kosul: S => ['harekat1', 'harekat2', 'kanton'].includes(S.kibris), ust: 'EGE KIYISINDA YENİ KOMUTANLIK', ad: 'Ege Ordusu kuruldu',
+  metin: 'Kıbrıs harekâtının birinci yıl dönümünde İzmir merkezli Ege Ordusu kuruldu. Yeni ordu NATO komutasına bağlı değil. Atina\'da ve Brüksel\'de gözler Ankara\'ya çevrildi.',
+  gidis: { yun: 4, ord: 3 },
+  iktidar: [
+    { ad: 'Törenle duyur', etki: { ord: 5, yun: 8, huk: .7 }, sonuc: 'İzmir\'de tören kalabalıktı. Ege\'nin karşı yakası da izliyordu.' },
+    { ad: 'Savunma amaçlı olduğunu vurgula', etki: { ord: 2, yun: 2, aet: 2 }, sonuc: 'Büyükelçiliklere açıklama notu gönderildi.' },
+    { ad: 'Ödeneği sınırlı tut', etki: { but: .4, ord: -5, yun: -2 }, sonuc: 'Maliye memnun. Karargâh eksik listesini dosyaya koydu.' }],
+  muhalefet: [
+    { ad: 'Tam destek ver', etki: { ord: 4, oy: { koylu: .6, genc: -.4 } }, sonuc: 'Komutanlar desteğinizi not etti.' },
+    { ad: 'Maliyetini ve NATO ilişkisini sor', etki: { ord: -3, abd: 2, oy: { memur: .8 } }, sonuc: 'Komisyonda uzun bir tartışma açıldı.' }] },
+{ id: 'aselsan', ay: 25, pencere: 2, simge: 'fabrika', kosul: S => S.ambargo > 0, ust: 'AMBARGOYA YERLİ TELSİZ', ad: 'ASELSAN kuruldu',
+  metin: 'Ambargo günlerinde Kara Kuvvetlerini Güçlendirme Vakfı öncülüğünde askerî elektronik şirketi ASELSAN kuruldu. İlk hedef telsiz üretimi. Para ve teknoloji gerekiyor.',
+  gidis: { ord: 3 },
+  iktidar: [
+    { ad: 'Devlet kaynağı ayır', etki: { but: -.7, ord: 6, buy: .2 }, yon: [-.2, .3], sonuc: 'Fabrika için ilk ödenek çıktı.' },
+    { ad: 'Bağış kampanyası aç', etki: { kay: -1, ger: -2, oy: { koylu: .6, esnaf: .7 } }, sonuc: 'Kasabalarda kumbaralar doldu. Herkes telsizde kendi payını arıyor.' },
+    { ad: 'Yabancı lisans ortağı ara', etki: { abd: 4, ssc: -3, ord: 2 }, yon: [.4, -.2], sonuc: 'Görüşmeler hızlı ilerledi. "Yine dışa bağlandık" diyen de oldu.' }],
+  muhalefet: [
+    { ad: 'Girişimi destekle', etki: { ord: 3, kay: 1 }, sonuc: 'Karargâh memnun, gazetelerde birlik havası.' },
+    { ad: 'Ağır sanayinin parçası olsun de', etki: { oy: { isci: .7, esnaf: .7 } }, yon: [-.1, .5], sonuc: 'Sanayi planı tartışması yeniden açıldı.' }] },
+{ id: 'niksar', ay: 42, pencere: 1, simge: 'yumruk', ust: 'SEÇİM GEZİSİNDE SALDIRI', ad: S => S.parti === 'CHP' ? 'Konvoyunuza saldırı' : 'Ecevit\'in konvoyuna saldırı',
+  metin: S => `26 Nisan'da Niksar'da, ertesi gün Şiran'da ${S.parti === 'CHP' ? 'seçim konvoyunuz' : 'CHP\'nin seçim konvoyu'} saldırıya uğradı. Yaralananlar oldu. Meydanlardaki gerginlik artıyor.`,
+  gidis: { ger: 3 },
+  iktidar: S => S.parti === 'CHP' ? [
+    { ad: 'Geziye ara verme', etki: { ger: 4, oy: { koylu: 1, memur: .7 } }, sonuc: 'Ertesi gün yine otobüsün üstündeydiniz.' },
+    { ad: 'Güzergâhı kısalt', etki: { ger: -3, mer: -4 }, sonuc: 'Gezi olaysız bitti. Teşkilat bazı ilçelerin atlanmasına kırıldı.' },
+    { ad: 'Sorumluların peşine düş', etki: { dem: 2, ord: -3, kay: -1 }, sonuc: 'Müfettişler yola çıktı. Dosya kabarıyor.' }] : [
+    { ad: 'Güvenliği artır, saldırıyı kına', etki: { but: -.2, ger: -4, mer: -2 }, sonuc: 'Mitinglere ek kuvvet gönderildi.' },
+    { ad: 'Soruşturmayı ağırdan al', etki: { dem: -4, mer: 3, il: { CHP: -7 } }, sonuc: 'Taraftar sustu, muhalefet susmadı.' },
+    { ad: 'Liderleri ortak çağrıya davet et', etki: { kay: -1, ger: -5, il: { CHP: 5, AP: 4 } }, sonuc: 'Sükûnet çağrısı radyoda okundu.' }],
+  muhalefet: S => S.parti === 'CHP' ? [
+    { ad: 'Geziye devam et', etki: { ger: 4, oy: { koylu: 1, memur: .7 } }, sonuc: 'Ertesi gün yine otobüsün üstündeydiniz.' },
+    { ad: 'Programı değiştir', etki: { ger: -3, mer: -4, kay: 1 }, sonuc: 'Güvenlik rahatladı. Teşkilatın morali bozuldu.' }] : [
+    { ad: 'Saldırıyı kına', etki: { ger: -3, mer: -2, il: { CHP: 6 } }, sonuc: 'Geçmiş olsun mesajınız gazetelerde.' },
+    { ad: '"Hükûmet asayişi sağlayamıyor" de', etki: { ger: 2, oy: { esnaf: .7, koylu: .5 } }, sonuc: 'Kahvelerde sözünüz tekrarlandı.' }] },
+{ id: 'cigli', ay: 43, pencere: 0, simge: 'megafon', ust: 'İZMİR\'DE SİLAH SESİ', ad: S => S.parti === 'CHP' ? 'Size ateş açıldı' : 'Ecevit\'in yanında silah sesi',
+  metin: S => `29 Mayıs'ta İzmir Çiğli'de ${S.parti === 'CHP' ? 'siz otobüse binerken' : 'Ecevit otobüse binerken'} ateş açıldı. ${S.parti === 'CHP' ? 'Yanınızdaki' : 'Yanındaki'} Mehmet İsvan yaralandı. Olayın arka planı tartışılıyor.`,
+  gelis: { ger: 3 }, gidis: { ger: 4 },
+  iktidar: S => S.parti === 'CHP' ? [
+    { ad: 'Kampanyayı sürdür', etki: { ger: 3, oy: { isci: 1, genc: .8 } }, sonuc: 'Bir sonraki meydan daha da kalabalıktı.' },
+    { ad: 'Bağımsız soruşturma aç', etki: { dem: 4, ord: -3, kay: -1 }, sonuc: 'Savcılık geniş yetkiyle işe başladı.' },
+    { ad: 'Liderlerle ortak güvenlik planı yap', etki: { but: -.2, ger: -4, mer: -2 }, sonuc: 'Miting saatleri ve güzergâhlar birlikte belirlendi.' }] : [
+    { ad: 'Bağımsız soruşturma aç', etki: { dem: 4, ord: -3, kay: -1 }, sonuc: 'Savcılık geniş yetkiyle işe başladı.' },
+    { ad: '"Kazaydı" açıklamasını savun', etki: { dem: -3, ord: 2, oy: { memur: -.9 } }, sonuc: 'Açıklama herkesi ikna etmedi.' },
+    { ad: 'Liderlerle ortak güvenlik planı yap', etki: { but: -.2, ger: -4, il: { CHP: 5 } }, sonuc: 'Miting saatleri ve güzergâhlar birlikte belirlendi.' }],
+  muhalefet: S => S.parti === 'CHP' ? [
+    { ad: 'Kampanyayı sürdür', etki: { ger: 3, oy: { isci: 1.2, genc: 1 } }, sonuc: 'Bir sonraki meydan daha da kalabalıktı.' },
+    { ad: 'Devletin sorumluluğunu sorgula', etki: { ord: -4, dem: 2, oy: { genc: 1.1, memur: .6 } }, sonuc: 'Sorular ağırdı. Cevap gelmedi.' }] : [
+    { ad: 'Geçmiş olsun de, saldırıyı kına', etki: { ger: -3, mer: -3, il: { CHP: 6 } }, sonuc: 'Telgrafınız akşam bülteninde okundu.' },
+    { ad: 'Gerginlikten hükûmeti sorumlu tut', etki: { ger: 2, oy: { memur: .6, genc: .6 } }, sonuc: 'Kürsü sertti, salon doluydu.' }] },
+{ id: 'metal_grevi', ay: 43, pencere: 0, simge: 'fabrika', ust: 'METALDE BÜYÜK GREV', ad: 'On bin işçi tezgâh başında değil',
+  metin: '30 Mayıs\'ta DİSK\'e bağlı Maden-İş, işveren sendikası MESS\'e bağlı işyerlerinde grevleri genişletti. Grev ve lokavtla yaklaşık on bin işçi üretim dışında.',
+  gidis: { buy: -.3, ger: 2 },
+  iktidar: [
+    { ad: 'Grevi ertele', etki: { dem: -3, buy: .3, oy: { isci: -2, tuccar: 1.5 } }, yon: [1, .2], sonuc: 'Kararname çıktı. Fabrika önlerinde öfke büyük.' },
+    { ad: 'Arabuluculuk yap', etki: { kay: -2, ger: -3, oy: { isci: .5, tuccar: .5 } }, sonuc: 'Taraflar masaya oturdu, imza henüz yok.' },
+    { ad: 'Karışma', etki: { dem: 2, buy: -.5, dov: -40 }, sonuc: 'Sanayide üretim düştü, ihracat siparişleri bekliyor.' }],
+  muhalefet: [
+    { ad: 'Grev çadırını ziyaret et', etki: { oy: { isci: 1.5, tuccar: -1 } }, yon: [-.7, 0], sonuc: 'İşçiler çay ikram etti, patronlar not aldı.' },
+    { ad: 'Uzlaşma çağrısı yap', etki: { ger: -2, oy: { esnaf: .7, memur: .5 } }, sonuc: 'Çağrınız makul bulundu.' }] },
+{ id: 'ersun', simge: 'kalkan', ust: 'SEÇİME GÜNLER KALA', ad: 'Kara Kuvvetleri Komutanı emekli edildi',
+  metin: '1 Haziran\'da Kara Kuvvetleri Komutanı Orgeneral Namık Kemal Ersun resen emekliye sevk edildi. Basında çeşitli iddialar dolaşıyor, hiçbiri kanıtlanmış değil.',
+  gidis: { ord: -3 },
+  iktidar: [
+    { ad: 'Kararın arkasında dur', etki: { ord: -4, dem: 3 }, sonuc: 'Sivil otorite sözünü söyledi. Karargâh sessiz.' },
+    { ad: 'Gerekçeyi kamuoyuna açıkla', etki: { ord: -8, dem: 5, oy: { memur: .9 } }, sonuc: 'Açıklama manşet oldu. Kışlada hoş karşılanmadı.' },
+    { ad: 'Konuyu büyütme', etki: { ord: 4, dem: -2 }, sonuc: 'Tek satırlık bir duyuruyla yetinildi.' }],
+  muhalefet: [
+    { ad: 'Açıklama iste', etki: { ord: -3, oy: { memur: .8, genc: .5 } }, sonuc: 'Sorunuz cevapsız kaldı ama duyuldu.' },
+    { ad: 'Orduyu seçime karıştırmayalım de', etki: { ord: 4, kay: 1 }, sonuc: 'Karargâhta takdirle karşılandı.' }] },
+
 /* ---- yeni genel olaylar ---- */
 { id: 'maden', genel: 1, tekrar: 16, simge: 'fabrika', ust: 'YERİN ALTINDAN ACI HABER', ad: 'Maden ocağında grizu patladı',
   metin: 'Ocakta vardiya değişirken patlama oldu. Ölenler ve göçük altında kalanlar var. Kuyu başında bekleyen aileler tahlisiye ekiplerinin yüzüne bakıyor.',
