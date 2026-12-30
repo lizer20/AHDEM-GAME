@@ -4,7 +4,7 @@
 import { PARTILER } from './partiler.js';
 import { YASA } from './yasalar.js';
 import { kanatDerdi, ayril, ALT_SINIR } from './baski.js';
-import { iktidarda, basbakanMi, ortaklar, hukumetVar, iktidarSandalye, tarih, oyuncuHizipleri } from './motor.js';
+import { iktidarda, basbakanMi, ortaklar, hukumetVar, iktidarSandalye, tarih, oyuncuHizipleri, ERKEN_SON } from './motor.js';
 const kisa = p => PARTILER[p].kisa;
 function kanatKop(S, A, pay) {
   const b = S.bloklar.find(x => x.id === S.bayrak.kanat); if (!b) return;
@@ -492,20 +492,20 @@ export const OLAYLAR = [
 
 /* ---- görevlendirme ve hükûmet krizi ---- */
 { id: 'gorev_verildi', simge: 'kabine', ust: 'ÇANKAYA KARARINI VERDİ', ad: S => `Görev ${PARTILER[S.gorev.parti].lider} için`,
-  metin: S => S.gorev.parti === S.parti
+  metin: S => (S.gorev.parti === S.parti
     ? 'Cumhurbaşkanı Korutürk sizi Köşke çağırdı ve hükûmeti kurma görevini partinize verdi. İki ayınız var. Bu sürede kabineyi kuramazsanız görev sıradaki partiye geçecek.'
-    : `Cumhurbaşkanı Korutürk hükûmeti kurma görevini ${PARTILER[S.gorev.parti].ad} genel başkanına verdi. İki ayı var. Bu süre içinde kabineyi yalnız o kurabilir. Başaramazsa görev sıradaki partiye geçecek.`,
+    : `Cumhurbaşkanı Korutürk hükûmeti kurma görevini ${PARTILER[S.gorev.parti].ad} genel başkanına verdi. İki ayı var. Bu süre içinde kabineyi yalnız o kurabilir. Başaramazsa görev sıradaki partiye geçecek.`)
+    + (S.basarisiz === 2 && S.ay < ERKEN_SON ? ' Bu son deneme: kabine yine kurulamazsa Meclis erken seçimi oylayacak.' : ''),
   secenek: [
     { ad: 'Görevi kabul et, kapıları çal', goster: S => S.gorev.parti === S.parti, etki: { kay: 1 }, sonuc: 'Köşkten çıkarken gazetecilere tek cümle söylediniz: "Memleketi hükûmetsiz bırakmayacağız."' },
     { ad: 'Görevi iade et, sıradaki denesin', not: 'Hükûmeti kurma görevi sıradaki partiye geçer.', goster: S => S.gorev.parti === S.parti && S.gorev.sira.length > 1, etki: { mer: -2 }, sonuc: 'Görevi nezaketle iade ettiniz. Top artık karşı sahada.', yap: (S, A) => A.gorevDevret(S) },
     { ad: 'Ortaklığa açık olduğunu duyur', not: 'Görevi alan partiyle ilişkiniz güçlenir.', goster: S => S.gorev.parti !== S.parti, etki: {}, yap: S => { S.iliski[S.gorev.parti] = Math.min(100, S.iliski[S.gorev.parti] + 6); }, sonuc: 'Mesajınız karşı genel merkeze akşam olmadan ulaştı. Masaya oturmak isterseniz kapı aralık.' },
     { ad: 'Uzak dur, başarısız olmasını bekle', goster: S => S.gorev.parti !== S.parti, etki: { mer: 2 }, sonuc: 'Grubunuza sabır tavsiye ettiniz. Köşkün takvimi işliyor.' }] },
-{ id: 'kriz_secim', simge: 'sandik', ust: 'MEMLEKET HÜKÛMETSİZ', ad: 'Çare erken seçim mi?',
-  metin: S => `${S.bosluk} aydır kabine kurulamıyor. Bir grup vekil seçimin öne alınması için önerge hazırladı, bir başka grup partiler üstü bir hükûmet istiyor.`,
+{ id: 'erken_secim', simge: 'sandik', ust: 'ÜÇ DENEME, ÜÇ BAŞARISIZLIK', ad: 'Meclis erken seçimi görüşecek',
+  metin: S => `Üç görevlendirme üst üste sonuçsuz kaldı${S.bosluk ? `, memleket ${S.bosluk} aydır hükûmetsiz` : ''}. Erken seçim önergesi Genel Kurula geldi. Kabuller retleri geçerse sandık kurulacak, geçmezse Köşk görevi yeniden dağıtacak.`,
   secenek: [
-    { ad: 'Erken seçim önergesine imza at', not: 'Yarı yarıya ihtimalle hemen erken seçime gidilir.', etki: {}, sonuc: 'Önerge az farkla reddedildi. Kimse koltuğunu sandığa emanet etmek istemedi.', yap: (S, A) => { if (A.rast(S) < .5) { A.haber(S, 'Meclis erken seçim kararı aldı.', 'hukumet'); A.secimYap(S); } } },
-    { ad: 'Partiler üstü hükûmeti konuş', etki: { ord: 5, dem: -3, mer: -2 }, sonuc: 'Tarafsız bir profesörün adı geçti, sonra o da vazgeçti.' },
-    { ad: 'Meclis bu işi çözer de', etki: { dem: 3, ord: -4 }, sonuc: 'Demokrasi savunmanız alkış aldı. Takvim ise ilerliyor.' }] },
+    { ad: 'Önergeyi destekle', not: 'Oylamaya geçilir. Grubunuz kabule yönelir, koltuğundan korkanlar ayrı oy verebilir.', etki: {}, sonuc: '', yap: (S, A) => A.erkenOyla(S, 'evet') },
+    { ad: 'Önergeye karşı çık', not: 'Oylamaya geçilir. Grubunuz redde yönelir, sandıktan umutlu olanlar ayrı oy verebilir.', etki: {}, sonuc: '', yap: (S, A) => A.erkenOyla(S, 'hayir') }] },
 /* ---- yeni tarihî olaylar ---- */
 { id: 'hababam', ay: 18, pencere: 2, simge: 'kitap', ust: 'SİNEMALARDA YER YOK', ad: 'Hababam Sınıfı gişeyi salladı',
   metin: 'Rıfat Ilgaz\'ın romanından uyarlanan film seyirciyi salonlara doldurdu. Haylaz öğrenciler ile Mahmut Hoca Meclis kulisinde bile konuşuluyor. Eğitim Komisyonu ise gülmüyor.',
