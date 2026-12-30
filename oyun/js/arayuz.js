@@ -5,6 +5,7 @@ import { YASALAR, YASA } from './yasalar.js';
 import { OLAY } from './olaylar.js';
 import { KART } from './kartlar.js';
 import { simge } from './simgeler.js';
+import { muzikBaslat, sesDugmesi } from './ses.js';
 import { FOTO, FOTO_KAYNAK, SONLAR, KITAPLIK, NASIL } from './metinler.js';
 
 const KAYIT = 'ahdem-guvenoyu-yuva-', ESKI = 'ahdem-guvenoyu-1', YUVALAR = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -79,7 +80,7 @@ const partiAciklama = () => `<ul class="lejant">${SIRA.filter(p => S.sandalye[p]
 function giris() {
   const k = kayitlar(), sec = secim.parti;
   kok.innerHTML = `
-  <header class="ust"><div class="ust-in"><a class="marka" href="https://ahdem.online/"><img src="img/logo.png" alt=""><span>AHDEM <i>·</i> Demokrasi Müzakereleri</span></a><div class="ust-sag">${dugme('pencere', 'Nasıl oynanır?', { s: 'bag', d: 'nasil' })}${dugme('pencere', 'Kitaplık', { s: 'bag', d: 'kitaplik' })}</div></div></header>
+  <header class="ust"><div class="ust-in"><a class="marka" href="https://ahdem.online/"><img src="img/logo.png" alt=""><span>AHDEM <i>·</i> Demokrasi Müzakereleri</span></a><div class="ust-sag">${dugme('pencere', 'Nasıl oynanır?', { s: 'bag', d: 'nasil' })}${dugme('pencere', 'Kitaplık', { s: 'bag', d: 'kitaplik' })}${sesDugmesi()}</div></div></header>
   <main class="kapak${sec ? ' adim2' : ''}">
     <section class="kapak-ust"><div class="izgara"></div><div class="kapak-in">
       <div><h1>Güvenoyu</h1><p class="alt">Ekim 1973. Sandıktan kimse tek başına çıkamadı.</p>
@@ -234,7 +235,7 @@ function ciz(kaydir = true) {
   const e = S.ekran.tur, orta = { olay: eOlay, sonuc: eSonuc, kart: eKart, masa: eMasa, danisman: eDanisman, kurma: eKurma, yasalar: eYasalar, oylama: eOylama, oylamaSonuc: eOylamaSonuc, secim: eSecim, son: eSon }[e]();
   const o = M.oyOrani(S)[S.parti];
   kok.innerHTML = `<header class="ust oyunda"><div class="ust-in"><a class="marka" href="https://ahdem.online/"><img src="img/logo.png" alt="AHDEM"></a><div class="tarih">${M.tarihYaz(S.ay)}</div>
-    <div class="gosterge"><span style="--pr:${P(S.parti).renk}" class="g-parti">${P(S.parti).kisa}</span><span title="Bu ay oynayabileceğiniz hamle">Hamle <b>${S.eylem}</b></span><span title="Pazarlık ve ikna için harcanır">Siyasi güç <b>${S.kaynak}</b></span><span title="Bugün seçim olsa">Oy <b>%${f(o, 1)}</b></span></div>
+    <div class="gosterge"><span style="--pr:${P(S.parti).renk}" class="g-parti">${P(S.parti).kisa}</span><span title="Bu ay oynayabileceğiniz hamle">Hamle <b>${S.eylem}</b></span><span title="Pazarlık ve ikna için harcanır">Siyasi güç <b>${S.kaynak}</b></span><span title="Bugün seçim olsa">Oy <b>%${f(o, 1)}</b></span>${sesDugmesi()}</div>
     <div class="ust-sag">${S.bitti ? '' : dugme('ayBitir', 'Ayı bitir', { s: 'dugme ay-d', kapali: e !== 'masa' })}${dugme('pencere', 'Yardım', { s: 'bag yardim', d: 'nasil' })}${dugme('pencere', 'Menü', { s: 'bag', d: 'menu' })}${dugme('panel', mobil ? 'Kapat' : 'Durum', { s: 'bag panel-ac' })}</div></div></header>
   <div class="oyun">${panel()}<main class="orta">${orta}</main></div>`;
   if (kaydir) { window.scrollTo(0, 0); $('.orta h2')?.focus({ preventScroll: true }); }
@@ -258,8 +259,8 @@ function bildir(m) { const d = document.createElement('div'); d.className = 'bil
 const E = {
   parti: d => { secim.parti = d; giris(); $('.secim-alani').scrollIntoView(); $('.secilen h2').focus({ preventScroll: true }); return 'sus'; },
   liderDon: () => { const p = secim.parti; secim.parti = null; giris(); const c = $(`.cekmece[data-p="${p}"]`), b = c.offsetParent ? c.firstElementChild : $(`.parti-kart[data-d="${p}"]`); c.open = true; b.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true }); return 'sus'; },
-  basla: d => { yuva = null; yuva = bosYuva(); S = M.yeniOyun(secim.parti, d); secim.parti = null; sekme = 'durum'; },
-  devam: d => { yuva = +d; S = yukle(yuva); if (!S) { giris(); return 'sus'; } M.kayitUyarla(S); },
+  basla: d => { yuva = null; yuva = bosYuva(); S = M.yeniOyun(secim.parti, d); secim.parti = null; sekme = 'durum'; muzikBaslat(S.parti); },
+  devam: d => { yuva = +d; S = yukle(yuva); if (!S) { giris(); return 'sus'; } M.kayitUyarla(S); muzikBaslat(S.parti); },
   silSor: d => { pencereAc('sil', d); return 'sus'; }, silOnay: d => { sil(d); pencereKapat(); giris(); return 'sus'; },
   kopya: () => { const ok = yuvayaYaz(bosYuva(), S); pencereKapat(); bildir(ok ? 'Oyunun şu anki hâli ayrı bir kayıt olarak saklandı.' : 'Tarayıcı kayda izin vermedi.'); return 'sus'; },
   yeni: () => { S = null; giris(); window.scrollTo(0, 0); return 'sus'; },

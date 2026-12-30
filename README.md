@@ -47,3 +47,7 @@ Wikimedia Commons'tan alındı. Yapımcı ve lisanslar oyundaki Kitaplık bölü
 ## Yazı tipi
 
 Başlıklar ITC Benguiat için hazırlandı. Yazı tipi ücretli lisanslı olduğundan depoda yoktur; yerine ücretsiz Fraunces görünür. Lisanslı dosyayı ekleme adımı `oyun/oyun.css` dosyasının başında yazar.
+
+## Müzik
+
+`oyun/ses/` içindeki şarkılar dönemin seçim şarkılarıdır; liste `oyun/js/ses.js` dosyasındadır. Kayıtların telif durumu araştırılmadı.
