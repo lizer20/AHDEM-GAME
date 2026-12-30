@@ -4,7 +4,7 @@ AHDEM için hazırlanan, tarayıcıda oynanan tek kişilik Türkçe siyaset oyun
 
 ## Siteye koyma
 
-`oyun/` klasörünü olduğu gibi sitenin kök dizinine kopyalayın. Oyun `https://ahdem.online/oyun/` adresinde açılır. Derleme, sunucu kodu ve veritabanı gerekmez; dört ayrı kayıt yeri oyuncunun tarayıcısında tutulur.
+`oyun/` klasörünü olduğu gibi sitenin kök dizinine kopyalayın. Oyun `https://ahdem.online/oyun/` adresinde açılır. Derleme, sunucu kodu ve veritabanı gerekmez; oyunlar oyuncunun tarayıcısına kendiliğinden kaydedilir.
 
 ## Bilgisayarda deneme
 
