@@ -34,8 +34,28 @@ test('CHP-MSP koalisyonu makul teklifle kurulabilir, boş teklifle kurulamaz', (
   const S = M.yeniOyun('CHP', 'normal', 5); S.bosluk = 3; M.kurmaBaslat(S); M.kurmaUye(S, 'MSP');
   assert.equal(M.kabulPuani(S, S.kurma, 'MSP').kabul, false);
   for (const id of ['imamhatip', 'agirsanayi', 'ahlak']) M.maddeCevir(S, id);
+  assert.equal(M.kabulPuani(S, S.kurma, 'MSP').kabul, false, 'bakanlık vermeden yetmemeli');
+  for (const b of ISTEK.MSP) S.kurma.bakanlik[b] = 'MSP';
+  S.kaynak = 3;
   assert.equal(M.kabulPuani(S, S.kurma, 'MSP').kabul, true, JSON.stringify(M.kabulPuani(S, S.kurma, 'MSP')));
   assert.equal(M.kurmaTeklif(S).kabul, true); assert.equal(S.oylama.tur, 'guven');
+});
+test('Görev önce birinci partiye verilir, AP ilk ay kendi kabinesini kuramaz', () => {
+  const S = M.yeniOyun('AP', 'normal', 2); assert.equal(S.gorev.parti, 'CHP'); assert.equal(M.gorevBende(S), false);
+  M.kurmaBaslat(S); assert.deepEqual(S.kurma.uyeler, ['CHP', 'AP']); assert.equal(S.kurma.basbakan, 'CHP');
+  M.kurmaBasbakan(S, 'AP'); M.kurmaUye(S, 'CHP'); assert.equal(S.kurma.basbakan, 'CHP'); assert.ok(S.kurma.uyeler.includes('CHP'));
+  M.gorevDevret(S); assert.equal(S.gorev.parti, 'AP'); M.kurmaBaslat(S); assert.deepEqual(S.kurma.uyeler, ['AP']);
+  M.gorevDevret(S); assert.equal(S.gorev.parti, 'CHP');
+});
+test('Süre dolunca görev sıradaki partiye geçer, hükûmet kurulunca biter', () => {
+  const S = M.yeniOyun('CHP', 'normal', 4); S.kuyruk = []; S.ekran = { tur: 'masa' };
+  for (let i = 0; i < M.GOREV_SURESI; i++) M.ayBitir(S);
+  assert.equal(S.gorev.parti, 'AP');
+});
+test('Eski kayıt yeni kurallara taşınır', () => { const S = M.yeniOyun('CHP', 'normal', 4); delete S.gorev; S.kaynak = 15; S.ekran = { tur: 'masa' }; S.kuyruk = []; M.kayitUyarla(S); assert.equal(S.gorev.parti, 'CHP'); assert.equal(S.kaynak, 12); });
+test('Kalabalık grubu ikna etmek daha pahalıdır ve geri alınınca iade edilir', () => {
+  const S = M.yeniOyun('CHP', 'normal', 4); S.kaynak = 5; M.oylamaBaslat(S, { tur: 'gensoru', sahibi: 'oyuncu' });
+  const id = S.bloklar.find(b => b.parti === 'AP').id; M.iknaEt(S, id); assert.equal(S.kaynak, 2); M.iknaGeriAl(S, id); assert.equal(S.kaynak, 5);
 });
 test('İçerik tutarlı', () => {
   for (const l of [OLAYLAR, KARTLAR, YASALAR]) assert.equal(new Set(l.map(x => x.id)).size, l.length);

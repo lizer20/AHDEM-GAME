@@ -1,6 +1,6 @@
 // Botlarla çok sayıda oyun oynatır: node test/denge.js [oyun sayısı]
 import * as M from '../oyun/js/motor.js';
-import { OYNANIR } from '../oyun/js/partiler.js';
+import { OYNANIR, ISTEK } from '../oyun/js/partiler.js';
 import { YASALAR, YASA } from '../oyun/js/yasalar.js';
 import { OLAY } from '../oyun/js/olaylar.js';
 import { KART } from '../oyun/js/kartlar.js';
@@ -32,14 +32,17 @@ export function botOyna(parti, zorluk, tohum, usta = true, denetle) {
       M.oyla(S);
     } else if (e.tur === 'kurma') {
       const k = S.kurma, istek = OYNANIR[parti].program;
-      const adaylar = parti === 'CHP' ? [['MSP'], ['DP'], ['CGP', 'MSP'], ['DP', 'CGP']] : parti === 'AP' ? [['MSP', 'DP'], ['MSP', 'CGP', 'MHP'], ['DP', 'CGP', 'MHP']] : [['CHP'], ['AP', 'DP'], ['AP', 'CGP', 'MHP']];
+      const adaylar = !M.gorevBende(S) ? [[S.gorev.parti], [S.gorev.parti, 'CGP']] : parti === 'CHP' ? [['MSP'], ['DP'], ['CGP', 'MSP'], ['DP', 'CGP']] : parti === 'AP' ? [['MSP', 'DP'], ['MSP', 'CGP', 'MHP'], ['DP', 'CGP', 'MHP']] : [['CHP'], ['AP', 'DP'], ['AP', 'CGP', 'MHP']];
       const u = adaylar[teklif++ % adaylar.length];
-      k.uyeler = [parti, ...u]; k.basbakan = k.uyeler.reduce((a, p) => S.sandalye[p] > S.sandalye[a] ? p : a); M.bakanlikOtomatik(S);
+      k.uyeler = [parti, ...u]; k.basbakan = S.gorev.parti; M.bakanlikOtomatik(S);
       k.protokol = usta ? M.maddeler().map(y => [u.reduce((a, p) => a + M.maddeSever(p, y.id), 0) + (istek.includes(y.id) ? 5 : 0), y.id]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]) : [];
+      if (usta) for (const p of k.uyeler) if (p !== parti) for (const b of ISTEK[p] || []) if (!M.kabulPuani(S, k, p).kabul) k.bakanlik[b] = p;
+      if (usta && k.uyeler.some(p => p !== parti && !M.kabulPuani(S, k, p).kabul)) { S.kurma = null; S.ekran = { tur: 'masa' }; continue; }
       if (!M.kurmaTeklif(S).kabul) { S.kurma = null; S.ekran = { tur: 'masa' }; }
-    } else if (e.tur === 'masa') {
+    } else if (e.tur === 'danisman') { S.ekran = { tur: 'masa' }; }
+    else if (e.tur === 'masa') {
       if (S.eylem < 1) { M.ayBitir(S); continue; }
-      if (!M.hukumetVar(S) && (usta || r() < .3) && S.sonTeklif !== S.ay) { S.sonTeklif = S.ay; M.kurmaBaslat(S); continue; }
+      if (!M.hukumetVar(S) && S.kaynak >= M.teklifBedeli(S) && (M.gorevBende(S) || parti === 'MSP') && (usta || r() < .3) && S.sonTeklif !== S.ay) { S.sonTeklif = S.ay; M.kurmaBaslat(S); continue; }
       const y = [...S.hukumet.protokol.filter(m => !m.durum).map(m => m.id), ...OYNANIR[parti].program].map(id => YASA[id]).find(y => !M.yasaDurumu(S, y).kapali);
       if (M.iktidarda(S) && y && (usta || r() < .2)) { M.yasaTeklif(S, y.id); if (usta && M.oylamaTahmini(S) < 195) { M.oylamaVazgec(S); S.bekle.yasa = 1; } continue; }
       const d = M.desteler(S).filter(d => d.sayi); if (S.el.length < 3 && d.length) M.kartCek(S, d[Math.floor(r() * d.length)].id);

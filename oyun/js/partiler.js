@@ -95,7 +95,7 @@ export const ISTEK = {
 
 // Özel geçmişler: simetrik düzeltmeler
 export const HUSUMET = {
-  'AP|CHP': -25, 'AP|DP': -14, 'CHP|MSP': 12, 'CHP|MHP': -20, 'MSP|TBP': -20, 'CHP|TBP': 8, 'MHP|TBP': -25, 'CGP|CHP': -4, 'CGP|MSP': -6,
+  'AP|CHP': -25, 'AP|DP': -26, 'CHP|MSP': 12, 'CHP|MHP': -20, 'MSP|TBP': -20, 'CHP|TBP': 8, 'MHP|TBP': -25, 'CGP|CHP': -4, 'CGP|MSP': -6,
 };
 
 export const DANISMANLAR = {

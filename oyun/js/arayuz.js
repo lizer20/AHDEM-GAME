@@ -7,10 +7,10 @@ import { KART } from './kartlar.js';
 import { simge } from './simgeler.js';
 import { FOTO, FOTO_KAYNAK, SONLAR, KITAPLIK, NASIL } from './metinler.js';
 
-const KAYIT = 'ahdem-guvenoyu-1';
+const KAYIT = 'ahdem-guvenoyu-yuva-', ESKI = 'ahdem-guvenoyu-1', YUVALAR = [1, 2, 3, 4];
 const $ = (s, k = document) => k.querySelector(s);
 const kok = $('#uygulama'), pencere = $('#pencere');
-let S = null, sekme = 'durum', secim = { parti: null, zorluk: 'normal' }, mobil = false, acik = null, sonOdak = null;
+let S = null, yuva = null, sekme = 'durum', secim = { parti: null, zorluk: 'normal', yuva: null }, mobil = false, sonOdak = null;
 
 const yaz = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const f = (x, n = 0) => Number(x).toLocaleString('tr-TR', { minimumFractionDigits: n, maximumFractionDigits: n });
@@ -19,8 +19,15 @@ const P = p => PARTILER[p];
 const dugme = (e, ic, o = {}) => `<button type="button" class="${o.s || 'dugme'}" data-e="${e}"${o.d ? ` data-d="${o.d}"` : ''}${o.kapali ? ' disabled' : ''}${o.ek || ''}>${ic}</button>`;
 
 /* ---------- kayıt ---------- */
-function kaydet() { try { localStorage.setItem(KAYIT, JSON.stringify(S)); } catch { /* gizli pencerede kayıt kapalı olabilir */ } }
-function yukle() { try { const k = JSON.parse(localStorage.getItem(KAYIT)); return k && k.surum === M.SURUM ? k : null; } catch { return null; } }
+function yuvayaYaz(n, durum) { try { localStorage.setItem(KAYIT + n, JSON.stringify({ ...durum, kayitZamani: Date.now() })); return true; } catch { return false; } }
+function kaydet() { if (S && yuva) yuvayaYaz(yuva, S); }
+function yukle(n) { try { const k = JSON.parse(localStorage.getItem(KAYIT + n)); return k && k.surum === M.SURUM ? k : null; } catch { return null; } }
+function sil(n) { try { localStorage.removeItem(KAYIT + n); } catch { /* */ } }
+(() => { // tek kayıtlı ilk sürümden kalan oyunu 1. yuvaya taşı
+  try { const e = localStorage.getItem(ESKI); if (e && !localStorage.getItem(KAYIT + 1)) { localStorage.setItem(KAYIT + 1, e); localStorage.removeItem(ESKI); } } catch { /* */ }
+})();
+const zaman = z => z ? new Date(z).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
+const kayitOzet = k => `<b style="color:${P(k.parti).renk}">${P(k.parti).kisa}</b> <strong>${k.bitti ? 'Bitti' : M.tarihYaz(k.ay)}</strong><span>${k.bitti ? `${SONLAR[k.son.id].ad}, ${k.son.puan}/100` : `${M.ZORLUKLAR[k.zorluk].ad}, ${k.hukumet.uyeler.includes(k.parti) ? 'iktidarda' : 'muhalefette'}`}</span><small>${zaman(k.kayitZamani)}</small>`;
 
 /* ---------- küçük parçalar ---------- */
 const ETIKET = {
@@ -32,7 +39,8 @@ function etkiRozet(e = {}, sinif = '') {
   const l = [];
   const ek = (ad, v, iyi) => { if (!v) return; const b = Math.abs(v); l.push(`<span class="rozet ${v * iyi > 0 ? 'iyi' : 'kotu'}">${ad} <b>${v > 0 ? '▲' : '▼'}${ad === 'Siyasi güç' ? b : ''}</b></span>`); };
   for (const k in e) {
-    if (ETIKET[k]) ek(ETIKET[k][0], e[k], ETIKET[k][1]);
+    if (k === 'kay') ek('Siyasi güç', M.gercekGuc(S, e.kay), 1);
+    else if (ETIKET[k]) ek(ETIKET[k][0], e[k], ETIKET[k][1]);
     else if (k === 'oy') for (const q in e.oy) ek(KESIMLER[q].ad, e.oy[q], 1);
     else if (k === 'il') for (const q in e.il) if (q !== S.parti) ek(P(q).kisa + ' ile ilişki', e.il[q], 1);
   }
@@ -63,17 +71,19 @@ const partiAciklama = () => `<ul class="lejant">${SIRA.filter(p => S.sandalye[p]
 
 /* ---------- giriş ekranı ---------- */
 function giris() {
-  const k = yukle(), sec = secim.parti;
+  const k = YUVALAR.map(n => [n, yukle(n)]), dolu = k.filter(x => x[1]), sec = secim.parti;
+  if (!secim.yuva) secim.yuva = (k.find(x => !x[1]) || k.find(x => x[1].bitti) || [null])[0];
+  const hedef = k.find(x => x[0] === secim.yuva)?.[1];
   kok.innerHTML = `
   <header class="ust"><div class="ust-in"><a class="marka" href="https://ahdem.online/"><img src="img/logo.png" alt=""><span>AHDEM <i>·</i> Demokrasi Müzakereleri</span></a><div class="ust-sag">${dugme('pencere', 'Nasıl oynanır?', { s: 'bag', d: 'nasil' })}${dugme('pencere', 'Kitaplık', { s: 'bag', d: 'kitaplik' })}</div></div></header>
   <main class="kapak">
     <section class="kapak-ust"><div class="izgara"></div><div class="kapak-in">
       <div><h1>Güvenoyu</h1><p class="alt">Ekim 1973. Sandıktan kimse tek başına çıkamadı.</p>
-      <p class="kapak-metin">Bir partinin başına geçin. Koalisyon kurun, güvenoyu alın, yasalarınızı geçirin ve ülkeyi petrol krizinden, Kıbrıs'tan, sokak çatışmalarından geçirip 1977 seçimine taşıyın.</p>
-      ${k && !k.bitti ? dugme('devam', `Kayıtlı oyuna dön: ${P(k.parti).kisa}, ${M.tarihYaz(k.ay)}`, { s: 'dugme' }) : ''}</div>
+      <p class="kapak-metin">Bir partinin başına geçin. Koalisyon kurun, güvenoyu alın, yasalarınızı geçirin ve ülkeyi petrol krizinden, Kıbrıs'tan, sokak çatışmalarından geçirip 1977 seçimine taşıyın.</p></div>
       <div class="kapak-meclis">${meclis(SIRA.map(p => ({ n: P(p).sandalye, renk: P(p).renk, ad: P(p).ad })), '450', '14 Ekim 1973 Meclisi')}</div>
     </div></section>
-    <section class="secim-alani"><h2>Partinizi seçin</h2>
+    <section class="secim-alani">${dolu.length ? `<h2>Kayıtlı oyunlar</h2><div class="yuvalar">${k.map(([n, x]) => `<div class="yuva${x ? '' : ' bos'}"><i>Kayıt ${n}</i>${x ? `${kayitOzet(x)}<div>${dugme('devam', x.bitti ? 'Karneyi gör' : 'Devam et', { s: 'dugme kucuk-d', d: n })}${dugme('silSor', 'Sil', { s: 'bag', d: n, ek: ` aria-label="Kayıt ${n}: sil"` })}</div>` : '<span>Boş</span>'}</div>`).join('')}</div>` : ''}
+      <h2>${dolu.length ? 'Yeni oyun: partinizi seçin' : 'Partinizi seçin'}</h2>
       <div class="partiler">${Object.keys(OYNANIR).map(p => `
         <button type="button" class="parti-kart${sec === p ? ' secili' : ''}" data-e="parti" data-d="${p}" aria-pressed="${sec === p}" style="--pr:${P(p).renk}">
           ${foto(P(p).lider, 'kursu', 'buyuk')}
@@ -83,7 +93,8 @@ function giris() {
         </button>`).join('')}</div>
       <h2>Zorluk</h2>
       <div class="zorluklar" role="radiogroup" aria-label="Zorluk">${Object.entries(M.ZORLUKLAR).map(([z, d]) => `<button type="button" role="radio" aria-checked="${secim.zorluk === z}" class="zor${secim.zorluk === z ? ' secili' : ''}" data-e="zorluk" data-d="${z}"><b>${d.ad}</b><span>${d.aciklama}</span></button>`).join('')}</div>
-      <div class="basla">${dugme('basla', sec ? `${P(sec).kisa} ile başla` : 'Önce bir parti seçin', { kapali: !sec, s: 'dugme buyuk' })}${k && !k.bitti && sec ? '<span class="uyari">Yeni oyun, kayıtlı oyunun yerine geçer.</span>' : ''}</div>
+      <h2 class="ara">Kayıt yeri</h2><div class="cipler yuva-sec">${k.map(([n, x]) => `<button type="button" class="cip${secim.yuva === n ? ' secili' : ''}" style="--pr:var(--ink)" data-e="yuvaSec" data-d="yuva${n}" aria-pressed="${secim.yuva === n}">Kayıt ${n} <small>${x ? `${P(x.parti).kisa}, ${x.bitti ? 'bitti' : M.tarihYaz(x.ay)}` : 'boş'}</small></button>`).join('')}</div>
+      <div class="basla">${dugme('basla', !sec ? 'Önce bir parti seçin' : !secim.yuva ? 'Kayıt yeri seçin' : `${P(sec).kisa} ile başla`, { kapali: !sec || !secim.yuva, s: 'dugme buyuk' })}${hedef && sec ? `<span class="uyari">Kayıt ${secim.yuva} içindeki oyunun yerine geçer.</span>` : ''}</div>
       <p class="dipnot">Bu bir alternatif tarih oyunudur. Başlangıç koşulları gerçektir, sonrası sizin kararlarınıza göre değişir. Gazete ve metinleri kurgudur; hiçbir partiyi övmek ya da yermek amacı taşımaz.</p>
     </section>
   </main>`;
@@ -97,6 +108,7 @@ function panel() {
 function pDurum() {
   const h = S.hukumet, yurur = M.hukumetVar(S);
   return `<h3>Hükûmet</h3><p class="huk">${yaz(h.ad)}</p><p class="kucuk">${yurur ? `${h.uyeler.map(p => P(p).kisa).join(' + ')}, ${M.iktidarSandalye(S)} vekil` : 'Yeni kabine kurulana kadar vekâleten görevde.'}</p>
+  ${S.gorev ? `<h3>Hükûmeti kurma görevi</h3><p class="huk" style="color:${P(S.gorev.parti).renk}">${P(S.gorev.parti).lider} (${P(S.gorev.parti).kisa})</p><p class="kucuk">${S.gorev.kalan} ay süresi var. Sonra sıra: ${P(S.gorev.sira[(S.gorev.sira.indexOf(S.gorev.parti) + 1) % S.gorev.sira.length]).kisa}.</p>` : ''}
   ${yurur && M.ortaklar(S).length ? `<h3>Ortakların güveni</h3>${M.ortaklar(S).map(p => cubuk(P(p).kisa, h.sadakat[p], iyiKotu(h.sadakat[p]))).join('')}<p class="kucuk">20'nin altına düşen ortak çekilir.</p>` : ''}
   ${h.protokol.length ? `<h3>Protokol</h3><ul class="protokol">${h.protokol.map(m => `<li class="${m.durum || ''}">${YASA[m.id].ad}<span>${m.durum === 'yapildi' ? 'tamam' : m.durum === 'bozuldu' ? 'tutulmadı' : `son: ${M.tarihYaz(m.son)}`}</span></li>`).join('')}</ul>` : ''}
   <h3>Partilerle ilişki</h3>${Object.keys(S.iliski).filter(p => S.sandalye[p] && p !== 'BGS').sort((a, b) => S.sandalye[b] - S.sandalye[a]).map(p => cubuk(P(p).kisa, S.iliski[p], P(p).renk)).join('')}`;
@@ -145,27 +157,30 @@ function eKart() {
 }
 const DESTE = { parti: ['Parti işleri', 'el'], hukumet: ['Hükûmet işleri', 'kabine'], muhalefet: ['Muhalefet', 'megafon'], dis: ['Dış ilişkiler', 'dunya'] };
 function eMasa() {
-  const huk = M.hukumetVar(S), ik = M.iktidarda(S), bitti = S.eylem < 1, elDolu = S.el.length >= M.EL_SINIRI;
-  const kala = M.SON_AY - S.ay;
+  const huk = M.hukumetVar(S), ik = M.iktidarda(S), bitti = S.eylem < 1, elDolu = S.el.length >= M.EL_SINIRI, g = S.gorev, bende = M.gorevBende(S), gucsuz = S.kaynak < M.teklifBedeli(S);
   return `<div class="kutu masa-ust"><div class="masa-meclis">${meclis(partiGruplari(huk ? S.hukumet.uyeler : null), huk ? M.iktidarSandalye(S) : '450', huk ? 'hükûmet sandalyesi' : 'hükûmet yok')}</div>
-  <div class="masa-metin"><h2 tabindex="-1">${ik ? (M.basbakanMi(S) ? 'Başbakanlık sizde' : 'Hükûmet ortağısınız') : huk ? 'Muhalefettesiniz' : S.bosluk > 2 ? 'Hükûmet krizi sürüyor' : 'Hükûmet kurulmayı bekliyor'}</h2>
-  <p>${ik ? 'Ortakları memnun edin, protokoldeki yasaları süresinde geçirin.' : huk ? 'Kamuoyunu kazanın ya da gensoru ile hükûmeti düşürün.' : S.bosluk > 2 ? `${S.bosluk} aydır yeni hükûmet yok. Sokak ve kışla sabırsızlanıyor.` : 'Ortak bulun, bakanlıkları paylaşın, protokolü yazın ve güvenoyuna gidin.'} Seçime ${kala} ay var.</p>${partiAciklama()}
-  <div class="masa-d">${!huk ? dugme('kurma', 'Hükûmet kur', { kapali: bitti }) : dugme('yasalar', 'Yasa teklif et', { kapali: bitti || !!S.bekle.yasa })}${ik && M.basbakanMi(S) ? dugme('istifa', 'İstifa et', { s: 'dugme ince' }) : ''}${S.bekle.yasa && huk ? `<small>Komisyon ${S.bekle.yasa} ay dolu.</small>` : ''}</div></div></div>
-  <section class="bolum"><h3>Eliniz <small>Kart oynamak bir hamle harcar.</small></h3><div class="el">${S.el.map(id => { const k = KART[id]; return `<button type="button" class="kart" data-e="kart" data-d="${id}"${bitti ? ' disabled' : ''}><span>${simge(k.simge)}</span><b>${yaz(cagir(k.ad))}</b></button>`; }).join('')}
-   ${M.desteler(S).map(d => `<button type="button" class="kart deste" data-e="cek" data-d="${d.id}"${elDolu || !d.sayi ? ' disabled' : ''}><span>${simge(DESTE[d.id][1])}</span><b>${DESTE[d.id][0]}</b><small>${elDolu ? 'eliniz dolu' : d.sayi ? 'kart çek' : 'deste boş'}</small></button>`).join('')}</div></section>
-  <section class="bolum"><h3>Danışmanlar <small>${S.danisman ? `${S.danisman} ay sonra yeniden görev alabilirler.` : 'Birine görev verebilirsiniz, hamle harcamaz.'}</small></h3><div class="danismanlar">${M.danismanlar(S).map(d => `<button type="button" class="dan${acik === d.id ? ' acik' : ''}" data-e="danisman" data-d="${d.id}"${S.danisman ? ' disabled' : ''} aria-expanded="${acik === d.id}">${foto(d.ad, d.simge)}<b>${d.ad}</b><small>${d.gorev}</small></button>`).join('')}</div>
-  ${acik && !S.danisman ? `<div class="secenekler">${M.danismanlar(S).find(d => d.id === acik).eylemler.map((x, i) => `<button type="button" class="secenek" data-e="danismanSec" data-d="${acik}|${i}"${x.etki.kay < 0 && S.kaynak < -x.etki.kay ? ' disabled' : ''}><b>${x.ad}</b>${etkiRozet(x.etki)}</button>`).join('')}</div>` : ''}</section>
-  <div class="ay-bitir">${dugme('ayBitir', 'Ayı bitir', { s: 'dugme buyuk' })}<span>${bitti ? 'Bu ayın hamleleri bitti.' : `${S.eylem} hamleniz duruyor.`}</span></div>`;
+  <div class="masa-metin"><h2 tabindex="-1">${ik ? (M.basbakanMi(S) ? 'Başbakanlık sizde' : 'Hükûmet ortağısınız') : huk ? 'Muhalefettesiniz' : bende ? 'Hükûmeti kurma görevi sizde' : `Görev ${P(g.parti).kisa} partisinde`}</h2>
+  <p>${ik ? 'Ortakları memnun edin, protokoldeki yasaları süresinde geçirin.' : huk ? 'Kamuoyunu kazanın ya da gensoru ile hükûmeti düşürün.' : bende ? `Kabineyi kurmak için ${g.kalan} ayınız var. Sonra görev sıradaki partiye geçer.` : `Kabineyi ${P(g.parti).lider} kurmaya çalışıyor, ${g.kalan} ay süresi var. Onun kabinesine ortak olabilir ya da sıranızı bekleyebilirsiniz.`} Seçime ${M.SON_AY - S.ay} ay var.</p>${partiAciklama()}
+  <div class="masa-d">${!huk ? dugme('kurma', bende ? 'Hükûmet kur' : `${P(g.parti).kisa} ile masaya otur`, { kapali: bitti || gucsuz }) + (bende && g.sira.length > 1 ? dugme('gorevIade', 'Görevi iade et', { s: 'dugme ince' }) : '') : dugme('yasalar', 'Yasa teklif et', { kapali: bitti || !!S.bekle.yasa })}${ik && M.basbakanMi(S) ? dugme('istifa', 'İstifa et', { s: 'dugme ince' }) : ''}${S.bekle.yasa && huk ? `<small>Komisyon ${S.bekle.yasa} ay dolu.</small>` : ''}${!huk && gucsuz ? '<small>Teklif için 1 siyasi güç gerekir.</small>' : ''}</div></div></div>
+  <section class="bolum"><h3>Elinizdeki kartlar <small>${S.el.length}/${M.EL_SINIRI}. Kart oynamak bir hamle harcar.</small></h3>${S.el.length ? `<div class="el">${S.el.map(id => { const k = KART[id]; return `<button type="button" class="kart" data-e="kart" data-d="${id}"${bitti ? ' disabled' : ''}><span>${simge(k.simge)}</span><b>${yaz(cagir(k.ad))}</b></button>`; }).join('')}</div>` : '<p class="bos-el">Elinizde kart yok. Aşağıdan bir konu seçip kart çekin.</p>'}</section>
+  <section class="bolum"><h3>Konular <small>${elDolu ? 'Eliniz dolu. Yeni kart için önce birini oynayın ya da atın.' : 'Kart çekmek için bir konuya dokunun, hamle harcamaz.'}</small></h3><div class="konular">${M.desteler(S).map(d => `<button type="button" class="konu" data-e="cek" data-d="${d.id}"${elDolu || !d.sayi ? ' disabled' : ''}><span>${simge(DESTE[d.id][1])}</span><b>${DESTE[d.id][0]}</b><small>${d.sayi ? `${d.sayi} kart, çekmek için dokunun` : 'Bu konuda kart kalmadı'}</small></button>`).join('')}</div></section>
+  <section class="bolum"><h3>Danışmanlar <small>${S.danisman ? `${S.danisman} ay sonra yeniden görev alabilirler.` : 'Birine görev verebilirsiniz, hamle harcamaz.'}</small></h3><div class="danismanlar">${M.danismanlar(S).map(d => `<button type="button" class="dan" data-e="danisman" data-d="${d.id}"${S.danisman ? ' disabled' : ''}>${foto(d.ad, d.simge)}<b>${d.ad}</b><small>${d.gorev}</small></button>`).join('')}</div></section>`;
+}
+function eDanisman() {
+  const d = M.danismanlar(S).find(d => d.id === S.ekran.id);
+  return `<div class="kutu"><div class="kart-bas">${foto(d.ad, d.simge, 'dan-foto')}<div><h2 tabindex="-1">${d.ad}</h2><p class="buyuk">${d.gorev}</p><p>Hangi görevi verelim? Görev verdikten sonra danışmanlar dört ay boyunca yeni iş alamaz.</p></div></div></div>
+  <div class="secenekler">${d.eylemler.map((x, i) => { const yok = x.etki.kay < 0 && S.kaynak < -x.etki.kay; return `<button type="button" class="secenek" data-e="danismanSec" data-d="${d.id}|${i}"${yok ? ' disabled' : ''}><b>${x.ad}</b>${etkiRozet(x.etki)}${yok ? `<small>En az ${-x.etki.kay} siyasi güç gerekir.</small>` : ''}</button>`; }).join('')}</div><div class="alt-d">${dugme('vazgec', 'Masaya dön', { s: 'dugme ince' })}</div>`;
 }
 function eKurma() {
-  const k = S.kurma, top = k.uyeler.reduce((a, p) => a + S.sandalye[p], 0), pu = k.uyeler.filter(p => p !== S.parti).map(p => [p, M.kabulPuani(S, k, p)]), tamam = pu.every(x => x[1].kabul);
-  return `<div class="kutu"><h2 tabindex="-1">Koalisyon görüşmesi</h2><div class="kur-ust"><div class="masa-meclis">${meclis(partiGruplari(k.uyeler), top, top >= 226 ? 'salt çoğunluk' : 'çoğunluğun altında')}</div><div>
-    <h3>1. Ortakları seçin</h3><div class="cipler">${SIRA.filter(p => p !== 'BGS' && S.sandalye[p]).map(p => `<button type="button" class="cip${k.uyeler.includes(p) ? ' secili' : ''}" style="--pr:${P(p).renk}" data-e="kUye" data-d="${p}" aria-pressed="${k.uyeler.includes(p)}"${p === S.parti ? ' disabled' : ''}>${P(p).kisa} <b>${S.sandalye[p]}</b></button>`).join('')}</div>
-    <h3>2. Başbakanlık kimde olsun?</h3><div class="cipler">${k.uyeler.map(p => `<button type="button" class="cip${k.basbakan === p ? ' secili' : ''}" style="--pr:${P(p).renk}" data-e="kBas" data-d="${p}" aria-pressed="${k.basbakan === p}">${P(p).lider}</button>`).join('')}</div></div></div></div>
+  const k = S.kurma, top = k.uyeler.reduce((a, p) => a + S.sandalye[p], 0), pu = k.uyeler.filter(p => p !== S.parti).map(p => [p, M.kabulPuani(S, k, p)]), tamam = pu.every(x => x[1].kabul), bende = M.gorevBende(S), kuran = S.gorev.parti, tepki = M.partiTepkisi(S);
+  return `<div class="kutu"><h2 tabindex="-1">Koalisyon görüşmesi</h2><p>${bende ? 'Görev sizde: ortakları ve başbakanı siz önerirsiniz.' : `Görev ${P(kuran).ad} genel başkanında. Başbakanlık ondadır, siz ortaklık şartlarını pazarlık edersiniz.`}</p><div class="kur-ust"><div class="masa-meclis">${meclis(partiGruplari(k.uyeler), top, top >= 226 ? 'salt çoğunluk' : 'çoğunluğun altında')}</div><div>
+    <h3>1. Ortakları seçin</h3><div class="cipler">${SIRA.filter(p => p !== 'BGS' && S.sandalye[p]).map(p => `<button type="button" class="cip${k.uyeler.includes(p) ? ' secili' : ''}" style="--pr:${P(p).renk}" data-e="kUye" data-d="${p}" aria-pressed="${k.uyeler.includes(p)}"${p === S.parti || p === kuran ? ' disabled' : ''}>${P(p).kisa} <b>${S.sandalye[p]}</b></button>`).join('')}</div>
+    <h3>2. Başbakanlık kimde olsun?</h3><div class="cipler">${k.uyeler.map(p => `<button type="button" class="cip${k.basbakan === p ? ' secili' : ''}" style="--pr:${P(p).renk}" data-e="kBas" data-d="${p}" aria-pressed="${k.basbakan === p}"${bende ? '' : ' disabled'}>${P(p).lider}</button>`).join('')}</div></div></div></div>
   <div class="kutu"><h3>3. Bakanlıkları paylaştırın <small>Değiştirmek için bakanlığa dokunun. Yıldız, partinin özellikle istediği bakanlıktır.</small></h3><div class="bakanliklar">${BAKANLIKLAR.map(b => { const p = k.bakanlik[b.id]; return `<button type="button" class="bak" style="--pr:${P(p).renk}" data-e="kBak" data-d="${b.id}"><span>${b.ad}</span><b>${P(p).kisa}</b><small>${k.uyeler.filter(q => ISTEK[q]?.includes(b.id)).map(q => '★ ' + P(q).kisa).join(' ')}</small></button>`; }).join('')}</div></div>
   <div class="kutu"><h3>4. Protokole madde yazın <small>${k.protokol.length}/5. Yazdığınız yasayı 15 ay içinde geçirmelisiniz.</small></h3><div class="maddeler">${M.maddeler().filter(y => !S.yasalar[y.id]).map(y => `<button type="button" class="madde${k.protokol.includes(y.id) ? ' secili' : ''}" data-e="kMad" data-d="${y.id}" aria-pressed="${k.protokol.includes(y.id)}"${!k.protokol.includes(y.id) && k.protokol.length > 4 ? ' disabled' : ''}><b>${y.ad}</b><span>${k.uyeler.map(p => { const v = p === S.parti && OYNANIR[p].program.includes(y.id) ? 9 : M.maddeSever(p, y.id); return Math.abs(v) < 1 ? '' : `<i class="${v > 0 ? 'iyi' : 'kotu'}">${P(p).kisa} ${v > 6 ? 'çok istiyor' : v > 0 ? 'istiyor' : v < -6 ? 'karşı' : 'soğuk'}</i>`; }).join('')}</span></button>`).join('')}</div></div>
   <div class="kutu cevaplar"><h3>Ortakların cevabı</h3>${pu.length ? pu.map(([p, x]) => `<details class="cevap ${x.kabul ? 'evet' : 'hayir'}"><summary><b style="color:${P(p).renk}">${P(p).kisa}</b><span class="tart"><em style="width:${Math.max(2, Math.min(100, x.toplam))}%"></em><u></u></span><strong>${x.kabul ? 'Kabul ediyor' : 'Yetersiz'} (${x.toplam}/50)</strong></summary><ul>${x.gerekce.map(([a, v]) => `<li>${a}<b class="${v > 0 ? 'iyi' : 'kotu'}">${v > 0 ? '+' : ''}${v}</b></li>`).join('')}</ul></details>`).join('') : '<p>Tek başınıza azınlık hükûmeti deniyorsunuz. Güvenoyu için diğer partilerden destek bulmanız gerekir.</p>'}
-  <div class="alt-d">${dugme('kTeklif', tamam ? 'Protokolü imzala, güvenoyuna git' : 'Yine de teklif et')}${dugme('vazgec', 'Masadan kalk', { s: 'dugme ince' })}</div></div>`;
+  <p class="tepki">Partinizin tepkisi: <b class="${tepki < 0 ? 'kotu' : 'iyi'}">${tepki > 0 ? '+' : ''}${tepki} parti birliği</b></p>
+  <div class="alt-d">${dugme('kTeklif', tamam ? 'Protokolü imzala, güvenoyuna git' : 'Yine de teklif et', { kapali: S.eylem < 1 || S.kaynak < M.teklifBedeli(S) })}${dugme('vazgec', 'Masadan kalk', { s: 'dugme ince' })}${M.teklifBedeli(S) ? '<small>Teklif 1 hamle ve 1 siyasi güç harcar.</small>' : ''}</div></div>`;
 }
 function eYasalar() {
   const pr = OYNANIR[S.parti].program;
@@ -179,8 +194,8 @@ function eOylama() {
   const renk = x => x > .8 ? 'var(--yesil)' : x > .58 ? '#8DB38B' : x > .42 ? '#C9BFA9' : x > .2 ? '#D69A8E' : 'var(--kirmizi)';
   const durum = x => x > .8 ? 'kabul' : x > .58 ? 'kabule yakın' : x > .42 ? 'kararsız' : x > .2 ? 'redde yakın' : 'ret';
   return `<div class="kutu"><h2 tabindex="-1">${yaz(M.oneriBasligi(S))}</h2>${o.tur === 'yasa' ? `<p>${YASA[o.id].metin}</p>` : o.tur === 'guven' ? `<p>${o.hukumet.uyeler.map(p => P(p).ad).join(', ')}. Kabul oyları retleri geçerse hükûmet göreve başlar.</p>` : g ? '<p>Hükûmeti düşürmek için 226 kabul oyu gerekir.</p>' : '<p>Kabuller retleri geçerse bütçe yürürlüğe girer, geçmezse hükûmet düşer.</p>'}
-  <div class="oy-ust">${meclis([...bl].sort((a, b) => b.e - a.e).map(x => ({ n: x.b.n, renk: renk(x.e), ad: `${P(x.b.parti).kisa} ${durum(x.e)}` })), `≈${t}`, 'beklenen kabul oyu')}<div><p class="buyuk">${g ? (t >= 226 ? 'Hükûmet düşecek gibi.' : `Düşmesi için ${226 - t} oy daha gerekiyor.`) : t > 220 ? 'Kabul bekleniyor.' : t > 200 ? 'Sonuç kıl payı.' : 'Ret bekleniyor.'}</p><p>Siyasi güç harcayarak bir grubu ${hedef > 0 ? '<b>kabule</b>' : '<b>redde</b>'} yaklaştırabilirsiniz. Her gruba en çok iki kez. Kalan güç: <b>${S.kaynak}</b></p></div></div></div>
-  <div class="kutu bloklar">${bl.map(({ b, e }) => `<div class="blok"><i style="background:${P(b.parti).renk}"></i><div><b>${P(b.parti).kisa}</b> ${b.ad === P(b.parti).ad ? '' : yaz(b.ad)}<small>${b.n} vekil</small></div><span class="tutum" style="--t:${renk(e)}">${durum(e)}</span><span class="ikna">${dugme('iknaGeri', '−', { s: 'yuv', d: b.id, kapali: !o.ikna[b.id], ek: ` aria-label="${yaz(b.ad)}: geri al"` })}<b>${o.ikna[b.id] || 0}</b>${dugme('ikna', '+', { s: 'yuv', d: b.id, kapali: S.kaynak < 1 || (o.ikna[b.id] || 0) > 1, ek: ` aria-label="${yaz(b.ad)}: ikna et"` })}</span></div>`).join('')}
+  <div class="oy-ust">${meclis([...bl].sort((a, b) => b.e - a.e).map(x => ({ n: x.b.n, renk: renk(x.e), ad: `${P(x.b.parti).kisa} ${durum(x.e)}` })), `≈${t}`, 'beklenen kabul oyu')}<div><p class="buyuk">${g ? (t >= 226 ? 'Hükûmet düşecek gibi.' : `Düşmesi için ${226 - t} oy daha gerekiyor.`) : t > 220 ? 'Kabul bekleniyor.' : t > 200 ? 'Sonuç kıl payı.' : 'Ret bekleniyor.'}</p><p>Siyasi güç harcayarak bir grubu ${hedef > 0 ? '<b>kabule</b>' : '<b>redde</b>'} yaklaştırabilirsiniz. Kalabalık gruplar daha pahalıdır, her gruba en çok iki kez. Kalan güç: <b>${S.kaynak}</b></p></div></div></div>
+  <div class="kutu bloklar">${bl.map(({ b, e }) => `<div class="blok"><i style="background:${P(b.parti).renk}"></i><div><b>${P(b.parti).kisa}</b> ${b.ad === P(b.parti).ad ? '' : yaz(b.ad)}<small>${b.n} vekil, ikna bedeli ${M.iknaBedeli(S, b.id)} güç</small></div><span class="tutum" style="--t:${renk(e)}">${durum(e)}</span><span class="ikna">${dugme('iknaGeri', '−', { s: 'yuv', d: b.id, kapali: !o.ikna[b.id], ek: ` aria-label="${yaz(b.ad)}: geri al"` })}<b>${o.ikna[b.id] || 0}</b>${dugme('ikna', '+', { s: 'yuv', d: b.id, kapali: S.kaynak < M.iknaBedeli(S, b.id) || (o.ikna[b.id] || 0) > 1, ek: ` aria-label="${yaz(b.ad)}: ikna et"` })}</span></div>`).join('')}
   <div class="alt-d">${dugme('oyla', 'Oylamaya geç', { s: 'dugme buyuk' })}${o.tur === 'yasa' && o.sahibi === 'oyuncu' ? dugme('oylamaVazgec', 'Teklifi geri çek', { s: 'dugme ince' }) : ''}</div></div>`;
 }
 function eOylamaSonuc() {
@@ -207,20 +222,22 @@ function eSon() {
 /* ---------- çizim ---------- */
 function ciz(kaydir = true) {
   if (!S) return giris();
-  const e = S.ekran.tur, orta = { olay: eOlay, sonuc: eSonuc, kart: eKart, masa: eMasa, kurma: eKurma, yasalar: eYasalar, oylama: eOylama, oylamaSonuc: eOylamaSonuc, secim: eSecim, son: eSon }[e]();
+  const e = S.ekran.tur, orta = { olay: eOlay, sonuc: eSonuc, kart: eKart, masa: eMasa, danisman: eDanisman, kurma: eKurma, yasalar: eYasalar, oylama: eOylama, oylamaSonuc: eOylamaSonuc, secim: eSecim, son: eSon }[e]();
   const o = M.oyOrani(S)[S.parti];
   kok.innerHTML = `<header class="ust oyunda"><div class="ust-in"><a class="marka" href="https://ahdem.online/"><img src="img/logo.png" alt="AHDEM"></a><div class="tarih">${M.tarihYaz(S.ay)}</div>
     <div class="gosterge"><span style="--pr:${P(S.parti).renk}" class="g-parti">${P(S.parti).kisa}</span><span title="Bu ay oynayabileceğiniz hamle">Hamle <b>${S.eylem}</b></span><span title="Pazarlık ve ikna için harcanır">Siyasi güç <b>${S.kaynak}</b></span><span title="Bugün seçim olsa">Oy <b>%${f(o, 1)}</b></span></div>
-    <div class="ust-sag">${dugme('pencere', 'Yardım', { s: 'bag', d: 'nasil' })}${dugme('pencere', 'Menü', { s: 'bag', d: 'menu' })}${dugme('panel', mobil ? 'Kapat' : 'Durum', { s: 'bag panel-ac' })}</div></div></header>
+    <div class="ust-sag">${S.bitti ? '' : dugme('ayBitir', 'Ayı bitir', { s: 'dugme ay-d', kapali: e !== 'masa' })}${dugme('pencere', 'Yardım', { s: 'bag yardim', d: 'nasil' })}${dugme('pencere', 'Menü', { s: 'bag', d: 'menu' })}${dugme('panel', mobil ? 'Kapat' : 'Durum', { s: 'bag panel-ac' })}</div></div></header>
   <div class="oyun">${panel()}<main class="orta">${orta}</main></div>`;
   if (kaydir) { window.scrollTo(0, 0); $('.orta h2')?.focus({ preventScroll: true }); }
 }
-function pencereAc(tur) {
-  sonOdak = document.activeElement;
+function pencereAc(tur, veri) {
+  if (!pencere.firstChild) sonOdak = document.activeElement;
   const ic = {
     nasil: () => NASIL, kitaplik: () => KITAPLIK + kaynaklar(),
-    menu: () => `<h2>Menü</h2><p>Oyun her adımda bu tarayıcıya kendiliğinden kaydedilir.</p><div class="menu-d">${dugme('kapat', 'Oyuna dön')}${dugme('pencere', 'Kitaplık ve kaynaklar', { s: 'dugme ince', d: 'kitaplik' })}${dugme('anaSayfa', 'Kaydet ve giriş ekranına dön', { s: 'dugme ince' })}</div>`,
+    menu: () => `<h2>Menü</h2><p>Oyun her adımda Kayıt ${yuva} yerine kendiliğinden yazılır. Bir dönüm noktasını saklamak için başka bir yere kopyalayabilirsiniz.</p><div class="yuvalar iki">${YUVALAR.map(n => { const x = yukle(n); return `<div class="yuva${x ? '' : ' bos'}"><i>Kayıt ${n}${n === yuva ? ' (bu oyun)' : ''}</i>${x ? kayitOzet(x) : '<span>Boş</span>'}${n === yuva ? '' : `<div>${dugme('kopya', x ? 'Üzerine yaz' : 'Buraya kopyala', { s: 'dugme ince', d: n })}</div>`}</div>`; }).join('')}</div><div class="menu-d">${dugme('kapat', 'Oyuna dön')}${dugme('pencere', 'Nasıl oynanır?', { s: 'dugme ince', d: 'nasil' })}${dugme('pencere', 'Kitaplık ve kaynaklar', { s: 'dugme ince', d: 'kitaplik' })}${dugme('anaSayfa', 'Kaydet ve giriş ekranına dön', { s: 'dugme ince' })}</div>`,
     istifa: () => `<h2>İstifa edilsin mi?</h2><p>Hükûmet düşer ve yeni kabine kurulana kadar yasa çıkmaz. Rakipler sizden önce davranabilir.</p><div class="menu-d">${dugme('istifaOnay', 'İstifa et')}${dugme('kapat', 'Vazgeç', { s: 'dugme ince' })}</div>`,
+    sil: () => `<h2>Kayıt ${veri} silinsin mi?</h2><p>Bu oyun geri getirilemez.</p><div class="menu-d">${dugme('silOnay', 'Kaydı sil', { d: veri })}${dugme('kapat', 'Vazgeç', { s: 'dugme ince' })}</div>`,
+    uzerine: () => `<h2>Kayıt ${veri} değişsin mi?</h2><p>İçindeki oyunun yerine şu anki oyununuz yazılacak.</p><div class="menu-d">${dugme('kopyaOnay', 'Üzerine yaz', { d: veri })}${dugme('kapat', 'Vazgeç', { s: 'dugme ince' })}</div>`,
   }[tur]();
   pencere.innerHTML = `<div class="perde" data-e="perde"><div class="pen" role="dialog" aria-modal="true" tabindex="-1">${dugme('kapat', '×', { s: 'kapat', ek: ' aria-label="Kapat"' })}${ic}</div></div>`;
   $('.pen').focus();
@@ -233,25 +250,29 @@ function bildir(m) { const d = document.createElement('div'); d.className = 'bil
 const E = {
   parti: d => { secim.parti = d; giris(); $(`[data-d="${d}"]`)?.focus({ preventScroll: true }); return 'sus'; },
   zorluk: d => { secim.zorluk = d; giris(); $(`[data-d="${d}"]`)?.focus({ preventScroll: true }); return 'sus'; },
-  basla: () => { S = M.yeniOyun(secim.parti, secim.zorluk); sekme = 'durum'; acik = null; },
-  devam: () => { S = yukle(); if (!S) { giris(); return 'sus'; } },
-  yeni: () => { S = null; try { localStorage.removeItem(KAYIT); } catch { /* */ } giris(); window.scrollTo(0, 0); return 'sus'; },
-  anaSayfa: () => { kaydet(); pencereKapat(); S = null; giris(); window.scrollTo(0, 0); return 'sus'; },
+  basla: () => { yuva = secim.yuva; secim.yuva = null; S = M.yeniOyun(secim.parti, secim.zorluk); sekme = 'durum'; },
+  devam: d => { yuva = +d; S = yukle(yuva); if (!S) { giris(); return 'sus'; } M.kayitUyarla(S); },
+  yuvaSec: d => { secim.yuva = +d.slice(4); giris(); $(`[data-d="${d}"]`)?.focus({ preventScroll: true }); return 'sus'; },
+  silSor: d => { pencereAc('sil', d); return 'sus'; }, silOnay: d => { sil(d); pencereKapat(); secim.yuva = null; giris(); return 'sus'; },
+  kopya: d => { if (yukle(d)) pencereAc('uzerine', d); else E.kopyaOnay(d); return 'sus'; },
+  kopyaOnay: d => { const ok = yuvayaYaz(d, S); pencereAc('menu'); bildir(ok ? `Oyun Kayıt ${d} yerine kopyalandı.` : 'Tarayıcı kayda izin vermedi.'); return 'sus'; },
+  yeni: () => { S = null; secim.yuva = null; giris(); window.scrollTo(0, 0); return 'sus'; },
+  anaSayfa: () => { kaydet(); pencereKapat(); S = null; secim.yuva = null; giris(); window.scrollTo(0, 0); return 'sus'; },
   sekme: d => { sekme = d; return 'yerinde'; }, panel: () => { mobil = !mobil; return 'yerinde'; },
   pencere: d => { pencereAc(d); return 'sus'; }, kapat: () => { pencereKapat(); return 'sus'; },
   olay: d => { M.olaySec(S, +d); }, kartSec: d => { M.kartSec(S, +d); }, kart: d => { M.kartAc(S, d); },
   kartKapat: () => { M.kartKapat(S); }, kartAt: d => { M.kartKapat(S); M.kartAt(S, d); },
-  cek: d => { M.kartCek(S, d); return 'yerinde'; }, danisman: d => { acik = acik === d ? null : d; return 'yerinde'; },
-  danismanSec: d => { const [a, i] = d.split('|'); M.danismanSec(S, a, +i); acik = null; },
-  devamEt: () => { M.masayaDon(S); }, ayBitir: () => { acik = null; mobil = false; M.ayBitir(S); },
-  kurma: () => { M.kurmaBaslat(S); }, kUye: d => { M.kurmaUye(S, d); return 'yerinde'; }, kBas: d => { S.kurma.basbakan = d; return 'yerinde'; },
+  cek: d => { M.kartCek(S, d); return 'yerinde'; }, danisman: d => { M.danismanAc(S, d); }, gorevIade: () => { M.gorevIade(S); },
+  danismanSec: d => { const [a, i] = d.split('|'); M.danismanSec(S, a, +i); },
+  devamEt: () => { M.masayaDon(S); }, ayBitir: () => { mobil = false; M.ayBitir(S); },
+  kurma: () => { M.kurmaBaslat(S); }, kUye: d => { M.kurmaUye(S, d); return 'yerinde'; }, kBas: d => { M.kurmaBasbakan(S, d); return 'yerinde'; },
   kBak: d => { M.bakanlikCevir(S, d); return 'yerinde'; }, kMad: d => { M.maddeCevir(S, d); return 'yerinde'; },
   kTeklif: () => { const r = M.kurmaTeklif(S); if (!r.kabul) { bildir(`${r.red.map(p => P(p).kisa).join(' ve ')} teklifi reddetti.`); if (S.eylem < 1) { S.kurma = null; S.ekran = { tur: 'masa' }; } else return 'yerinde'; } },
   vazgec: () => { S.kurma = null; S.ekran = { tur: 'masa' }; }, yasalar: () => { S.ekran = { tur: 'yasalar' }; }, teklif: d => { M.yasaTeklif(S, d); },
   ikna: d => { M.iknaEt(S, d); return 'yerinde'; }, iknaGeri: d => { M.iknaGeriAl(S, d); return 'yerinde'; },
   oyla: () => { S.oylama.baslik = M.oneriBasligi(S); M.oyla(S); }, oylamaVazgec: () => { M.oylamaVazgec(S); },
   secimDevam: () => { M.secimSonrasi(S); }, istifa: () => { pencereAc('istifa'); return 'sus'; },
-  istifaOnay: () => { pencereKapat(); M.haber(S, `${S.hukumet.ad} istifa etti.`, 'kotu'); M.hukumetDussun(S); S.ekran = { tur: 'masa' }; },
+  istifaOnay: () => { pencereKapat(); M.haber(S, `${S.hukumet.ad} istifa etti.`, 'kotu'); M.hukumetDussun(S); M.masayaDon(S); },
   kopyala: () => { const t = `Güvenoyu 1973-1977: ${P(S.parti).kisa} ile "${SONLAR[S.son.id].ad}" sonuna ulaştım. Dönem karnem ${S.son.puan}/100. ${location.origin + location.pathname}`; navigator.clipboard?.writeText(t).then(() => bildir('Sonuç panoya kopyalandı.'), () => bildir('Kopyalanamadı.')); return 'sus'; },
 };
 document.addEventListener('click', ev => {

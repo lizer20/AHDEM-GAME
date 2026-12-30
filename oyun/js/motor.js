@@ -12,9 +12,9 @@ export const tarihYaz = ay => { const t = tarih(ay); return `${AYLAR[t.ay]} ${t.
 export const ayNo = (yil, ay) => (yil - 1973) * 12 + (ay - 1) - 9; // ay: 1-12
 
 export const ZORLUKLAR = {
-  kolay: { ad: 'Kolay', aciklama: 'Üç hamle, sabırlı ortaklar, sakin sokak.', eylem: 3, carpan: .7, kaynak: 7, ortak: 6, oy: .55, asinma: .9 },
-  normal: { ad: 'Normal', aciklama: 'Dönemin olağan sertliği.', eylem: 2, carpan: 1, kaynak: 5, ortak: 0, oy: .42, asinma: 1.5 },
-  zor: { ad: 'Zor', aciklama: 'Kriz ağır, ortaklar alıngan, ordunun sabrı kısa.', eylem: 2, carpan: 1.35, kaynak: 3, ortak: -5, oy: .34, asinma: 2.1 },
+  kolay: { ad: 'Kolay', aciklama: 'Üç hamle, bol siyasi güç, sabırlı ortaklar.', eylem: 3, carpan: .7, kaynak: 6, ortak: 4, oy: .55, asinma: .9, ikna: 17, bedel: 0, kisinti: 0 },
+  normal: { ad: 'Normal', aciklama: 'Siyasi güç kıt, ortaklar pazarlıkçı.', eylem: 2, carpan: 1.12, kaynak: 3, ortak: -6, oy: .38, asinma: 2.5, ikna: 13, bedel: 1, kisinti: 1 },
+  zor: { ad: 'Zor', aciklama: 'Kriz ağır, ortaklar alıngan, ordunun sabrı kısa.', eylem: 2, carpan: 1.4, kaynak: 2, ortak: -11, oy: .32, asinma: 3, ikna: 11, bedel: 1, kisinti: 1 },
 };
 
 const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -115,7 +115,7 @@ export function yeniOyun(parti, zorluk = 'normal', tohum = Math.floor(Math.rando
   for (const p of SIRA) if (p !== parti) S.iliski[p] = yuzde(50 + uyum(parti, p) * .45);
   bloklariKur(S);
   gecmisYaz(S);
-  S.kuyruk = ['secim_sonucu'];
+  S.kuyruk = ['secim_sonucu']; gorevBaslat(S);
   siradaki(S);
   return S;
 }
@@ -135,14 +135,16 @@ export function uyum(a, b) {
 const nokta = (y, k) => y[0] * k[0] + y[1] * k[1];
 
 /* ---------------- etkiler ---------------- */
-const DUZ = { enf: [2, 80], buy: [-8, 14], isz: [3, 25], dov: [0, 6000], dovA: [-80, 80], but: [-9, 4], ger: [0, 100], ord: [0, 100], dem: [0, 100], abd: [0, 100], ssc: [0, 100], aet: [0, 100], yun: [0, 100], kaynak: [0, 15] };
+const DUZ = { enf: [2, 80], buy: [-8, 14], isz: [3, 25], dov: [0, 6000], dovA: [-80, 80], but: [-9, 4], ger: [0, 100], ord: [0, 100], dem: [0, 100], abd: [0, 100], ssc: [0, 100], aet: [0, 100], yun: [0, 100], kaynak: [0, 12] };
+// Zor kademelerde büyük siyasi güç kazançları bir puan eksik gelir
+export const gercekGuc = (S, v) => v > 1 ? v - ZORLUKLAR[S.zorluk].kisinti : v;
 export function etkiUygula(S, e = {}, yon) {
   for (const a in e) {
     const v = e[a], ad = a === 'kay' ? 'kaynak' : a;
     if (DUZ[ad]) {
-      let d = v; if (ad === 'ger' && v > 0 || ad === 'ord' && v < 0) d *= ZORLUKLAR[S.zorluk].carpan;
+      let d = ad === 'kaynak' ? gercekGuc(S, v) : v; if (ad === 'ger' && v > 0 || ad === 'ord' && v < 0) d *= ZORLUKLAR[S.zorluk].carpan;
       S[ad] = sinirla(S[ad] + d, ...DUZ[ad]);
-    } else if (a === 'oy') { for (const k in v) oyKaydir(S, k, S.parti, v[k] * ZORLUKLAR[S.zorluk].oy); }
+    } else if (a === 'oy') { for (const k in v) oyKaydir(S, k, S.parti, v[k] * ZORLUKLAR[S.zorluk].oy * (v[k] > 0 && !iktidarda(S) ? .7 : 1)); }
     else if (a === 'huk') hukumetOyu(S, v * .7);
     else if (a === 'il') { for (const p in v) if (p !== S.parti) S.iliski[p] = yuzde(S.iliski[p] + v[p]); }
     else if (a === 'mer') oyuncuHizipleri(S).forEach(b => b.sadakat = yuzde(b.sadakat + v));
@@ -204,7 +206,7 @@ function blokPuani(S, b, o) {
       + (iktidarda(S) ? (50 - S.iliski[b.parti]) * .4 : (S.iliski[b.parti] - 50) * .3);
   }
   const hedef = o.hedef ?? 1; // oyuncu evet mi istiyor hayır mı
-  p += (o.ikna[b.id] || 0) * 17 * hedef;
+  p += (o.ikna[b.id] || 0) * ZORLUKLAR[S.zorluk].ikna * hedef;
   return p;
 }
 export function blokTahmini(S, b, o = S.oylama) {
@@ -215,14 +217,17 @@ export function oylamaTahmini(S) {
   let e = 0; for (const b of S.bloklar) e += b.n * .95 * blokTahmini(S, b).evet;
   return Math.round(e);
 }
+// Kalabalık grubu ikna etmek daha pahalıdır
+export const iknaBedeli = (S, id) => { const n = S.bloklar.find(b => b.id === id).n; return n > 80 ? 3 : n > 30 ? 2 : 1; };
 export function iknaEt(S, blokId) {
   const o = S.oylama, k = o.ikna[blokId] || 0;
-  if (S.kaynak < 1 || k >= 2) return false;
-  S.kaynak--; o.ikna[blokId] = k + 1; return true;
+  const bedel = iknaBedeli(S, blokId);
+  if (S.kaynak < bedel || k >= 2) return false;
+  S.kaynak -= bedel; o.ikna[blokId] = k + 1; return true;
 }
 export function iknaGeriAl(S, blokId) {
   const o = S.oylama; if (!o.ikna[blokId]) return false;
-  o.ikna[blokId]--; S.kaynak++; return true;
+  o.ikna[blokId]--; S.kaynak += iknaBedeli(S, blokId); return true;
 }
 export function oyla(S) {
   const o = S.oylama, dokum = [];
@@ -267,7 +272,8 @@ function oylamaIsle(S, o) {
     const h = o.hukumet;
     if (gecti) {
       S.hukumet = h; h.tur = 'kurulu'; h.ay = S.ay; S.bosluk = 0; S.bayrak.kabineYok = 0;
-      if (iktidarda(S)) { S.karne.guvenoyu++; etkiUygula(S, { kay: 2 }); }
+      S.gorev = null; S.kuyruk = S.kuyruk.filter(x => x !== 'gorev_verildi');
+      if (iktidarda(S)) { S.karne.guvenoyu++; etkiUygula(S, { kay: 2, mer: h.tepki || 0 }); }
       for (const b of oyuncuHizipleri(S)) if (iktidarda(S)) b.sadakat = yuzde(b.sadakat + 5 + ortaklar(S).reduce((a, p) => a + sinirla(6 - 4 * uzaklik(b.konum, PARTILER[p].konum), -8, 2), 0));
       S.el = S.el.filter(k => kartUygun(S, KART[k], true));
       haber(S, `${h.ad} güvenoyu aldı (${sayi}).`, 'hukumet');
@@ -275,6 +281,7 @@ function oylamaIsle(S, o) {
       const eski = S.hukumet; S.hukumet = eski.tur === 'kurulu' ? { ...eski, tur: 'gecici', ad: eski.ad + ' (vekâleten)' } : eski;
       if (h.uyeler.includes(S.parti)) { etkiUygula(S, { mer: -5, kay: -1 }); for (const p of h.uyeler) if (p !== S.parti) S.iliski[p] = yuzde(S.iliski[p] - 5); }
       haber(S, `${h.ad} güvenoyu alamadı (${sayi}).`, 'kotu');
+      if (S.gorev?.parti === h.basbakan || S.gorev && h.uyeler.includes(S.gorev.parti)) gorevDevret(S);
     }
   } else {
     if (gecti) { const ben = iktidarda(S); haber(S, `Gensoru kabul edildi (${evet} oy). ${S.hukumet.ad} düştü.`, 'kotu'); if (!ben && o.sahibi === 'oyuncu') { etkiUygula(S, { kay: 3, mer: 6 }); herkeseKaydir(S, S.parti, .6); } hukumetDussun(S, 'gensoru'); }
@@ -285,22 +292,61 @@ export function hukumetDussun(S) {
   const h = S.hukumet;
   if (h.tur !== 'kurulu') return;
   S.hukumet = { tur: 'gecici', ad: `${h.ad} (vekâleten)`, basbakan: null, uyeler: [], bakanlik: {}, protokol: [], sadakat: {}, ay: S.ay };
-  S.bosluk = 0; S.el = S.el.filter(k => kartUygun(S, KART[k], true));
+  S.bosluk = 0; S.kurma = null; gorevBaslat(S, h.basbakan); S.el = S.el.filter(k => kartUygun(S, KART[k], true));
+}
+
+/* ---------------- Çankaya'nın görevlendirmesi ---------------- */
+// Görev önce birinci partiye, olmazsa ikinciye verilir. Oyuncunun partisi üçüncüyse o da sıraya girer.
+export const GOREV_SURESI = 2;
+function gorevVer(S, parti) {
+  S.gorev = { ...S.gorev, parti, kalan: GOREV_SURESI, teklif: 0 };
+  if (!S.kuyruk.includes('gorev_verildi')) S.kuyruk.push('gorev_verildi');
+  haber(S, `Cumhurbaşkanı Korutürk hükûmeti kurma görevini ${PARTILER[parti].ad} genel başkanı ${PARTILER[parti].lider}'${EK[parti]} verdi.`, 'hukumet');
+}
+const EK = { CHP: 'e', AP: 'e', MSP: 'a', DP: 'ye', CGP: 'na', MHP: 'e', TBP: 'ye' };
+export function gorevBaslat(S, dusen) {
+  const l = SIRA.filter(p => p !== 'BGS').sort((a, b) => S.sandalye[b] - S.sandalye[a]);
+  const sira = l.slice(0, 2); if (l[2] === S.parti) sira.push(l[2]);
+  if (dusen && sira[0] === dusen) sira.push(sira.shift()); // düşen başbakan hemen yeniden görev almaz
+  S.gorev = { sira, tur: 0 }; gorevVer(S, sira[0]);
+}
+export function gorevDevret(S) {
+  if (hukumetVar(S) || !S.gorev) return;
+  const { sira, parti } = S.gorev, i = (sira.indexOf(parti) + 1) % sira.length;
+  if (i === 0) S.gorev.tur++;
+  S.kurma = null; gorevVer(S, sira[i]);
+}
+export const gorevBende = S => S.gorev?.parti === S.parti;
+export function gorevIade(S) { if (!gorevBende(S)) return false; gorevDevret(S); siradaki(S); return true; }
+// Eski kayıtları yeni kurallara taşır
+export function kayitUyarla(S) {
+  S.kaynak = Math.min(12, S.kaynak);
+  if (!hukumetVar(S) && !S.gorev && !S.bitti) { gorevBaslat(S); if (S.ekran.tur === 'kurma') S.ekran = { tur: 'masa' }; S.kurma = null; if (S.ekran.tur === 'masa') siradaki(S); }
+  return S;
 }
 
 /* ---------------- koalisyon ---------------- */
 export const maddeSever = (p, id) => { const y = YASA[id]; return nokta(y.yon, PARTILER[p].konum) * 3.2 + (y.ozel?.[p] || 0) * .5; };
 export const maddeler = () => YASALAR.filter(y => y.prot);
 export function kurmaBaslat(S) {
-  const bas = S.parti === 'MSP' ? 'CHP' : S.parti;
-  S.kurma = { uyeler: S.parti === 'MSP' ? ['MSP', 'CHP'] : [S.parti], basbakan: bas, bakanlik: {}, protokol: [], hedef: 0 };
-  bakanlikOtomatik(S); S.ekran = { tur: 'kurma' };
+  if (hukumetVar(S) || !S.gorev) return false;
+  const g = S.gorev.parti;
+  S.kurma = { uyeler: g === S.parti ? [g] : [g, S.parti], basbakan: g, bakanlik: {}, protokol: [] };
+  bakanlikOtomatik(S); S.ekran = { tur: 'kurma' }; return true;
 }
 export function kurmaUye(S, p) {
-  const k = S.kurma; if (p === S.parti) return;
+  const k = S.kurma; if (p === S.parti || p === S.gorev.parti) return;
   k.uyeler = k.uyeler.includes(p) ? k.uyeler.filter(x => x !== p) : [...k.uyeler, p];
-  if (!k.uyeler.includes(k.basbakan)) k.basbakan = S.parti;
+  if (!k.uyeler.includes(k.basbakan)) k.basbakan = S.gorev.parti;
   bakanlikOtomatik(S);
+}
+export function kurmaBasbakan(S, p) { if (gorevBende(S) && S.kurma.uyeler.includes(p)) S.kurma.basbakan = p; }
+// Verilen tavizlere kendi grubunuzun tepkisi (hükümet kurulunca parti birliğine işler)
+export function partiTepkisi(S, k = S.kurma) {
+  const top = k.uyeler.reduce((a, p) => a + S.sandalye[p], 0), pay = BAKANLIKLAR.filter(b => k.bakanlik[b.id] === S.parti).length / 16 - S.sandalye[S.parti] / top;
+  const madde = k.protokol.reduce((a, id) => a + (OYNANIR[S.parti].program.includes(id) ? 2 : sinirla(maddeSever(S.parti, id) * .5, -5, 1)), 0);
+  const bas = k.basbakan !== S.parti && S.sandalye[k.basbakan] < S.sandalye[S.parti] ? -12 : 0;
+  return Math.round(sinirla(sinirla(pay * 55, -12, 3) + madde + bas, -25, 8));
 }
 export function bakanlikOtomatik(S) {
   const k = S.kurma, top = k.uyeler.reduce((a, p) => a + S.sandalye[p], 0), sayi = {}, kota = {};
@@ -321,7 +367,7 @@ export function maddeCevir(S, id) {
 export function kabulPuani(S, k, p) {
   const top = k.uyeler.reduce((a, q) => a + S.sandalye[q], 0), diger = k.uyeler.filter(q => q !== p), g = [];
   const ekle = (ad, v) => { v = Math.round(v); if (v) g.push([ad, v]); };
-  ekle('Hükûmete girme isteği', p === 'AP' || p === 'CHP' ? 14 : 21);
+  ekle('Hükûmete girme isteği', p === 'AP' || p === 'CHP' ? 8 : 21);
   if (k.uyeler.includes(S.parti)) ekle('Sizinle ilişkisi', (S.iliski[p] - 50) * .55);
   ekle('Ortaklara yakınlığı', sinirla(diger.reduce((a, q) => a + uyum(p, q) * S.sandalye[q], 0) / Math.max(1, diger.reduce((a, q) => a + S.sandalye[q], 0)) * .8, -45, 20));
   const n = BAKANLIKLAR.filter(b => k.bakanlik[b.id] === p), pay = n.length / 16 - S.sandalye[p] / top;
@@ -330,7 +376,7 @@ export function kabulPuani(S, k, p) {
   ekle('Protokol maddeleri', sinirla(k.protokol.reduce((a, id) => a + maddeSever(p, id), 0), -30, 26));
   if (k.basbakan === p) ekle('Başbakanlık onda', 26);
   else { const b = PARTILER[k.basbakan]; if (S.sandalye[k.basbakan] < S.sandalye[p]) ekle(`Başbakanlığın ${b.kisa} partisinde olması`, -48); }
-  ekle('Hükümetsizlik baskısı', Math.min(18, S.bosluk * 3));
+  ekle('Hükümetsizlik baskısı', Math.min(14, S.bosluk * 2));
   ekle('Zorluk derecesi', ZORLUKLAR[S.zorluk].ortak);
   const toplam = g.reduce((a, x) => a + x[1], 0);
   return { toplam, gerekce: g, kabul: toplam >= 50 };
@@ -340,7 +386,10 @@ function hukumetNesnesi(S, k) {
   const sad = {}; for (const p of k.uyeler) if (p !== S.parti) sad[p] = sinirla(40 + (kabulPuani(S, k, p).toplam - 50) * .7 + 12, 38, 82);
   return { tur: 'aday', ad: HUKUMET_ADI(S, k.basbakan), basbakan: k.basbakan, uyeler: [...k.uyeler], bakanlik: { ...k.bakanlik }, protokol: k.protokol.map(id => ({ id, son: S.ay + 15 })), sadakat: sad, ay: S.ay };
 }
+export const teklifBedeli = S => ZORLUKLAR[S.zorluk].bedel;
 export function kurmaTeklif(S) {
+  if (S.eylem < 1 || S.kaynak < teklifBedeli(S)) return { kabul: false, red: [], yetersiz: true };
+  S.kaynak -= teklifBedeli(S);
   const k = S.kurma, red = k.uyeler.filter(p => p !== S.parti && !kabulPuani(S, k, p).kabul);
   S.eylem = Math.max(0, S.eylem - 1);
   if (red.length) {
@@ -348,23 +397,23 @@ export function kurmaTeklif(S) {
     haber(S, `Koalisyon görüşmeleri sonuçsuz kaldı. Reddeden: ${red.map(p => PARTILER[p].kisa).join(', ')}.`, 'kotu');
     k.red = red; return { kabul: false, red };
   }
-  const h = hukumetNesnesi(S, k); S.kurma = null;
+  const h = hukumetNesnesi(S, k); h.tepki = partiTepkisi(S, k); S.kurma = null;
   oylamaBaslat(S, { tur: 'guven', sahibi: 'oyuncu', hukumet: h });
   return { kabul: true };
 }
-function aiHukumet(S) {
+function aiHukumet(S, kuran) {
   const aday = [['AP', 'MSP', 'CGP', 'MHP'], ['AP', 'DP', 'CGP', 'MHP'], ['AP', 'DP', 'MSP'], ['CHP', 'MSP'], ['CHP', 'DP'], ['CHP', 'CGP'], ['AP', 'MSP', 'DP', 'CGP', 'MHP'], ['CHP', 'CGP', 'MSP']]
-    .filter(u => !u.includes(S.parti));
+    .filter(u => !u.includes(S.parti) && u.includes(kuran));
   let iyi = null;
   for (const u of aday) {
-    const bas = [...u].sort((a, b) => S.sandalye[b] - S.sandalye[a])[0], k = { uyeler: u, basbakan: bas, bakanlik: {}, protokol: [] };
+    const bas = kuran, k = { uyeler: u, basbakan: bas, bakanlik: {}, protokol: [] };
     const sakla = S.kurma; S.kurma = k; bakanlikOtomatik(S); S.kurma = sakla;
     const ortalama = Math.min(...u.map(p => kabulPuani(S, k, p).toplam)), h = { ...hukumetNesnesi(S, k), sadakat: Object.fromEntries(u.map(p => [p, 62])) };
     let e = 0, r = 0; for (const b of S.bloklar) { const x = blokTahmini(S, b, { tur: 'guven', hukumet: h, ikna: {}, tutum: 'hayir' }).evet; e += b.n * x; r += b.n * (1 - x); }
     const puan = ortalama + Math.min(30, (e - r) * .15) + gurultu(S, 12);
     if (!iyi || puan > iyi.puan) iyi = { puan, h };
   }
-  return iyi && iyi.puan > 22 ? iyi.h : null;
+  return iyi && iyi.puan > 16 ? iyi.h : null;
 }
 
 /* ---------------- ay döngüsü ---------------- */
@@ -387,8 +436,10 @@ function toplumIslet(S) {
   const oHedef = 72 - Math.max(0, S.ger - 40) * .95 * c - (hukumetVar(S) ? 0 : Math.min(18, S.bosluk * 1.6)) - S.kitlik * 4;
   S.ord = yuzde(S.ord + (oHedef - S.ord) * .1 + gurultu(S, 1.5));
   if (hukumetVar(S)) hukumetOyu(S, Math.max(-.32, (17 - S.enf) * .025) + (S.buy - 5) * .05 - Math.max(0, S.ger - 38) * .012 - S.kitlik * .3 - .05);
+  // Uzayan hükümetsizlik büyük partileri de yıpratır
+  if (!hukumetVar(S) && S.bosluk > 3) for (const p of ['CHP', 'AP']) herkeseKaydir(S, p, -.12);
   // Kazanılan destek ilgi görmezse zamanla eski yerine kayar
-  const fark = oyOrani(S)[S.parti] - PARTILER[S.parti].oy; herkeseKaydir(S, S.parti, -fark * (fark > 0 ? .035 : .02));
+  const fark = oyOrani(S)[S.parti] - PARTILER[S.parti].oy; herkeseKaydir(S, S.parti, -fark * (fark > 0 ? .045 : .02));
   // Küçük sağ partilerin erimesi, büyüklerin toparlaması
   oyKaydir(S, 'koylu', 'DP', -.12); oyKaydir(S, 'esnaf', 'DP', -.1);
   if (S.ger > 42) { oyKaydir(S, 'genc', 'MHP', .16); oyKaydir(S, 'esnaf', 'MHP', .1); }
@@ -409,7 +460,9 @@ function siyasetIslet(S) {
   if (!hukumetVar(S)) S.bosluk++;
   for (const b of oyuncuHizipleri(S)) b.sadakat = yuzde(b.sadakat + (55 - b.sadakat) * .02 - (b.id.endsWith('merkez') ? -.4 : .15));
   for (const p in S.iliski) S.iliski[p] += (50 + uyum(S.parti, p) * .45 - S.iliski[p]) * .02;
-  S.kaynak = Math.min(15, S.kaynak + 1 + (iktidarda(S) ? 1 : 0) + (partiBirligi(S) > 60 ? 1 : 0));
+  const birlik = partiBirligi(S) > 62, cift = S.ay % 2 === 0;
+  const gelir = { kolay: 1 + iktidarda(S) + birlik, normal: 1 + (cift && iktidarda(S)) + (!cift && birlik), zor: +(cift || iktidarda(S) || birlik) }[S.zorluk];
+  S.kaynak = Math.min(12, S.kaynak + gelir);
 }
 export function ayBitir(S) {
   if (S.bitti) return;
@@ -420,7 +473,7 @@ export function ayBitir(S) {
   ekonomiIslet(S); toplumIslet(S); siyasetIslet(S); gecmisYaz(S);
   if (S.ord <= 12) return bitir(S, 'darbe');
   if (S.ay >= SON_AY) { S.kuyruk = ['genel_secim']; return siradaki(S); }
-  S.kuyruk = olaylariTopla(S);
+  S.kuyruk = []; const q = olaylariTopla(S); S.kuyruk = [...new Set([...S.kuyruk, ...q])];
   siradaki(S);
 }
 function olaylariTopla(S) {
@@ -444,21 +497,35 @@ function olaylariTopla(S) {
         if (y && y[0] > 2) { S.bekle.tasari = 4; S.bayrak.tasari = y[1].id; q.push('hukumet_tasarisi'); }
       }
     }
-  } else if (S.bosluk >= 3 && rast(S) < .12 + S.bosluk * .05) { const h = aiHukumet(S); if (h) { S.bayrak.aday = h; q.push('rakip_hukumet'); } }
+  } else if (S.gorev) {
+    const h = !gorevBende(S) && rast(S) < .5 + S.gorev.tur * .15 ? aiHukumet(S, S.gorev.parti) : null;
+    if (h) { S.bayrak.aday = h; q.push('rakip_hukumet'); }
+    else if (--S.gorev.kalan <= 0) gorevDevret(S);
+    if (S.bosluk >= 8 && S.ay < 36 && !S.bekle.kriz && !h) { S.bekle.kriz = 8; q.push('kriz_secim'); }
+  }
   if (partiBirligi(S) < 34 && !S.bekle.isyan) { S.bekle.isyan = 6; q.push('parti_isyani'); }
   if (S.ord < 28 && !S.bekle.uyari) { S.bekle.uyari = 9; q.push('ordu_uyarisi'); }
   // boş kalan aylara genel olay
   if (q.length < 2) {
     const g = OLAYLAR.filter(o => o.genel && !(S.bekle['o_' + o.id]) && (!o.kosul || o.kosul(S)));
-    if (g.length && rast(S) < .75) { const o = sec(S, g); S.bekle['o_' + o.id] = o.tekrar || 14; q.push(o.id); }
+    if (g.length && rast(S) < .9) { const o = sec(S, g); S.bekle['o_' + o.id] = o.tekrar || 14; q.push(o.id); }
   }
   return q;
+}
+// Sırada beklerken anlamı kalmayan siyasi olayları atlar
+function gecerli(S, id) {
+  if (['butce', 'hukumet_tasarisi'].includes(id)) return hukumetVar(S);
+  if (['gensoru_geldi'].includes(id)) return hukumetVar(S) && iktidarda(S);
+  if (id === 'ortak_cekildi') return S.hukumet.uyeler.includes(S.bayrak.kacan);
+  if (['gorev_verildi', 'rakip_hukumet', 'hukumet_dustu', 'kriz_secim'].includes(id)) return !hukumetVar(S);
+  return true;
 }
 export function siradaki(S) {
   if (S.bitti) return;
   const id = S.kuyruk.shift();
   if (!id) { S.ekran = { tur: 'masa' }; eliDoldur(S); return; }
   const o = OLAY[id];
+  if (!gecerli(S, id)) return siradaki(S);
   S.gorulen[id] = S.ay;
   S.ekran = { tur: 'olay', id };
   if (o.giris) o.giris(S, API);
@@ -511,6 +578,7 @@ export function kartSec(S, i) {
 }
 export function kartKapat(S) { if (S.ekran?.tur === 'kart') S.ekran = { tur: 'masa' }; } // hamle harcamadan ele geri döner
 export const danismanlar = S => DANISMANLAR[S.parti];
+export function danismanAc(S, id) { if (!danismanlar(S).some(d => d.id === id)) return false; S.ekran = { tur: 'danisman', id }; return true; }
 export function danismanSec(S, id, i) {
   const d = danismanlar(S).find(d => d.id === id), e = d?.eylemler[i]; if (!e || S.danisman > 0 || (e.etki.kay < 0 && S.kaynak < -e.etki.kay)) return false;
   S.danisman = 4; etkiUygula(S, e.etki, e.yon);
@@ -533,7 +601,7 @@ export function yasaTeklif(S, id) {
 }
 export function oylamaVazgec(S) { // yalnızca teklif aşamasında
   const o = S.oylama; if (o.sonuc || o.sahibi !== 'oyuncu' || o.tur !== 'yasa') return false;
-  for (const k in o.ikna) S.kaynak += o.ikna[k];
+  for (const k in o.ikna) S.kaynak += o.ikna[k] * iknaBedeli(S, k);
   S.eylem++; delete S.bekle.yasa; S.oylama = null; S.ekran = { tur: 'masa' }; return true;
 }
 
@@ -578,4 +646,4 @@ export function bitir(S, neden) {
   S.ekran = { tur: 'son' };
 }
 
-export const API = { oylamaBaslat, hukumetDussun, secimYap, vekilTasi, haber, rast, siradaki, kurmaBaslat, etkiUygula, herkeseKaydir, bitir, iktidarda, basbakanMi, ortaklar, HUKUMET_ADI };
+export const API = { kurmaBaslat, gorevDevret, gorevBende, partiBirligi, oylamaBaslat, hukumetDussun, secimYap, vekilTasi, haber, rast, siradaki, etkiUygula, herkeseKaydir, bitir, iktidarda, basbakanMi, ortaklar, HUKUMET_ADI };
