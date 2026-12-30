@@ -84,7 +84,7 @@ export const OLAYLAR = [
     { ad: 'Millî davada hükûmetin yanındayız', etki: { ord: 3, ger: -2, il: { CHP: 3, AP: 3 } }, sonuc: 'Dış meselede tek cephe görüntüsü verildi.' },
     { ad: 'Hükûmeti geç kalmakla suçla', etki: { yun: 3, oy: { koylu: .6, genc: .6 } }, sonuc: 'Kürsü sert, manşet büyüktü.' }] },
 { id: 'af_catlagi', ay: 7, pencere: 2, simge: 'terazi', kosul: S => hukumetVar(S) && !S.yasalar.af, ust: 'KİM AFFEDİLECEK?', ad: S => ['CHP', 'MSP'].every(p => S.hukumet.uyeler.includes(p)) ? 'Genel afta ortaklık çatladı' : 'Genel af Meclisi böldü',
-  metin: S => `Cumhuriyet'in 50. yılı için genel af Meclisten geçti, ama düşünce suçları sayılan 141 ve 142. maddelerden hüküm giyenler kapsam dışında kaldı. ${['CHP', 'MSP'].every(p => S.hukumet.uyeler.includes(p)) ? 'MSP\'den bir grup vekil bu maddelerde ortağı CHP\'den ayrı davrandı. Koalisyonda güven sorunu konuşuluyor.' : 'Sağ oylar kapsamı daralttı, sol ise "yarım af" diyor.'} Şimdi gözler Anayasa Mahkemesi'nde.`,
+  metin: S => `Cumhuriyet'in 50. yılı için dar kapsamlı bir af Meclisten geçti. Düşünce suçları sayılan 141 ve 142. maddelerden hüküm giyenler kapsam dışında kaldı. ${['CHP', 'MSP'].every(p => S.hukumet.uyeler.includes(p)) ? 'MSP\'den bir grup vekil bu maddelerde ortağı CHP\'den ayrı davrandı. Koalisyonda güven sorunu konuşuluyor.' : 'Sağ oylar kapsamı daralttı, sol ise "yarım af" diyor.'} Şimdi gözler Anayasa Mahkemesi'nde.`,
   gidis: { ger: -1, dem: 1 },
   iktidar: [
     { ad: 'Affın genişletilmesini savun', etki: { dem: 4, ord: -6, ger: 1, oy: { genc: 1.4, esnaf: -.7 } }, yon: [-.6, -.6], sonuc: 'Cezaevi kapılarında bekleyen aileler sizi alkışladı. Kışlada ve muhafazakâr sıralarda yüzler asıldı.' },
