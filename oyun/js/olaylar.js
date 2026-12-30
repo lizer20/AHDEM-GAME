@@ -23,7 +23,7 @@ export const OLAYLAR = [
   metin: 'Cumhuriyet\'in 50. yılında, 30 Ekim günü Cumhurbaşkanı Korutürk Boğaziçi Köprüsü\'nü hizmete açtı. Asya ile Avrupa ilk kez karayoluyla bağlandı. Herkes köprüden bir pay çıkarmak istiyor.',
   secenek: [
     { ad: 'Cumhuriyet\'in eseri diye kutla', etki: { ger: -2, oy: { memur: 1, koylu: -.5 } }, sonuc: 'Ortak gurur dili tuttu. Köylü "bizim yol ne olacak" diye sordu.' },
-    { ad: 'Sıradaki köprü Anadolu yollarına de', etki: { oy: { koylu: 1.1, tuccar: -.7 } }, sonuc: 'Kasabalar alkışladı. İstanbul\'un iş çevreleri sözünüzü not etti.' },
+    { ad: 'Sıra Anadolu yollarında de', etki: { oy: { koylu: 1.1, tuccar: -.7 } }, sonuc: 'Kasabalar alkışladı. İstanbul\'un iş çevreleri sözünüzü not etti.' },
     { ad: '"Zengine köprü" diye eleştir', etki: { ger: 2, oy: { isci: 1, genc: .7, tuccar: -1.1, esnaf: -.6 } }, yon: [-.6, 0], sonuc: 'Gecekondularda karşılık buldu. Bayram gününde eleştiriyi yakıştırmayan da çok oldu.' }] },
 { id: 'petrol_krizi', ay: 1, pencere: 0, simge: 'petrol', ust: 'VARİL FİYATI ALDI BAŞINI GİDİYOR', ad: 'Petrol krizi dünyayı sardı',
   metin: 'Arap ülkelerinin petrol kısıntısı bütün hesapları altüst etti. Varil fiyatı katlanıyor, benzinciler önünde kuyruklar başladı. Hazinede işçi dövizleriyle biriken 2 milyar dolar var, ama bu fiyatla ne kadar dayanacağı meçhul.',
@@ -192,7 +192,7 @@ export const OLAYLAR = [
     { ad: 'Erken seçim iste', etki: { kay: -1, oy: { isci: .8, koylu: .5 }, il: { AP: -3 } }, sonuc: 'Hükûmet duymazdan geldi, sözünüz kayda geçti.' },
     { ad: 'Diyalog kapısını açık tut', etki: { ger: -2, mer: -4, il: { AP: 6 } }, sonuc: 'Ankara\'da bir çay içildi. Kendi tabanınız bunu yumuşaklık saydı.' }] },
 { id: 'demirel_yumruk', ay: 19, pencere: 1, simge: 'yumruk', kosul: S => hukumetVar(S) && S.hukumet.basbakan === 'AP', ust: 'BAŞBAKANLIKTA SALDIRI', ad: S => S.parti === 'AP' ? 'Size yumrukla saldırdılar' : 'Demirel\'e yumruklu saldırı',
-  metin: S => `13 Mayıs günü Başbakanlık'ta Vural Önsel adlı bir saldırgan ${S.parti === 'AP' ? 'size yumruk attı ve burnunuz kırıldı' : 'Başbakan Demirel\'e yumruk attı, Demirel\'in burnu kırıldı'}. Saldırgan yakalandı. Siyasetin dili yeniden tartışılıyor.`,
+  metin: S => `13 Mayıs günü Başbakanlık'ta bir saldırgan ${S.parti === 'AP' ? 'size yumruk attı ve burnunuz kırıldı' : 'Başbakan Demirel\'e yumruk attı, Demirel\'in burnu kırıldı'}. Saldırgan yakalandı. Siyasetin dili yeniden tartışılıyor.`,
   iktidar: S => S.parti === 'AP' ? [
     { ad: 'Sargılı burunla sükûnet iste', etki: { ger: -4, mer: -3, oy: { memur: .6, koylu: .8 } }, sonuc: 'Fotoğraf bütün gazetelerde. Partinin sertleşelim diyenleri sustu ama unutmadı.' },
     { ad: 'Koruma ve polis yetkisini artır', etki: { ord: 2, dem: -4, ger: -2, oy: { genc: -.8 } }, yon: [.2, .4], sonuc: 'Ankara\'da her köşeye polis dikildi.' },
