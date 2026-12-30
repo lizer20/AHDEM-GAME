@@ -1,7 +1,9 @@
 // Kartlar. deste: parti | hukumet ve dis (yalnızca iktidar) | muhalefet ve dismuh (yalnızca muhalefet). bekle: yeniden çıkana kadar geçecek ay.
 import { ortaklar, hukumetVar, oyuncuHizipleri, iktidarSandalye } from './motor.js';
-import { PARTILER } from './partiler.js';
+import { PARTILER, GRUPLAR } from './partiler.js';
 const kisa = p => PARTILER[p].kisa;
+// En kırgın ve en uzun süredir aranmayan gruplar
+const ihmal = S => Object.keys(GRUPLAR).sort((a, b) => (S.grup[a] - (S.ay - S.grupIlgi[a]) * 2) - (S.grup[b] - (S.ay - S.grupIlgi[b]) * 2));
 const catiAday = S => Object.keys(S.iliski).filter(p => p !== 'BGS' && S.sandalye[p] > 0 && S.sandalye[p] <= 25 && S.iliski[p] >= 60 && !S.hukumet.uyeler.includes(p));
 
 export const KARTLAR = [
@@ -39,6 +41,23 @@ export const KARTLAR = [
   { ad: 'Eğitim kampı kur', etki: { kay: -1, ger: -3, oy: { genc: 1.1 } }, sonuc: 'Akşamları saz, gündüzleri iktisat dersi.' },
   { ad: 'Sokakta daha görünür olsunlar', etki: { ger: 5, oy: { genc: 2.2, esnaf: -.6 } }, sonuc: 'Duvarlar bir gecede boyandı.' },
   { ad: 'Şiddete karışanı ihraç et', etki: { ger: -5, dem: 2, oy: { genc: -.8 }, mer: 1 }, sonuc: 'Listeyi kendiniz imzaladınız.' }] },
+{ id: 'sendika', deste: 'parti', ad: 'Sendikalarla görüş', simge: 'fabrika', bekle: 4, metin: 'İki konfederasyonun da kapısı açık, ama ikisi de yanındakini kimin ziyaret ettiğine bakıyor.', secenek: [
+  { ad: 'Türk-İş yönetimini ziyaret et', etki: { kay: -1, grup: { turkis: 18, disk: -6 } }, sonuc: 'Ankara\'daki binada uzun bir öğle yemeği yendi.' },
+  { ad: 'DİSK genel merkezine git', etki: { kay: -1, grup: { disk: 18, turkis: -5, tusiad: -7 } }, sonuc: 'Temsilciler kurulu sizi ayakta dinledi.' },
+  { ad: 'İkisine de aynı mektubu yaz', etki: { grup: { turkis: 6, disk: 6, tusiad: -4 } }, sonuc: 'Mektup kibar bulundu. Ziyaret bekliyorlardı.' }] },
+{ id: 'odalar', deste: 'parti', ad: 'Meslek odalarını dolaş', simge: 'para', bekle: 4, metin: 'Sanayi, esnaf ve ziraat odaları randevu bekliyor. Takvimde yalnız birine tam gün ayrılabiliyor.', secenek: [
+  { ad: 'TÜSİAD üyeleriyle buluş', etki: { kay: -1, grup: { tusiad: 18, disk: -8 } }, sonuc: 'Sanayiciler dosyalarla geldi.' },
+  { ad: 'Esnaf birliklerine git', etki: { kay: -1, grup: { esnafk: 18, tusiad: -4 } }, sonuc: 'Kefalet kooperatifinde çaylar tazelendi.' },
+  { ad: 'Ziraat Odalarını gez', etki: { kay: -1, grup: { ziraat: 18, tusiad: -4 } }, sonuc: 'Tarla başında gübre hesabı yapıldı.' },
+  { ad: 'Hepsine birer saat ayır', etki: { kay: -2, grup: { tusiad: 7, esnafk: 7, ziraat: 7 } }, sonuc: 'Her yerde saate bakıldı ama gelmeniz not edildi.' }] },
+{ id: 'dernek', deste: 'parti', ad: 'Dernek kongreleri', simge: 'kitap', bekle: 4, metin: 'Öğretmen, memur ve gençlik dernekleri aynı hafta kongrede. Kürsüye kimin çıkacağı merak ediliyor.', secenek: [
+  { ad: 'Öğretmen kongresinde konuş', etki: { kay: -1, grup: { tobder: 18, esnafk: -5 } }, sonuc: 'Salon doluydu, soru önergesi gibi sorular geldi.' },
+  { ad: 'Gençlik kurultayına katıl', etki: { kay: -1, grup: { ogrenci: 18, esnafk: -5 } }, sonuc: 'Konuşma iki kez sloganla kesildi.' },
+  { ad: 'İkisine de temsilci yolla', etki: { grup: { tobder: 6, ogrenci: 6 } }, sonuc: 'Selamınız okundu.' }] },
+{ id: 'kuskun', deste: 'parti', ad: 'Küskünleri dinle', simge: 'el', bekle: 5, metin: S => `Genel merkezin kapısında bekleyenler birikti. En uzun süredir aranmayan çevre: ${GRUPLAR[ihmal(S)[0]].ad}.`, secenek: S => { const [a, b] = ihmal(S); return [
+  { ad: `${GRUPLAR[a].ad} ile oturup konuş`, etki: { kay: -1, huz: -3, grup: { [a]: 16 } }, sonuc: 'Sitemler bitince iş konuşulabildi.' },
+  { ad: `${GRUPLAR[b].ad} ile oturup konuş`, etki: { kay: -1, huz: -3, grup: { [b]: 16 } }, sonuc: 'Geç kalınmıştı, ama kapı kapanmamış.' },
+  { ad: 'Vekilleri tek tek dinle', etki: { kay: -2, huz: -10, mer: 4 }, sonuc: 'Üç gece sürdü. Herkesin bir defteri varmış.' }]; } },
 /* ---- hükümet ---- */
 { id: 'ekonomi', deste: 'hukumet', ad: 'Ekonomi paketi', simge: 'para', bekle: 6, metin: S => `Enflasyon %${S.enf.toFixed(0)}, döviz rezervi ${Math.round(S.dov)} milyon dolar. Kurmaylarınız üç ayrı reçete getirdi.`, secenek: [
   { ad: 'Para musluğunu kıs', etki: { enf: -2.4, buy: -.6, huk: -.6 }, yon: [.7, 0], sonuc: 'Kredi faizleri arttı, fiyatlar bir ölçüde durdu.' },

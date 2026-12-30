@@ -19,19 +19,19 @@ export const KURULACAK = ['HYP', 'YUP'];
 
 export const HIZIPLER = {
   CHP: [
-    { id: 'merkez', ad: 'Genel Merkezciler', sandalye: 90, konum: [-1.1, -0.9], aciklama: 'Genel başkanın çevresi. "Ortanın solu" çizgisini iktidara taşımak ister.' },
-    { id: 'kanatA', ad: 'Sol Kanat', sandalye: 45, konum: [-2.0, -1.6], aciklama: 'Sendikalara ve gençliğe yakın. Köklü reform bekler, sağ ortaklardan hoşlanmaz.' },
-    { id: 'kanatB', ad: 'Ilımlılar', sandalye: 50, konum: [-0.3, -0.9], aciklama: 'Devlet geleneğine bağlı eski kuşak. Aceleye ve sokağa mesafelidir.' },
+    { id: 'merkez', ad: 'Genel Merkezciler', sandalye: 90, konum: [-1.1, -0.9], aciklama: 'Genel başkanın çevresi. "Ortanın solu" çizgisini iktidara taşımak ister.', bag: { grup: ['turkis'], kesim: ['koylu'] } },
+    { id: 'kanatA', ad: 'Sol Kanat', sandalye: 45, konum: [-2.0, -1.6], aciklama: 'Sendikalara ve gençliğe yakın. Köklü reform bekler, sağ ortaklardan hoşlanmaz.', bag: { grup: ['disk', 'ogrenci'], kesim: ['isci', 'genc'] } },
+    { id: 'kanatB', ad: 'Ilımlılar', sandalye: 50, konum: [-0.3, -0.9], aciklama: 'Devlet geleneğine bağlı eski kuşak. Aceleye ve sokağa mesafelidir.', bag: { grup: ['turkis', 'tobder'], kesim: ['memur'] } },
   ],
   AP: [
-    { id: 'merkez', ad: 'Genel Merkezciler', sandalye: 85, konum: [1.0, 0.5], aciklama: 'Genel başkana bağlı ana gövde. Kalkınma, baraj ve yol siyaseti güder.' },
-    { id: 'kanatA', ad: 'Sanayici Kanat', sandalye: 34, konum: [1.9, -0.2], aciklama: 'Büyük şehir sanayicisine yakın. İstikrar, ihracat ve Avrupa ister.' },
-    { id: 'kanatB', ad: 'Muhafazakâr Kanat', sandalye: 30, konum: [0.8, 1.7], aciklama: 'Anadolu teşkilatının sesi. DP\'ye giden arkadaşlarının dönmesini bekler.' },
+    { id: 'merkez', ad: 'Genel Merkezciler', sandalye: 85, konum: [1.0, 0.5], aciklama: 'Genel başkana bağlı ana gövde. Kalkınma, baraj ve yol siyaseti güder.', bag: { grup: ['ziraat'], kesim: ['koylu'] } },
+    { id: 'kanatA', ad: 'Sanayici Kanat', sandalye: 34, konum: [1.9, -0.2], aciklama: 'Büyük şehir sanayicisine yakın. İstikrar, ihracat ve Avrupa ister.', bag: { grup: ['tusiad'], kesim: ['tuccar'] } },
+    { id: 'kanatB', ad: 'Muhafazakâr Kanat', sandalye: 30, konum: [0.8, 1.7], aciklama: 'Anadolu teşkilatının sesi. DP\'ye giden arkadaşlarının dönmesini bekler.', bag: { grup: ['esnafk', 'ziraat'], kesim: ['esnaf'] } },
   ],
   MSP: [
-    { id: 'merkez', ad: 'Genel Merkezciler', sandalye: 28, konum: [0.1, 1.7], aciklama: 'Genel başkanın "ağır sanayi" ve "önce ahlâk ve maneviyat" çizgisi.' },
-    { id: 'kanatA', ad: 'Gelenekçi Kanat', sandalye: 12, konum: [0.5, 2.0], aciklama: 'Maneviyat meselelerinde tavizsizdir. CHP ile ortaklığa kuşkuyla bakar.' },
-    { id: 'kanatB', ad: 'Anadolu Sermayesi', sandalye: 8, konum: [1.1, 1.2], aciklama: 'Taşra esnafı ve küçük sanayici. Kredi, teşvik ve yatırım bekler.' },
+    { id: 'merkez', ad: 'Genel Merkezciler', sandalye: 28, konum: [0.1, 1.7], aciklama: 'Genel başkanın "ağır sanayi" ve "önce ahlâk ve maneviyat" çizgisi.', bag: { grup: ['esnafk'], kesim: ['esnaf'] } },
+    { id: 'kanatA', ad: 'Gelenekçi Kanat', sandalye: 12, konum: [0.5, 2.0], aciklama: 'Maneviyat meselelerinde tavizsizdir. CHP ile ortaklığa kuşkuyla bakar.', bag: { grup: ['ziraat'], kesim: ['koylu', 'genc'] } },
+    { id: 'kanatB', ad: 'Anadolu Sermayesi', sandalye: 8, konum: [1.1, 1.2], aciklama: 'Taşra esnafı ve küçük sanayici. Kredi, teşvik ve yatırım bekler.', bag: { grup: ['esnafk', 'tusiad'], kesim: ['tuccar', 'isci'] } },
   ],
 };
 
@@ -79,6 +79,17 @@ export const YAKINLIK = {
   genc: { CHP: 1.4, AP: .7, MSP: .8, DP: .6, CGP: .6, MHP: 1.9, TBP: 1.6, BGS: .6 },
 };
 for (const k in YAKINLIK) { YAKINLIK[k].HYP = 1; YAKINLIK[k].YUP = 1; }
+
+// Baskı grupları. konum partilerle aynı ölçekte; kesim: grubun sözcülük ettiği halk kesimi
+export const GRUPLAR = {
+  turkis: { ad: 'Türk-İş', kesim: 'isci', konum: [-.4, .1], aciklama: 'En büyük işçi konfederasyonu. Partiler üstü durur, ücrete ve kıdeme bakar.' },
+  disk: { ad: 'DİSK', kesim: 'isci', konum: [-1.8, -1.4], aciklama: 'Solun işçi konfederasyonu. Grev hakkı ve sosyal devlet ister.' },
+  tusiad: { ad: 'TÜSİAD', kesim: 'tuccar', konum: [1.6, -.5], aciklama: 'Büyük sanayici ve iş adamları. İstikrar, döviz ve Avrupa ister.' },
+  esnafk: { ad: 'Esnaf birlikleri', kesim: 'esnaf', konum: [.6, 1.0], aciklama: 'Odalar ve kefalet kooperatifleri. Kredi ve ucuz mal arar.' },
+  ziraat: { ad: 'Ziraat Odaları', kesim: 'koylu', konum: [.5, .8], aciklama: 'Çiftçinin sözcüsü. Taban fiyatı, gübre ve mazot konuşur.' },
+  tobder: { ad: 'TÖB-DER ve memur dernekleri', kesim: 'memur', konum: [-1.0, -1.1], aciklama: 'Öğretmenler ve memurlar. Özlük hakkı ve güvence ister.' },
+  ogrenci: { ad: 'Gençlik dernekleri', kesim: 'genc', konum: [-.8, -.6], aciklama: 'Üniversite ve mahalle dernekleri. Yurt, burs ve söz hakkı peşinde.' },
+};
 
 export const BAKANLIKLAR = [
   ['icisleri', 'İçişleri'], ['disisleri', 'Dışişleri'], ['maliye', 'Maliye'], ['savunma', 'Millî Savunma'],

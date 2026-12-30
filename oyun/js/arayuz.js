@@ -1,6 +1,7 @@
 // Arayüz: motorun durumunu çizer, tıklamaları motora iletir.
 import * as M from './motor.js';
-import { PARTILER, SIRA, OYNANIR, KESIMLER, BAKANLIKLAR, ISTEK } from './partiler.js';
+import { huzursuzNedenleri, kanatBagi, grupDurumu, kesimDurumu } from './baski.js';
+import { PARTILER, SIRA, OYNANIR, KESIMLER, GRUPLAR, BAKANLIKLAR, ISTEK } from './partiler.js';
 import { YASALAR, YASA } from './yasalar.js';
 import { OLAY } from './olaylar.js';
 import { OLAY_FOTO } from './olayfoto.js';
@@ -43,10 +44,10 @@ const kayitOzet = k => `<b style="color:${P(k.parti).renk}">${P(k.parti).kisa}</
 const ETIKET = {
   enf: ['Enflasyon', -1], buy: ['Büyüme', 1], isz: ['İşsizlik', -1], dov: ['Döviz', 1], dovA: ['Aylık döviz akışı', 1], but: ['Bütçe dengesi', 1],
   ger: ['Sokak gerilimi', -1], ord: ['Ordunun sabrı', 1], dem: ['Demokrasi', 1], abd: ['ABD', 1], ssc: ['SSCB', 1], aet: ['AET', 1], yun: ['Ege gerginliği', -1],
-  kay: ['Siyasi güç', 1], mer: ['Parti birliği', 1], huk: ['Hükûmete destek', 1], ortak: ['Ortakların güveni', 1],
+  kay: ['Siyasi güç', 1], huz: ['Parti içi huzursuzluk', -1], mer: ['Parti birliği', 1], huk: ['Hükûmete destek', 1], ortak: ['Ortakların güveni', 1],
 };
 // Bu büyüklükten sonrası iki okla gösterilir
-const GUCLU = { enf: 1.2, buy: .5, isz: .2, dov: 300, dovA: 12, but: .8, ger: 5, ord: 5, dem: 4, abd: 6, ssc: 6, aet: 6, yun: 8, mer: 5, huk: 1, ortak: 8, oy: 1.2, il: 5 };
+const GUCLU = { enf: 1.2, buy: .5, isz: .2, dov: 300, dovA: 12, but: .8, ger: 5, ord: 5, dem: 4, abd: 6, ssc: 6, aet: 6, yun: 8, mer: 5, huk: 1, ortak: 8, oy: 1.2, il: 5, huz: 8, grup: 7 };
 function etkiRozet(etki = {}, yon, ekler, sinif = '') {
   const l = [], e = M.gorunenEtki(S, etki, yon);
   const ek = (ad, v, iyi, tur) => {
@@ -58,6 +59,7 @@ function etkiRozet(etki = {}, yon, ekler, sinif = '') {
     else if (ETIKET[k]) ek(ETIKET[k][0], e[k], ETIKET[k][1], k);
     else if (k === 'oy') for (const q in e.oy) ek(KESIMLER[q].ad, e.oy[q], 1, 'oy');
     else if (k === 'il') { for (const q in e.il) if (q !== S.parti) ek(P(q).kisa + ' ile ilişki', e.il[q], 1, 'il'); }
+    else if (k === 'grup') for (const [q, v] of Object.entries(e.grup).filter(x => Math.abs(x[1]) >= 4).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2)) ek(GRUPLAR[q].ad, v, 1, 'grup');
     else if (k === 'ortaklar') { const o = Object.entries(e.ortaklar); for (const [p, v] of o) ek(P(p).kisa + ' güveni', v, 1, 'ortak'); }
   }
   for (const [ad, v, tur = 'mer'] of ekler || []) ek(ad, v, 1, tur);
@@ -143,8 +145,17 @@ function iliskiTablosu() {
 }
 function pParti() {
   const pr = OYNANIR[S.parti].program;
-  return `<h3>Kanatlar</h3>${M.oyuncuHizipleri(S).map(b => `<div class="hizip">${cubuk(`${b.ad} <small>${b.n} vekil</small>`, b.sadakat, iyiKotu(b.sadakat))}<p class="kucuk">${b.aciklama}</p></div>`).join('')}
+  return `${huzursuzluk()}<h3>Kanatlar</h3>${M.oyuncuHizipleri(S).map(b => `<div class="hizip">${cubuk(`${b.ad} <small>${b.n} vekil</small>`, b.sadakat, iyiKotu(b.sadakat))}<p class="kucuk">${b.aciklama}<br>Gözü şunlarda: ${kanatBagi(S, b).join(', ')}.</p></div>`).join('')}
+  ${gruplar()}
   <h3>Parti programı</h3><ul class="protokol">${pr.map(id => `<li class="${S.yasalar[id] ? 'yapildi' : ''}">${YASA[id].ad}<span>${S.yasalar[id] ? 'yasalaştı' : 'bekliyor'}</span></li>`).join('')}</ul>`;
+}
+function huzursuzluk() {
+  const h = S.huzursuz, n = huzursuzNedenleri(S).slice(0, 3), ad = h >= 85 ? 'dayanılmaz' : h >= 70 ? 'kopma eşiğinde' : h >= 55 ? 'istifalar başladı' : h >= 40 ? 'homurtu var' : 'sakin';
+  return `<h3>Parti içi huzursuzluk</h3>${cubuk(ad[0].toLocaleUpperCase('tr-TR') + ad.slice(1), h, iyiKotu(h, 1))}${n.length ? `<ul class="nedenler kucuk">${n.map(x => `<li>${x.metin}</li>`).join('')}</ul>` : ''}<p class="kucuk">55'i geçince vekiller tek tek ayrılır, 70'i geçince bir kanat kopar.</p>`;
+}
+function gruplar() {
+  return `<h3>Baskı grupları</h3>${Object.entries(GRUPLAR).map(([g, t]) => { const e = S.grupEgilim[g], u = S.ay - S.grupIlgi[g], d = grupDurumu(S, g);
+    return `<div class="grup" title="${yaz(t.aciklama)}">${cubuk(`${t.ad}${e ? ` <small class="${e > 0 ? 'arti' : 'eksi'}">${e > 0 ? '▲' : '▼'}${Math.abs(e)}</small>` : ''}${d ? ` <small class="eksi">${d === 2 ? 'kopmuş' : 'kırgın'}</small>` : ''}`, S.grup[g], iyiKotu(S.grup[g]))}${u > 3 ? `<p class="kucuk">${u} aydır ilgi görmedi.</p>` : ''}</div>`; }).join('')}<p class="kucuk">Güven 35'in altında o kesimden oy götürür, 20'nin altında grup sokağa çıkar.</p>`;
 }
 function pUlke() {
   const kib = { gergin: 'gergin', harekat1: 'ilk harekât yapıldı', harekat2: 'iki harekât yapıldı', diplomasi: 'eski düzen geri geldi', statuko: 'darbe yönetimi sürüyor', kanton: 'kantonal anlaşma' }[S.kibris];
@@ -161,8 +172,10 @@ function pAnket() {
   const o = M.oyOrani(S), g = S.gecmis, n = g.length, l = SIRA.filter(p => o[p] >= .8).sort((a, b) => o[b] - o[a]), en = Math.max(...l.map(p => o[p]), 30);
   const hat = n < 3 ? '' : `<figure class="cizgi"><svg viewBox="0 0 234 104" role="img" aria-label="Partilerin oy seyri">${['CHP', 'AP', 'MSP', 'DP', 'MHP'].map(p => `<polyline points="${g.map((x, i) => `${(i / (n - 1) * 230 + 2).toFixed(1)},${(100 - (x.oy[p] || 0) / 60 * 96).toFixed(1)}`).join(' ')}" fill="none" stroke="${P(p).renk}" stroke-width="${p === S.parti ? 3 : 1.7}"/>`).join('')}</svg><figcaption>Ekim 1973'ten bugüne oy oranları</figcaption></figure>`;
   return `<h3>Bugün seçim olsa</h3>${l.map(p => `<div class="olcu"><div><span>${P(p).kisa}</span><b>%${f(o[p], 1)}</b></div><i><em style="width:${o[p] / en * 100}%;background:${P(p).renk}"></em></i></div>`).join('')}${hat}
-  <h3>${P(S.parti).kisa} kimden oy alıyor?</h3>${Object.entries(KESIMLER).map(([k, d]) => cubuk(`${d.ad} <small>seçmenin %${d.pay}'${{ 20: 'si', 40: 'ı', 14: 'ü', 11: 'i', 4: 'ü' }[d.pay]}</small>`, S.oy[k][S.parti], P(S.parti).renk, '%' + f(S.oy[k][S.parti]))).join('')}`;
+  <h3>${P(S.parti).kisa} kimden oy alıyor?</h3>${Object.entries(KESIMLER).map(([k, d]) => cubuk(`${d.ad} <small>seçmenin %${d.pay}'${{ 20: 'si', 40: 'ı', 14: 'ü', 11: 'i', 4: 'ü' }[d.pay]}</small>`, S.oy[k][S.parti], P(S.parti).renk, kayip(k) + '%' + f(S.oy[k][S.parti]))).join('')}`;
 }
+// Oyun başına göre belirgin destek kaybı
+const kayip = k => kesimDurumu(S, k) ? `<small class="eksi">▼ ${f(S.taban[k] - S.oy[k][S.parti])} puan${kesimDurumu(S, k) === 2 ? ', ağır kayıp' : ''}</small> ` : '';
 const pGunluk = () => `<h3>Günlük</h3><ol class="gunluk">${S.gunluk.map(g => `<li class="${g.tur}"><span>${M.tarihYaz(g.ay)}</span>${yaz(g.metin)}</li>`).join('') || '<li>Henüz kayda değer bir şey olmadı.</li>'}</ol>`;
 
 /* ---------- orta alan ---------- */

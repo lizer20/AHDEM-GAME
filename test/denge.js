@@ -1,5 +1,7 @@
-// Botlarla çok sayıda oyun oynatır: node test/denge.js [oyun sayısı]
+// Botlarla çok sayıda oyun oynatır: node test/denge.js [oyun sayısı] [baski]
+// usta, acemi ve ihmalci (usta gibi oynar ama kesimleri, baskı gruplarını ve parti içi huzuru umursamaz)
 import * as M from '../oyun/js/motor.js';
+import { grupDelta } from '../oyun/js/baski.js';
 import { OYNANIR, ISTEK } from '../oyun/js/partiler.js';
 import { YASALAR, YASA } from '../oyun/js/yasalar.js';
 import { OLAY } from '../oyun/js/olaylar.js';
@@ -7,23 +9,29 @@ import { KART } from '../oyun/js/kartlar.js';
 import { fileURLToPath } from 'node:url';
 
 const pay = { isci: .2, koylu: .4, esnaf: .14, memur: .11, tuccar: .04, genc: .11 };
-function deger(S, x) {
+// ihmalci: kesimleri, grupları ve parti içi huzuru hesaba katmaz
+const GRUP_KART = ['sendika', 'odalar', 'dernek', 'kuskun'];
+function deger(S, x, ihmalci) {
   const e = x.etki || {}; let p = 0;
-  for (const k in e.oy || {}) p += e.oy[k] * pay[k] * 6;
+  if (!ihmalci) {
+    for (const k in e.oy || {}) p += e.oy[k] * pay[k] * 6;
+    for (const [g, v] of Object.entries(grupDelta(S, e, x.yon))) p += v * (S.grup[g] < 38 ? .22 : S.grup[g] < 50 ? .12 : v < 0 ? .06 : .02);
+    p -= (e.huz || 0) * (S.huzursuz > 30 ? .25 : .08);
+  }
   p += (e.kay || 0) * .5 + (e.mer || 0) * .25 + (e.huk || 0) * (M.iktidarda(S) ? 2 : -1) + (e.ortak || 0) * .2;
   p += (e.but || 0) * .8 - (e.enf || 0) * .8 + (e.dov || 0) * (S.dov < 900 ? .012 : .004) + (e.dovA || 0) * .12 + (e.buy || 0);
   p += (e.dem || 0) * .12 - (e.ger || 0) * (S.ger > 45 ? .4 : .2) + (e.ord || 0) * (S.ord < 40 ? .4 : .08);
   for (const q in e.il || {}) p += e.il[q] * .12;
   return p;
 }
-export function botOyna(parti, zorluk, tohum, usta = true, denetle) {
+export function botOyna(parti, zorluk, tohum, usta = true, denetle, ihmalci = false) {
   let S = M.yeniOyun(parti, zorluk, tohum), n = 0, teklif = 0; const r = () => Math.abs(Math.sin(++n * 12.9898 + tohum) * 43758.5453) % 1;
-  const en = l => { const u = l.map((x, i) => [x, i]).filter(a => !a[0].engel); return usta ? u.sort((a, b) => deger(S, b[0]) - deger(S, a[0]))[0][1] : u[Math.floor(r() * u.length)][1]; };
+  const en = l => { const u = l.map((x, i) => [x, i]).filter(a => !a[0].engel); return usta ? u.sort((a, b) => deger(S, b[0], ihmalci) - deger(S, a[0], ihmalci))[0][1] : u[Math.floor(r() * u.length)][1]; };
   while (!S.bitti) {
     if (++n > 3000) throw new Error('Sonsuz döngü: ' + JSON.stringify(S.ekran));
     denetle?.(S);
     const e = S.ekran;
-    if (e.tur === 'olay') M.olaySec(S, en(M.secenekler(S, OLAY[e.id])));
+    if (e.tur === 'olay') { const l = M.secenekler(S, OLAY[e.id]); M.olaySec(S, usta && !ihmalci && e.id === 'kanat_kopuyor' && !l[0].engel ? 0 : en(l)); }
     else if (e.tur === 'kart') { const l = M.secenekler(S, KART[e.id]); if (l.every(x => x.engel)) { M.kartKapat(S); M.kartAt(S, e.id); } else M.kartSec(S, en(l)); }
     else if (e.tur === 'sonuc' || e.tur === 'oylamaSonuc') M.masayaDon(S);
     else if (e.tur === 'secim') M.secimSonrasi(S);
@@ -45,19 +53,26 @@ export function botOyna(parti, zorluk, tohum, usta = true, denetle) {
       if (!M.hukumetVar(S) && S.kaynak >= M.teklifBedeli(S) && (M.gorevBende(S) || parti === 'MSP') && (usta || r() < .3) && S.sonTeklif !== S.ay) { S.sonTeklif = S.ay; M.kurmaBaslat(S); continue; }
       const y = [...S.hukumet.protokol.filter(m => !m.durum).map(m => m.id), ...OYNANIR[parti].program].map(id => YASA[id]).find(y => !M.yasaDurumu(S, y).kapali);
       if (M.iktidarda(S) && y && (usta || r() < .2)) { M.yasaTeklif(S, y.id); if (usta && M.oylamaTahmini(S).ihtimal < .4) { M.oylamaVazgec(S); S.bekle.yasa = 1; } continue; }
-      const d = M.desteler(S).filter(d => d.sayi); if (S.el.length < 3 && d.length) M.kartCek(S, d[Math.floor(r() * d.length)].id);
+      const ilgili = usta && !ihmalci, dertli = ilgili && (S.huzursuz > 20 || Object.keys(S.grup).some(g => S.grup[g] < 45 || S.ay - S.grupIlgi[g] > 8));
+      if (ihmalci) for (const id of S.el.filter(k => GRUP_KART.includes(k))) M.kartAt(S, id);
+      const d = M.desteler(S).filter(d => d.sayi); if (S.el.length < 3 && d.length) M.kartCek(S, dertli && !S.el.some(k => GRUP_KART.includes(k)) && d.some(x => x.id === 'parti') ? 'parti' : d[Math.floor(r() * d.length)].id);
+      const oncelik = dertli ? S.el.find(k => GRUP_KART.includes(k)) : null; if (oncelik) { M.kartAc(S, oncelik); continue; }
       if (S.danisman === 0) { const l = M.danismanlar(S); if (M.danismanSec(S, l[Math.floor(r() * l.length)].id, 0)) continue; }
       if (S.el.length) M.kartAc(S, S.el[Math.floor(r() * S.el.length)]); else M.ayBitir(S);
     }
   }
   return S;
 }
+const orta = l => l.length ? [...l].sort((a, b) => a - b)[l.length >> 1] : '-';
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const N = +process.argv[2] || 150;
-  for (const usta of [true, false]) for (const p of ['CHP', 'AP', 'MSP']) for (const z of ['kolay', 'normal', 'zor']) {
-    const s = {}, t = { puan: 0, oy: 0, enf: 0, dov: 0, ger: 0, ord: 0, dem: 0, yasa: 0, ikt: 0, ay: 0 };
-    for (let i = 0; i < N; i++) { const S = botOyna(p, z, i * 7919 + 13, usta); s[S.son.id] = (s[S.son.id] || 0) + 1; t.puan += S.son.puan; t.oy += M.oyOrani(S)[p]; t.enf += S.enf; t.dov += S.dov; t.ger += S.ger; t.ord += S.ord; t.dem += S.dem; t.yasa += S.son.yapilan; t.ikt += S.karne.iktidarAy; t.ay += S.ay; }
-    console.log(usta ? 'usta  ' : 'acemi ', p, z.padEnd(6), Object.entries(t).map(([k, v]) => `${k}:${(v / N).toFixed(1)}`).join(' '), JSON.stringify(s));
+  const N = +process.argv[2] || 150, hangi = process.argv[3]; // 'baski': yalnızca parti içi ölçümler
+  for (const tip of ['usta', 'acemi', 'ihmalci']) for (const p of ['CHP', 'AP', 'MSP']) for (const z of ['kolay', 'normal', 'zor']) {
+    const s = {}, t = { puan: 0, oy: 0, enf: 0, dov: 0, ger: 0, ord: 0, dem: 0, yasa: 0, ikt: 0, ay: 0 }, istifa = [], kopma = []; let sayi = 0, cok = 0, huz = 0, vekil = 0;
+    for (let i = 0; i < N; i++) { const S = botOyna(p, z, i * 7919 + 13, tip !== 'acemi', null, tip === 'ihmalci'); s[S.son.id] = (s[S.son.id] || 0) + 1; t.puan += S.son.puan; t.oy += M.oyOrani(S)[p]; t.enf += S.enf; t.dov += S.dov; t.ger += S.ger; t.ord += S.ord; t.dem += S.dem; t.yasa += S.son.yapilan; t.ikt += S.karne.iktidarAy; t.ay += S.ay;
+      if (S.ayrilik.istifa !== null) istifa.push(S.ayrilik.istifa); if (S.ayrilik.kopma !== null) kopma.push(S.ayrilik.kopma); sayi += S.ayrilik.sayi; cok += S.ayrilik.sayi > 1; huz += S.huzursuz; vekil += S.sandalye[p]; }
+    const y = n => Math.round(n / N * 100) + '%';
+    if (hangi !== 'baski') console.log(tip.padEnd(7), p, z.padEnd(6), Object.entries(t).map(([k, v]) => `${k}:${(v / N).toFixed(1)}`).join(' '), JSON.stringify(s));
+    console.log(tip.padEnd(7), p, z.padEnd(6), `istifa ${y(istifa.length)} (orta ay ${orta(istifa)}), kanat kopması ${y(kopma.length)} (orta ay ${orta(kopma)}), oyun başı ${(sayi / N).toFixed(2)}, birden çok ${y(cok)}, son huzursuzluk ${(huz / N).toFixed(0)}, son vekil ${(vekil / N).toFixed(0)}`);
   }
 }
 void YASALAR;
