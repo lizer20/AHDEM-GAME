@@ -8,6 +8,7 @@ import { OLAY_FOTO } from './olayfoto.js';
 import { KART } from './kartlar.js';
 import { simge } from './simgeler.js';
 import { muzikBaslat, sesDugmesi } from './ses.js';
+import { IPUCLARI, rehberDurumu, adim } from './rehber.js';
 import { FOTO, FOTO_ALBUM, FOTO_KAYNAK, SONLAR, KITAPLIK, NASIL } from './metinler.js';
 
 const KAYIT = 'ahdem-guvenoyu-yuva-', ESKI = 'ahdem-guvenoyu-1', YUVALAR = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -276,6 +277,17 @@ function eSon() {
   <h3>Gerçekte ne oldu?</h3><p>${SONLAR.gercek}</p><div class="alt-d">${dugme('kopyala', 'Sonucu kopyala', { s: 'dugme ince' })}${dugme('yeni', 'Yeni oyun')}</div></div>`;
 }
 
+/* ---------- ilk oyun rehberi ---------- */
+const REHBER = 'ahdem-guvenoyu-rehber';
+let rehberYedek = null; // tarayıcı kayda izin vermezse oturum boyunca burada tutulur
+const rehberOku = () => { try { return localStorage.getItem(REHBER) ?? rehberYedek; } catch { return rehberYedek; } };
+const rehberYap = (komut, ilk) => { rehberYedek = rehberDurumu(rehberOku(), komut, ilk); try { localStorage.setItem(REHBER, rehberYedek); } catch { /* */ } };
+function rehberKutusu() {
+  const i = adim(rehberOku()); if (i === null || S.bitti) return '';
+  const [baslik, metin] = IPUCLARI[i], ek = ' aria-describedby="rehber-metin"';
+  return `<aside class="rehber" aria-label="İlk oyun rehberi"><p id="rehber-metin"><b>İpucu ${i + 1}/${IPUCLARI.length}: ${baslik}.</b> ${yaz(metin)}</p><div>${i ? dugme('rehber', 'Geri', { s: 'dugme ince', d: 'geri', ek }) : ''}${dugme('rehber', i + 1 < IPUCLARI.length ? 'İleri' : 'Bitir', { s: 'dugme ince', d: 'ileri', ek })}${dugme('rehber', 'Rehberi kapat', { s: 'bag', d: 'kapat' })}</div></aside>`;
+}
+
 /* ---------- çizim ---------- */
 function ciz(kaydir = true) {
   if (!S) return giris();
@@ -284,13 +296,13 @@ function ciz(kaydir = true) {
   kok.innerHTML = `<header class="ust oyunda"><div class="ust-in"><a class="marka" href="https://ahdem.online/"><img src="img/logo.png" alt="AHDEM"></a><div class="tarih">${M.tarihYaz(S.ay)}</div>
     <div class="gosterge"><span style="--pr:${P(S.parti).renk}" class="g-parti">${P(S.parti).kisa}</span><span title="Bu ay oynayabileceğiniz hamle">Hamle <b>${S.eylem}</b></span><span title="Pazarlık ve ikna için harcanır">Siyasi güç <b>${S.kaynak}</b></span><span title="Bugün seçim olsa">Oy <b>%${f(o, 1)}</b></span>${sesDugmesi()}</div>
     <div class="ust-sag">${S.bitti ? '' : dugme('ayBitir', 'Ayı bitir', { s: 'dugme ay-d', kapali: e !== 'masa' })}${dugme('pencere', 'Yardım', { s: 'bag yardim', d: 'nasil' })}${dugme('pencere', 'Menü', { s: 'bag', d: 'menu' })}${dugme('panel', mobil ? 'Kapat' : 'Durum', { s: 'bag panel-ac' })}</div></div></header>
-  <div class="oyun">${panel()}<main class="orta">${orta}</main></div>`;
+  <div class="oyun">${panel()}<main class="orta">${rehberKutusu()}${orta}</main></div>`;
   if (kaydir) { window.scrollTo(0, 0); $('.orta h2')?.focus({ preventScroll: true }); }
 }
 function pencereAc(tur, veri) {
   if (!pencere.firstChild) sonOdak = document.activeElement;
   const ic = {
-    nasil: () => NASIL, kitaplik: () => KITAPLIK + kaynaklar(),
+    nasil: () => NASIL + (S && !S.bitti ? `<div class="menu-d">${dugme('rehber', 'İlk oyun rehberini aç', { s: 'dugme ince', d: 'ac' })}</div>` : ''), kitaplik: () => KITAPLIK + kaynaklar(),
     menu: () => `<h2>Menü</h2><p>Oyun her adımda kendiliğinden kaydedilir. Bir dönüm noktasını ayrıca saklarsanız giriş ekranından o ana dönebilirsiniz.</p><div class="menu-d">${dugme('kapat', 'Oyuna dön')}${dugme('kopya', 'Bu anı ayrıca sakla', { s: 'dugme ince' })}${dugme('pencere', 'Nasıl oynanır?', { s: 'dugme ince', d: 'nasil' })}${dugme('pencere', 'Kitaplık ve kaynaklar', { s: 'dugme ince', d: 'kitaplik' })}${dugme('anaSayfa', 'Kaydet ve giriş ekranına dön', { s: 'dugme ince' })}</div>`,
     cekil: () => { const c = M.cekilme(S), h = S.hukumet; return `<h2>Ortaklıktan çekilinsin mi?</h2><p>${c.coguluk ? `${yaz(h.ad)} sizsiz de ${c.vekil} vekille çoğunlukta kalır. Muhalefete geçersiniz.` : `${yaz(h.ad)} ${c.vekil} vekile düşer ve çoğunluğunu yitirir. Kalanlar Meclisten yeniden güvenoyu ister, grubunuz ret verir. Alamazlarsa hükûmet düşer.`}</p><p>Bedeli: 1 hamle, ${M.CEKILME_GUCU} siyasi güç, ${P(h.basbakan).kisa} ile ilişkide ${-c.etki.il[h.basbakan]} puan düşüş, parti birliğinde ve oyda kayıp. ${M.CEKILME_ARASI} ay boyunca başka bir ortaklıktan ayrılamazsınız.</p>${etkiRozet(c.etki)}<div class="menu-d">${dugme('cekilOnay', 'Çekil')}${dugme('kapat', 'Vazgeç', { s: 'dugme ince' })}</div>`; },
     istifa: () => `<h2>İstifa edilsin mi?</h2><p>Hükûmet düşer ve yeni kabine kurulana kadar yasa çıkmaz. ${M.basbakanMi(S) ? 'Görev önce yeniden size verilir, iki ay içinde başka ortaklarla kabine kurabilirsiniz. ' : ''}Bırakılan ortaklarla ilişkiniz 6 puan düşer.</p><div class="menu-d">${dugme('istifaOnay', 'İstifa et')}${dugme('kapat', 'Vazgeç', { s: 'dugme ince' })}</div>`,
@@ -307,13 +319,18 @@ function bildir(m) { const d = document.createElement('div'); d.className = 'bil
 const E = {
   parti: d => { secim.parti = d; giris(); $('.secim-alani').scrollIntoView(); $('.secilen h2').focus({ preventScroll: true }); return 'sus'; },
   liderDon: () => { const p = secim.parti; secim.parti = null; giris(); const c = $(`.cekmece[data-p="${p}"]`), b = c.offsetParent ? c.firstElementChild : $(`.parti-kart[data-d="${p}"]`); c.open = true; b.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true }); return 'sus'; },
-  basla: d => { yuva = null; yuva = bosYuva(); S = M.yeniOyun(secim.parti, d); secim.parti = null; sekme = 'durum'; muzikBaslat(S.parti); },
+  basla: d => { rehberYap('yeniOyun', !kayitlar().length); yuva = null; yuva = bosYuva(); S = M.yeniOyun(secim.parti, d); secim.parti = null; sekme = 'durum'; muzikBaslat(S.parti); },
   devam: d => { yuva = +d; S = yukle(yuva); if (!S) { giris(); return 'sus'; } M.kayitUyarla(S); muzikBaslat(S.parti); },
   silSor: d => { pencereAc('sil', d); return 'sus'; }, silOnay: d => { sil(d); pencereKapat(); giris(); return 'sus'; },
   kopya: () => { const ok = yuvayaYaz(bosYuva(), S); pencereKapat(); bildir(ok ? 'Oyunun şu anki hâli ayrı bir kayıt olarak saklandı.' : 'Tarayıcı kayda izin vermedi.'); return 'sus'; },
   yeni: () => { S = null; giris(); window.scrollTo(0, 0); return 'sus'; },
   anaSayfa: () => { kaydet(); pencereKapat(); S = null; giris(); window.scrollTo(0, 0); return 'sus'; },
   sekme: d => { sekme = d; return 'yerinde'; }, panel: () => { mobil = !mobil; },
+  rehber: d => {
+    rehberYap(d);
+    if (d === 'ac') { pencereKapat(); mobil = false; return; }
+    if (d !== 'kapat' && adim(rehberOku()) !== null) return 'yerinde';
+  },
   pencere: d => { pencereAc(d); return 'sus'; }, kapat: () => { pencereKapat(); return 'sus'; },
   olay: d => { M.olaySec(S, +d); }, kartSec: d => { M.kartSec(S, +d); }, kart: d => { M.kartAc(S, d); },
   kartKapat: () => { M.kartKapat(S); }, kartAt: d => { M.kartKapat(S); M.kartAt(S, d); },

@@ -401,3 +401,12 @@ test('Ay sonu özeti eski ve yeni değeri nedeniyle yazar, eski kayıt da açıl
   delete S.ozet; M.kayitUyarla(S); assert.equal(S.ozet, null); bosalt(S); M.ayBitir(S); assert.ok(S.ozet);
   for (let i = 0; i < 30 && !S.bitti; i++) { bosalt(S); M.ayBitir(S); for (const x of S.ozet.satirlar) assert.ok(Number.isFinite(x.eski) && Number.isFinite(x.yeni) && x.neden); }
 });
+
+test('Rehber yalnızca ilk oyunda başlar, en çok beş ipucu sürer, kapanır ve yeniden açılır', async () => {
+  const { IPUCLARI, rehberDurumu: r, adim } = await import('../oyun/js/rehber.js');
+  assert.ok(IPUCLARI.length <= 5); assert.ok(IPUCLARI.every(x => x.every(m => m && !m.includes('\u2014'))));
+  assert.equal(r(null, 'yeniOyun', true), '0'); assert.equal(r(null, 'yeniOyun', false), 'kapali'); assert.equal(r('2', 'yeniOyun', true), 'kapali'); assert.equal(r('kapali', 'yeniOyun', true), 'kapali');
+  let v = '0'; for (let i = 0; i < IPUCLARI.length; i++) v = r(v, 'ileri'); assert.equal(v, 'kapali'); assert.equal(r(v, 'ileri'), 'kapali');
+  assert.equal(r('3', 'geri'), '2'); assert.equal(r('0', 'geri'), '0'); assert.equal(r('3', 'kapat'), 'kapali'); assert.equal(r('kapali', 'ac'), '0');
+  assert.equal(adim('bozuk'), null); assert.equal(adim('9'), null);
+});
