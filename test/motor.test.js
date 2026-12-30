@@ -166,3 +166,21 @@ test('ekranda görünen etki, uygulanan etkiyle aynıdır', () => {
     const h = M.oyuncuHizipleri(S), n = h.reduce((a, b) => a + b.n, 0), mer = h.reduce((a, b) => a + (b.sadakat - 50) * b.n, 0) / n; if (Math.abs(mer) >= 1) assert.equal(Math.sign(mer), Math.sign(g.mer), `${yer}: birlik ${mer} ${g.mer}`);
   }
 });
+
+const YENI = ['bogaz_koprusu', 'af_catlagi', 'mc_guvenoyu', 'demirel_yumruk', 'ambargo_gevsedi', 'trabzonspor', 'odtu_rektor', 'taksim_mektup'];
+test('yeni tarihî olaylar üç partide, iktidarda ve muhalefette metin ve seçenek üretir', () => {
+  for (const p of ['CHP', 'AP', 'MSP']) for (const u of [[p, 'CGP'], ['AP', 'MSP'], ['CHP', 'MSP'], ['AP', 'CGP'], []]) {
+    const S = M.yeniOyun(p, 'normal', 3); S.ambargo = 1;
+    if (u.length) S.hukumet = { ...S.hukumet, tur: 'kurulu', basbakan: u[0], uyeler: [...new Set(u)], sadakat: { CGP: 50, MSP: 50 } };
+    for (const id of YENI) {
+      const o = OLAYLAR.find(x => x.id === id), yaz = x => typeof x === 'function' ? x(S) : x, yer = `${id} ${p} ${u}`;
+      for (const m of [yaz(o.ad), yaz(o.metin)]) assert.ok(m && !/undefined|null|\[object/.test(m), `${yer}: ${m}`);
+      const l = M.secenekler(S, o); assert.ok(l.length >= 2 && l.length <= 3, yer); assert.ok(l.every(x => x.ad && x.sonuc), yer);
+      for (let i = 0; i < l.length; i++) { const K = structuredClone(S); K.ekran = { tur: 'olay', id }; K.kaynak = 5; assert.ok(M.olaySec(K, i), yer); }
+    }
+  }
+});
+test('köprü açılışta, Taksim uyarısı seçimden hemen önce gelir', () => {
+  const S = M.yeniOyun('CHP', 'normal', 3); assert.deepEqual([S.ekran.id, ...S.kuyruk], ['secim_sonucu', 'bogaz_koprusu', 'gorev_verildi']);
+  S.ay = M.SON_AY - 1; S.kuyruk = []; M.ayBitir(S); assert.deepEqual([S.ekran.id, ...S.kuyruk], ['taksim_mektup', 'genel_secim']);
+});

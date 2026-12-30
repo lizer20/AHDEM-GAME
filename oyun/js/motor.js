@@ -171,7 +171,7 @@ export function yeniOyun(parti, zorluk = 'normal', tohum = Math.floor(Math.rando
   S.arasi = { ...ILISKILER };
   bloklariKur(S);
   gecmisYaz(S);
-  S.kuyruk = ['secim_sonucu']; gorevBaslat(S);
+  S.kuyruk = ['secim_sonucu', 'bogaz_koprusu']; gorevBaslat(S);
   siradaki(S);
   return S;
 }
@@ -586,7 +586,7 @@ export function ayBitir(S) {
   for (const k in S.bekle) if (--S.bekle[k] <= 0) delete S.bekle[k];
   ekonomiIslet(S); toplumIslet(S); siyasetIslet(S); const hareket = dolasimIslet(S); gecmisYaz(S);
   if (S.ord <= 12) return bitir(S, 'darbe');
-  if (S.ay >= SON_AY) { S.kuyruk = ['genel_secim']; return siradaki(S); }
+  if (S.ay >= SON_AY) { S.kuyruk = ['taksim_mektup', 'genel_secim']; return siradaki(S); }
   S.kuyruk = []; const q = olaylariTopla(S); if (hareket) q.unshift('meclis_hareketi'); S.kuyruk = [...new Set([...S.kuyruk, ...q])];
   siradaki(S);
 }

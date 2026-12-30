@@ -19,6 +19,12 @@ export const OLAYLAR = [
     { ad: 'Halka teşekkür mitingi düzenle', etki: { oy: { koylu: .8, isci: .8 }, mer: 2 }, sonuc: 'Meydan doldu. Kürsüden inerken aklınızda tek soru vardı: kiminle?' },
     { ad: 'Hemen Meclis kulisine in', etki: { kay: 2 }, sonuc: 'Kulislerde çay bardakları boşaldı, defterinize yeni isimler yazıldı.' },
     { ad: 'Partiyi topla, muhasebe yap', etki: { mer: 6 }, sonuc: 'Kapalı toplantı uzun sürdü ama kimse kapıyı çarpıp çıkmadı.' }] },
+{ id: 'bogaz_koprusu', simge: 'gemi', ust: 'İKİ KITA KARADAN BİRLEŞTİ', ad: 'Boğaziçi Köprüsü açıldı',
+  metin: 'Cumhuriyet\'in 50. yılında, 30 Ekim günü Cumhurbaşkanı Korutürk Boğaziçi Köprüsü\'nü hizmete açtı. Asya ile Avrupa ilk kez karayoluyla bağlandı. Herkes köprüden bir pay çıkarmak istiyor.',
+  secenek: [
+    { ad: 'Cumhuriyet\'in eseri diye kutla', etki: { ger: -2, oy: { memur: 1, koylu: -.5 } }, sonuc: 'Ortak gurur dili tuttu. Köylü "bizim yol ne olacak" diye sordu.' },
+    { ad: 'Sıra Anadolu yollarında de', etki: { oy: { koylu: 1.1, tuccar: -.7 } }, sonuc: 'Kasabalar alkışladı. İstanbul\'un iş çevreleri sözünüzü not etti.' },
+    { ad: '"Zengine köprü" diye eleştir', etki: { ger: 2, oy: { isci: 1, genc: .7, tuccar: -1.1, esnaf: -.6 } }, yon: [-.6, 0], sonuc: 'Gecekondularda karşılık buldu. Bayram gününde eleştiriyi yakıştırmayan da çok oldu.' }] },
 { id: 'petrol_krizi', ay: 1, pencere: 0, simge: 'petrol', ust: 'VARİL FİYATI ALDI BAŞINI GİDİYOR', ad: 'Petrol krizi dünyayı sardı',
   metin: 'Arap ülkelerinin petrol kısıntısı bütün hesapları altüst etti. Varil fiyatı katlanıyor, benzinciler önünde kuyruklar başladı. Hazinede işçi dövizleriyle biriken 2 milyar dolar var, ama bu fiyatla ne kadar dayanacağı meçhul.',
   iktidar: [
@@ -77,6 +83,16 @@ export const OLAYLAR = [
   muhalefet: [
     { ad: 'Millî davada hükûmetin yanındayız', etki: { ord: 3, ger: -2, il: { CHP: 3, AP: 3 } }, sonuc: 'Dış meselede tek cephe görüntüsü verildi.' },
     { ad: 'Hükûmeti geç kalmakla suçla', etki: { yun: 3, oy: { koylu: .6, genc: .6 } }, sonuc: 'Kürsü sert, manşet büyüktü.' }] },
+{ id: 'af_catlagi', ay: 7, pencere: 2, simge: 'terazi', kosul: S => hukumetVar(S) && !S.yasalar.af, ust: 'KİM AFFEDİLECEK?', ad: S => ['CHP', 'MSP'].every(p => S.hukumet.uyeler.includes(p)) ? 'Genel afta ortaklık çatladı' : 'Genel af Meclisi böldü',
+  metin: S => `Cumhuriyet'in 50. yılı için dar kapsamlı bir af Meclisten geçti. Düşünce suçları sayılan 141 ve 142. maddelerden hüküm giyenler kapsam dışında kaldı. ${['CHP', 'MSP'].every(p => S.hukumet.uyeler.includes(p)) ? 'MSP\'den bir grup vekil bu maddelerde ortağı CHP\'den ayrı davrandı. Koalisyonda güven sorunu konuşuluyor.' : 'Sağ oylar kapsamı daralttı, sol ise "yarım af" diyor.'} Şimdi gözler Anayasa Mahkemesi'nde.`,
+  gidis: { ger: -1, dem: 1 },
+  iktidar: [
+    { ad: 'Affın genişletilmesini savun', etki: { dem: 4, ord: -6, ger: 1, oy: { genc: 1.4, esnaf: -.7 } }, yon: [-.6, -.6], sonuc: 'Cezaevi kapılarında bekleyen aileler sizi alkışladı. Kışlada ve muhafazakâr sıralarda yüzler asıldı.' },
+    { ad: 'Sonucu kabul et, sözü mahkemeye bırak', etki: { ortak: 5, ord: 2, oy: { genc: -1 } }, sonuc: 'Kavga büyümedi. Gençlik kolları "bizi yarı yolda bıraktınız" dedi.' },
+    { ad: 'Dar affı asayiş adına savun', etki: { ord: 4, dem: -3, oy: { esnaf: .9, koylu: .5, genc: -1.3, memur: -.5 } }, yon: [.4, .6], sonuc: 'Kasaba kahvelerinde onay gördü. Üniversitelerde adınız protestoyla anıldı.' }],
+  muhalefet: [
+    { ad: 'Dar affı yeterli bul', etki: { ord: 3, oy: { koylu: .7, esnaf: .7, genc: -1.1 } }, yon: [.4, .5], sonuc: 'Taşra memnun. Amfiler sizi unutmayacak.' },
+    { ad: 'Kalanlar için Anayasa Mahkemesini işaret et', etki: { dem: 3, ord: -3, oy: { genc: 1, memur: .4, esnaf: -.5 } }, yon: [-.4, -.4], sonuc: 'Hukukçular arkanızda. Karar gelene kadar tartışma sürecek.' }] },
 { id: 'hashas', ay: 8, pencere: 1, simge: 'cicek', ust: 'AFYON KÖYLÜSÜ KARAR BEKLİYOR', ad: 'Haşhaş ekimi serbest kalsın mı?',
   metin: '1971\'de Amerika\'nın ısrarıyla konan ekim yasağı Afyon, Uşak ve Isparta köylüsünü perişan etti. Söz verilen tazminat eline geçmedi. Washington ise "yasak kalkarsa yardım kesilir" diyor.',
   iktidar: [
@@ -165,6 +181,27 @@ export const OLAYLAR = [
   secenek: [
     { ad: 'Sanatçıya telgraf çek', etki: { oy: { genc: .7, memur: .3 }, ger: -1 }, sonuc: 'Telgrafınız magazin ekinde çıktı. İlk defa bir gazete sizi övdü.' },
     { ad: 'TRT\'nin masrafını sor', etki: { oy: { koylu: .4, genc: -.5 }, kay: 1 }, sonuc: 'Kürsüde şarkı mırıldanan vekil oldu, tutanaklara geçti.' }] },
+{ id: 'mc_guvenoyu', ay: 18, pencere: 3, simge: 'kabine', kosul: S => hukumetVar(S) && S.hukumet.basbakan === 'AP' && ['MSP', 'MHP', 'DP', 'YUP'].some(p => S.hukumet.uyeler.includes(p)), ust: 'CEPHE Mİ KURULDU?', ad: 'Milliyetçi Cephe güvenoyunda',
+  metin: 'AP\'nin sağdaki ortaklarıyla kurduğu hükûmete artık herkes "Milliyetçi Cephe" diyor. Güvenoyu tartışmaları dinmedi: muhalefet bunu bir cepheleşme sayıyor, hükûmet ise "milletin çoğunluğu" diyor. Sokaktaki gerginlik Meclise de yansıdı.',
+  iktidar: [
+    { ad: 'Ortaklara yeni koltuk ver', etki: { ortak: 10, mer: -5, but: -.5 }, sonuc: 'Ortaklar memnun. Grubunuzdaki bekleyenler ise kapıda kaldı.' },
+    { ad: 'Cepheyi komünizme karşı savun', etki: { ger: 5, oy: { koylu: .8, esnaf: 1, memur: -.8, genc: -1 } }, yon: [0, .8], sonuc: 'Meydanda coşku büyük, kampüste öfke de.' },
+    { ad: '"Herkesin hükûmetiyiz" de', etki: { ger: -3, ortak: -6, oy: { memur: .7 } }, sonuc: 'Yumuşak dil not edildi. Ortaklar "bizden utanıyor musunuz" diye sordu.' }],
+  muhalefet: [
+    { ad: '"Cephe"ye karşı meydana çık', etki: { ger: 4, il: { AP: -6 }, oy: { memur: 1, genc: 1, esnaf: -.5 } }, yon: [-.3, -.5], sonuc: 'Meydan doldu. Meclisteki selamlaşmalar kısaldı.' },
+    { ad: 'Erken seçim iste', etki: { kay: -1, oy: { isci: .8, koylu: .5 }, il: { AP: -3 } }, sonuc: 'Hükûmet duymazdan geldi, sözünüz kayda geçti.' },
+    { ad: 'Diyalog kapısını açık tut', etki: { ger: -2, mer: -4, il: { AP: 6 } }, sonuc: 'Ankara\'da bir çay içildi. Kendi tabanınız bunu yumuşaklık saydı.' }] },
+{ id: 'demirel_yumruk', ay: 19, pencere: 1, simge: 'yumruk', kosul: S => hukumetVar(S) && S.hukumet.basbakan === 'AP', ust: 'BAŞBAKANLIKTA SALDIRI', ad: S => S.parti === 'AP' ? 'Size yumrukla saldırdılar' : 'Demirel\'e yumruklu saldırı',
+  metin: S => `13 Mayıs günü Başbakanlık'ta bir saldırgan ${S.parti === 'AP' ? 'size yumruk attı ve burnunuz kırıldı' : 'Başbakan Demirel\'e yumruk attı, Demirel\'in burnu kırıldı'}. Saldırgan yakalandı. Siyasetin dili yeniden tartışılıyor.`,
+  iktidar: S => S.parti === 'AP' ? [
+    { ad: 'Sargılı burunla sükûnet iste', etki: { ger: -4, mer: -3, oy: { memur: .6, koylu: .8 } }, sonuc: 'Fotoğraf bütün gazetelerde. Partinin sertleşelim diyenleri sustu ama unutmadı.' },
+    { ad: 'Koruma ve polis yetkisini artır', etki: { ord: 2, dem: -4, ger: -2, oy: { genc: -.8 } }, yon: [.2, .4], sonuc: 'Ankara\'da her köşeye polis dikildi.' },
+    { ad: 'Muhalefetin dilini suçla', etki: { mer: 5, ger: 5, il: { CHP: -7 }, oy: { esnaf: .6 } }, sonuc: 'Grup ayakta alkışladı. Meclisteki köprüler bir bir yıkılıyor.' }] : [
+    { ad: 'Başbakanın yanında dur', etki: { ortak: 7, mer: -2 }, sonuc: 'Geçmiş olsun ziyaretiniz ortaklığa iyi geldi. Grubunuzda "bu kadar da sahiplenmeyin" diyenler var.' },
+    { ad: 'Koruma açığının hesabını sor', etki: { ortak: -7, oy: { memur: .8 } }, sonuc: 'Soru yerindeydi, zamanı tartışıldı. Başbakanlık kırgın.' }],
+  muhalefet: [
+    { ad: 'Koşulsuz kına', etki: { ger: -3, mer: -3, il: { AP: 6 } }, sonuc: 'Geçmiş olsun telgrafınız radyoda okundu.' },
+    { ad: 'Gerginlikten hükûmeti sorumlu tut', etki: { ger: 4, mer: 3, il: { AP: -7 }, oy: { genc: .7, memur: -.4 } }, sonuc: 'Taban coştu. "Zamanı mıydı" diyen de çok oldu.' }] },
 { id: 'dcm', ay: 19, pencere: 2, simge: 'para', ust: 'DÖVİZ GELSİN DE NASIL GELİRSE GELSİN', ad: 'Dövize çevrilebilir mevduat',
   metin: 'Bankalar yurt dışından borç para getirmeye hazır. Tek şartları var: kur riskini Hazine üstlensin. Kasa hızla dolar. Ama vadesi gelince ödenecek.',
   iktidar: [
@@ -209,6 +246,16 @@ export const OLAYLAR = [
     { ad: 'Bütün gücünle meydanlara çık', etki: { kay: -2, oy: { koylu: 1.6, isci: 1.4, esnaf: 1.2, genc: .8 } }, sonuc: 'On dört ilde yirmi iki miting. Sesiniz kısıldı, oylarınız kısılmadı.' },
     { ad: 'Adayları özenle seç', etki: { mer: 5, oy: { memur: .8 } }, sonuc: 'Yerel örgütler ilk defa kendilerine soruldu diye sevindi.' },
     { ad: 'Üzerinde durma', etki: { kay: 1, mer: -3, oy: { koylu: -.6 } }, sonuc: 'Sonuçlar gece yarısı geldi. Kimse sizi aramadı.' }] },
+{ id: 'ambargo_gevsedi', ay: 24, pencere: 2, simge: 'dunya', kosul: S => S.ambargo > 0, ust: 'WASHINGTON\'DAN YARIM ADIM', ad: 'Ambargo kısmen gevşedi',
+  metin: 'ABD Kongresi ambargoyu kısmen kaldıran yasayı kabul etti, Başkan Ford ekim başında imzaladı. Daha önce anlaşması yapılmış silahlar gelebilecek, silah satışı yeniden açılabilecek. Hibe yardımı yasağı ise sürüyor.',
+  gelis: { abd: 4, ord: 3 }, gidis: { abd: 4, ord: 3 },
+  iktidar: [
+    { ad: '"Yetmez" de, taviz verme', etki: { abd: -6, ssc: 3, huk: .7, ord: -3 }, yon: [-.4, .3], sonuc: 'Meydanlarda beğenildi. Karargâh yedek parça listesini yeniden açtı.' },
+    { ad: 'Adımı olumlu karşıla, masaya otur', etki: { abd: 7, ord: 4, kay: -1, oy: { genc: -1 } }, yon: [.4, 0], sonuc: 'Heyetler yeni bir anlaşma için hazırlığa başladı.' },
+    { ad: 'Yerli silah sanayiine hız ver', etki: { but: -.6, ord: 2, buy: .2, abd: -2 }, yon: [-.2, .3], sonuc: 'Vakıf bağışları arttı. Hazine faturayı hesaplıyor.' }],
+  muhalefet: [
+    { ad: 'Tam kalkana kadar taviz yok de', etki: { abd: -3, oy: { genc: 1, isci: .6, tuccar: -.6 } }, yon: [-.4, .2], sonuc: 'Kürsüde sert bir konuşma. İş çevreleri huzursuz.' },
+    { ad: 'Müttefiklik onarılsın de', etki: { abd: 3, ord: 2, oy: { tuccar: .8, genc: -.8 } }, yon: [.3, 0], sonuc: 'Ölçülü bulundu, gençlik kollarından ses yükseldi.' }] },
 { id: 'diplomatlar', ay: 24, pencere: 1, simge: 'kurdele', ust: 'BÜYÜKELÇİLERİMİZE HAİN KURŞUN', ad: 'Viyana ve Paris\'te suikast',
   metin: 'İki gün arayla Viyana Büyükelçisi Daniş Tunalıgil ve Paris Büyükelçisi İsmail Erez silahlı saldırıda hayatını kaybetti. Erez\'in şoförü Talip Yener de öldürüldü. Dışişleri yasta.',
   iktidar: [
@@ -256,6 +303,14 @@ export const OLAYLAR = [
   muhalefet: [
     { ad: 'İşçilerle birlikte yürü', etki: { oy: { isci: 1.8, genc: 1, esnaf: -.6 } }, yon: [-1, -.4], sonuc: 'Kol kola fotoğrafınız sendika gazetesinin kapağında.' },
     { ad: 'Gövde gösterisinden kaygı duy', etki: { oy: { esnaf: 1, tuccar: 1, isci: -1 } }, yon: [.6, .4], sonuc: 'Esnaf derneklerinden teşekkür geldi.' }] },
+{ id: 'trabzonspor', ay: 31, pencere: 3, simge: 'top', ust: 'KUPA İSTANBUL\'DAN ÇIKTI', ad: 'Trabzonspor şampiyon',
+  metin: 'Trabzonspor 1. Lig\'i kazanan ilk Anadolu kulübü oldu. Fenerbahçe, Galatasaray ve Beşiktaş\'ın saltanatı kırıldı. Karadeniz\'de bayram var, Anadolu "sıra bizde" diyor.',
+  iktidar: [
+    { ad: 'Trabzon\'a kutlama heyeti gönder', etki: { kay: -1, oy: { koylu: .8, esnaf: .9 } }, sonuc: 'Heyet meydanda horona durdu.' },
+    { ad: 'Anadolu\'ya stat programı açıkla', etki: { but: -.7, oy: { genc: 1.2, koylu: .6 } }, sonuc: 'Her ilden stat talebi geldi. Maliye telefonları açmıyor.' }],
+  muhalefet: [
+    { ad: 'Trabzon\'da kutlamaya katıl', etki: { kay: -1, oy: { esnaf: 1, koylu: .8 } }, sonuc: 'Boynunuza bordo mavi atkı doladılar.' },
+    { ad: 'Spor yatırımındaki eşitsizliği eleştir', etki: { oy: { genc: .8, tuccar: -.5 } }, sonuc: 'Anadolu kulüpleri dosya gönderdi. Bayram günü siyaset yapıyorsunuz diyen de oldu.' }] },
 { id: 'hora', ay: 34, pencere: 0, simge: 'gemi', ust: 'HORA DENİZDE, ATİNA AYAKTA', ad: 'Ege\'de savaşın eşiği',
   metin: 'Araştırma gemisi Sismik-1, halkın bildiği adıyla Hora, tartışmalı sularda sismik ölçüm yapıyor. Yunan muhalefeti "batırın" diye bağırıyor. İki donanma birbirini dürbünle izliyor.',
   iktidar: [
@@ -291,6 +346,16 @@ export const OLAYLAR = [
     { ad: 'Listeyi genel merkez yapsın', etki: { mer: -7, kay: 3 }, sonuc: 'Liste tek kalemden çıktı. Kapıda bekleyenler çoktu.' },
     { ad: 'Tanınmış isimleri partiye çağır', etki: { mer: -3, oy: { memur: 1.2, tuccar: .8, genc: .6 }, kay: -1 }, sonuc: 'Bir profesör, bir futbolcu ve emekli bir vali rozet taktı.' }] },
 /* ---- 1977 ---- */
+{ id: 'odtu_rektor', ay: 40, pencere: 1, simge: 'kitap', ust: 'ODTÜ\'DE BOYKOT', ad: 'Rektör Hasan Tan krizi',
+  metin: '14 Şubat\'ta ODTÜ rektörlüğüne Prof. Dr. Hasan Tan atandı. Öğrenciler ve pek çok öğretim elemanı atamaya karşı çıkıyor, dersler boykotta. Kampüste gerilim yükseliyor.',
+  gidis: { ger: 2 },
+  iktidar: [
+    { ad: 'Rektörün arkasında dur', etki: { ger: 5, dem: -3, oy: { genc: -1.5, esnaf: .9 } }, yon: [.3, .6], sonuc: 'Atama geri alınmadı. Boykotun sonu görünmüyor.' },
+    { ad: 'Arabulucu heyet gönder', etki: { kay: -2, ger: -3, ortak: -3 }, sonuc: 'Heyet iki tarafı da dinledi. Kesin bir çözüm çıkmadı ama sinirler biraz yatıştı.' },
+    { ad: 'Rektörü geri çek', etki: { dem: 4, ortak: -10, oy: { genc: 1.4, memur: .6, esnaf: -.8 } }, yon: [-.5, -.6], sonuc: 'Kampüste bayram. Ortaklar "geri adım" diye köpürdü.' }],
+  muhalefet: [
+    { ad: 'Boykota ve özerkliğe destek ver', etki: { ger: 2, oy: { genc: 1.5, memur: .6, esnaf: -.8 } }, yon: [-.5, -.5], sonuc: 'Kampüste adınız alkışlandı.' },
+    { ad: 'Öğrenim hakkı ve can güvenliği de', etki: { ger: -2, oy: { koylu: .6, memur: .4, genc: -.7 } }, sonuc: 'Aileler rahatladı, boykotçular sizi taraf tutmamakla suçladı.' }] },
 { id: 'kibris_zirve', ay: 40, pencere: 1, simge: 'ada', kosul: S => S.kibris !== 'statuko', ust: 'LEFKOŞA\'DA TARİHÎ EL SIKIŞMA', ad: 'Denktaş ile Makarios masada',
   metin: 'İki lider yıllar sonra yüz yüze geldi. Bağımsız, bağlantısız, iki toplumlu bir federasyon için dört ilkede anlaşma ihtimali var. Ankara\'nın tavrı belirleyici.',
   iktidar: [
@@ -329,6 +394,26 @@ export const OLAYLAR = [
     { ad: 'Cenazelere katıl', etki: { oy: { isci: 1.4, genc: 1 }, ger: 1 }, sonuc: 'Kalabalık sessizce yürüdü. Siz de konuşmadınız.' },
     { ad: 'Sükûnet çağrısı yap', etki: { ger: -4, ord: 2, oy: { memur: .8, esnaf: .6 } }, sonuc: 'Radyodan okunan metin gerginliği biraz olsun aldı.' }] },
 
+{ id: 'taksim_mektup', simge: 'megafon', ust: 'MİTİNG ÖNCESİ İHBAR', ad: 'Taksim\'de suikast uyarısı',
+  metin: S => {
+    const b = S.hukumet.basbakan, kim = b ? `Başbakan ${PARTILER[b].lider.endsWith('başkanı') ? '' : PARTILER[b].lider.split(' ').pop()}`.trim() : null;
+    const ihbar = 'mitingde Sheraton Oteli\'nden uzun namlulu silahla ateş açılabileceği';
+    const ilk = S.parti === 'CHP' ? (b === 'CHP' || !kim ? `2 Haziran akşamı güvenlik birimleri sizi uyardı: yarınki Taksim mitinginizde bir suikast ihbarı var. İddiaya göre ${ihbar} konuşuluyor.` : `2 Haziran'da ${kim} sizi uyardı: yarınki Taksim mitinginizde suikast ihbarı var. İddiaya göre ${ihbar} konuşuluyor.`)
+      : b === S.parti ? `2 Haziran'da önünüze bir istihbarat geldi: Ecevit'in yarınki Taksim mitinginde suikast ihbarı var, iddiaya göre ${ihbar} konuşuluyor. Ecevit'i uyardınız.`
+      : `2 Haziran'da Ecevit'e, yarınki Taksim mitinginde suikast ihbarı olduğu uyarısı ulaştı. İddiaya göre ${ihbar} konuşuluyor.`;
+    return `${ilk} ${S.parti === 'CHP' ? 'Meydan sizi bekliyor.' : 'Ecevit mitingi iptal etmeyeceğini söylüyor.'}`; },
+  iktidar: S => S.parti === 'CHP' ? [
+    { ad: 'Meydana çık', etki: { ger: 5, oy: { isci: 1.2, genc: 1, memur: .8 } }, sonuc: 'Taksim doldu taştı. Kurşun sesi duyulmadı.' },
+    { ad: 'Güvenliği artırt, konuşmayı kısa tut', etki: { but: -.2, ger: -1, kay: -1, oy: { memur: .4 } }, sonuc: 'Meydan doldu, siz erken indiniz. Olay çıkmadı.' },
+    { ad: 'Mitingi iptal et', etki: { ger: -5, mer: -7, oy: { isci: -1.2, genc: -1.2 } }, sonuc: 'Tehlikeden uzak durdunuz. Meydana gelenler boş kürsüyle döndü.' }] : [
+    { ad: 'Meydan için her önlemi al', etki: { but: -.3, ger: -3, mer: -3, il: { CHP: 7 } }, sonuc: 'Miting olaysız geçti. Kendi tabanınız "rakibin mitingini korudunuz" diye söylendi.' },
+    { ad: 'Mitingin ertelenmesini iste', etki: { ger: -1, il: { CHP: -6 }, oy: { esnaf: .8, memur: -.7 } }, sonuc: 'Ecevit geri adım atmadı. Sözünüz "engelleme" diye yazıldı, ihtiyat diyen de oldu.' }],
+  muhalefet: S => S.parti === 'CHP' ? [
+    { ad: 'Meydana çık', etki: { ger: 5, oy: { isci: 1.3, genc: 1.1, memur: .9 } }, sonuc: 'Taksim doldu taştı. Kurşun sesi duyulmadı.' },
+    { ad: 'Yelek giy, konuşmayı kısa tut', etki: { ger: -1, kay: -1, oy: { memur: .4 } }, sonuc: 'Meydan doldu, siz erken indiniz. Olay çıkmadı.' },
+    { ad: 'Mitingi iptal et', etki: { ger: -5, mer: -7, oy: { isci: -1.2, genc: -1.2 } }, sonuc: 'Tehlikeden uzak durdunuz. Meydana gelenler boş kürsüyle döndü.' }] : [
+    { ad: 'Sükûnet çağrısı yap', etki: { ger: -4, mer: -3, il: { CHP: 6 } }, sonuc: 'Çağrınız radyoda okundu. Teşkilatta "rakibe yaradı" diyenler var.' },
+    { ad: '"Seçim havası yaratıyorlar" de', etki: { ger: 4, mer: 3, il: { CHP: -8 }, oy: { koylu: .6, memur: -.7 } }, sonuc: 'Sözünüz sert bulundu. Miting yine de kalabalık geçti.' }] },
 /* ---- genel olaylar ---- */
 { id: 'sokak_catisma', genel: 1, tekrar: 7, simge: 'yumruk', kosul: S => S.ger > 42, ust: 'SOKAKTA YİNE SİLAH SESİ', ad: 'Mahalleler ikiye bölündü',
   metin: 'Aynı sokakta büyümüş gençler artık ayrı kahvelere gidiyor. Bu hafta yine ölüler ve yaralılar var. Aileler çocuklarını okula göndermeye korkuyor.',
