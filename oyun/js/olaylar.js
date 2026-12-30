@@ -573,7 +573,7 @@ export const OLAYLAR = [
     { ad: 'Bırak gitsin, azınlıkla sürdür', goster: S => S.hukumet.basbakan !== S.bayrak.kacan, etki: { mer: 2 }, sonuc: 'Boşalan koltuklar doldu. Meclis hükûmete yeniden güven oylaması yapacak.', yap: (S, A) => {
       const h = structuredClone(S.hukumet), p = S.bayrak.kacan; h.uyeler = h.uyeler.filter(x => x !== p); delete h.sadakat[p]; for (const b in h.bakanlik) if (h.bakanlik[b] === p) h.bakanlik[b] = S.parti;
       S.iliski[p] = Math.max(0, S.iliski[p] - 10); h.ad = h.ad.replace(' (azınlık)', '') + ' (azınlık)'; A.hukumetDussun(S); A.oylamaBaslat(S, { tur: 'guven', sahibi: 'oyuncu', hukumet: h }); } },
-    { ad: 'İstifayı sun', etki: {}, sonuc: 'Köşke çıkıp istifanızı verdiniz. Hükûmet yeni kabineye kadar vekâleten görevde.', yap: (S, A) => { S.iliski[S.bayrak.kacan] = Math.max(0, S.iliski[S.bayrak.kacan] - 5); A.haber(S, `${S.hukumet.ad} istifa etti.`, 'kotu'); A.hukumetDussun(S); } }] },
+    { ad: 'İstifayı sun', etki: {}, sonuc: 'Köşke çıkıp istifanızı verdiniz. Hükûmet yeni kabineye kadar vekâleten görevde.', yap: (S, A) => { S.iliski[S.bayrak.kacan] = Math.max(0, S.iliski[S.bayrak.kacan] - 5); A.haber(S, `${S.hukumet.ad} istifa etti.`, 'kotu'); A.hukumetDussun(S, 'istifa'); } }] },
 { id: 'hukumet_dustu', simge: 'kursu', ust: 'KABİNE DAĞILDI', ad: 'Hükûmet istifa etti',
   metin: 'Ortaklardan birinin çekilmesiyle kabine çöktü. Cumhurbaşkanı Korutürk parti liderlerini Çankaya\'ya çağırıyor. Yeni bir hükûmet için kapı aralandı.',
   secenek: [

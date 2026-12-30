@@ -94,8 +94,12 @@ export const ISTEK = {
 };
 
 // Özel geçmişler: simetrik düzeltmeler
-export const HUSUMET = {
-  'AP|CHP': -25, 'AP|DP': -26, 'CHP|MSP': 12, 'CHP|MHP': -20, 'MSP|TBP': -20, 'CHP|TBP': 8, 'MHP|TBP': -25, 'CGP|CHP': -4, 'CGP|MSP': -6,
+// Partiler arası ilişki (0-100), Ekim 1973 başlangıcı. Oyun boyunca değişir; dönemin siyasetinden yola çıkan oyun değerleridir.
+export const ILISKILER = {
+  'AP|CHP': 15, 'AP|DP': 20, 'AP|MSP': 42, 'AP|CGP': 54, 'AP|MHP': 60, 'AP|TBP': 28,
+  'CHP|DP': 36, 'CHP|MSP': 52, 'CGP|CHP': 34, 'CHP|MHP': 10, 'CHP|TBP': 68,
+  'DP|MSP': 56, 'CGP|DP': 48, 'DP|MHP': 46, 'DP|TBP': 30, 'CGP|MSP': 32, 'MHP|MSP': 50, 'MSP|TBP': 10,
+  'CGP|MHP': 50, 'CGP|TBP': 32, 'MHP|TBP': 5,
 };
 
 export const DANISMANLAR = {

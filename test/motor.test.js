@@ -40,6 +40,20 @@ test('CHP-MSP koalisyonu makul teklifle kurulabilir, boş teklifle kurulamaz', (
   assert.equal(M.kabulPuani(S, S.kurma, 'MSP').kabul, true, JSON.stringify(M.kabulPuani(S, S.kurma, 'MSP')));
   assert.equal(M.kurmaTeklif(S).kabul, true); assert.equal(S.oylama.tur, 'guven');
 });
+test('Husumet hükûmeti engeller, iyi ilişki kolaylaştırır', () => {
+  const S = M.yeniOyun('AP', 'normal', 3); M.gorevDevret(S); M.kurmaBaslat(S); M.kurmaUye(S, 'DP');
+  assert.equal(M.kabulPuani(S, S.kurma, 'DP').engel, 'AP');
+  for (const b of BAKANLIKLAR) S.kurma.bakanlik[b.id] = 'DP'; assert.equal(M.kabulPuani(S, S.kurma, 'DP').kabul, false, 'taviz husumeti silmez');
+  const once = M.kabulPuani(S, S.kurma, 'DP').toplam; M.iliskiDegis(S, 'AP', 'DP', 40); const x = M.kabulPuani(S, S.kurma, 'DP');
+  assert.equal(x.engel, undefined); assert.ok(x.toplam > once + 35);
+  M.kurmaUye(S, 'MSP'); const a = M.kabulPuani(S, S.kurma, 'MSP').toplam; M.iliskiDegis(S, 'DP', 'MSP', -40); assert.ok(M.kabulPuani(S, S.kurma, 'MSP').toplam < a - 20); assert.equal(M.kabulPuani(S, S.kurma, 'MSP').engel, 'DP');
+});
+test('İstifa eden başbakan yeniden görev alır, düşürülen almaz', () => {
+  for (const [sebep, beklenen] of [['istifa', 'CHP'], [undefined, 'AP']]) {
+    const S = M.yeniOyun('CHP', 'normal', 3); S.hukumet = { ...S.hukumet, tur: 'kurulu', basbakan: 'CHP', uyeler: ['CHP', 'MSP'], sadakat: { MSP: 50 } };
+    M.hukumetDussun(S, sebep); assert.equal(S.gorev.parti, beklenen);
+  }
+});
 test('Görev önce birinci partiye verilir, AP ilk ay kendi kabinesini kuramaz', () => {
   const S = M.yeniOyun('AP', 'normal', 2); assert.equal(S.gorev.parti, 'CHP'); assert.equal(M.gorevBende(S), false);
   M.kurmaBaslat(S); assert.deepEqual(S.kurma.uyeler, ['CHP', 'AP']); assert.equal(S.kurma.basbakan, 'CHP');
@@ -52,7 +66,7 @@ test('Süre dolunca görev sıradaki partiye geçer, hükûmet kurulunca biter',
   for (let i = 0; i < M.GOREV_SURESI; i++) M.ayBitir(S);
   assert.equal(S.gorev.parti, 'AP');
 });
-test('Eski kayıt yeni kurallara taşınır', () => { const S = M.yeniOyun('CHP', 'normal', 4); delete S.gorev; S.kaynak = 15; S.ekran = { tur: 'masa' }; S.kuyruk = []; M.kayitUyarla(S); assert.equal(S.gorev.parti, 'CHP'); assert.equal(S.kaynak, 12); });
+test('Eski kayıt yeni kurallara taşınır', () => { const S = M.yeniOyun('CHP', 'normal', 4); delete S.gorev; delete S.arasi; S.kaynak = 15; S.ekran = { tur: 'masa' }; S.kuyruk = []; M.kayitUyarla(S); assert.equal(S.gorev.parti, 'CHP'); assert.equal(S.kaynak, 12); });
 test('Kalabalık grubu ikna etmek daha pahalıdır ve geri alınınca iade edilir', () => {
   const S = M.yeniOyun('CHP', 'normal', 4); S.kaynak = 5; M.oylamaBaslat(S, { tur: 'gensoru', sahibi: 'oyuncu' });
   const id = S.bloklar.find(b => b.parti === 'AP').id; M.iknaEt(S, id); assert.equal(S.kaynak, 2); M.iknaGeriAl(S, id); assert.equal(S.kaynak, 5);

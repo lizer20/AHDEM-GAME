@@ -83,6 +83,10 @@ export const KARTLAR = [
   { ad: 'Ekonomi programı', etki: { kay: -1, oy: { tuccar: 1.5, memur: 1.3, isci: .7 } }, sonuc: 'İstanbul ve Ankara\'da iki kalabalık toplantı.' },
   { ad: 'Toplumsal barış programı', etki: { kay: -1, ger: -3, oy: { memur: 1, genc: .8 } }, sonuc: 'Barolardan ve odalardan destek geldi.' },
   { ad: 'Köy kalkınma programı', etki: { kay: -1, oy: { koylu: 1.6 } }, sonuc: 'Muhtarlar metni satır satır tartıştı.' }] },
+{ id: 'arabulucu', deste: 'parti', ad: 'Arabuluculuk', simge: 'el', bekle: 5, metin: 'Ortak olmasını istediğiniz iki parti birbirine küsse kabine kurulmaz. Hangi iki lideri aynı sofraya oturtacaksınız?',
+  secenek: S => Object.entries(S.arasi).map(([c, v]) => [c.split('|'), v]).filter(([c]) => !c.includes(S.parti) && !c.includes('TBP') && c.every(p => S.sandalye[p])).sort((a, b) => a[1] - b[1]).slice(0, 4)
+    .map(([[a, b], v]) => ({ ad: `${PARTILER[a].kisa} ile ${PARTILER[b].kisa} arasını bul (şimdi ${Math.round(v)})`, etki: { kay: -1 }, yap: (S, A) => A.iliskiDegis(S, a, b, 12), sonuc: `${PARTILER[a].lider} ile ${PARTILER[b].lider} aynı masada çay içti. Aradaki buz biraz çözüldü.` }))
+    .concat([{ ad: 'Kimsenin arasına girme', etki: { mer: 1 }, sonuc: 'Herkes kendi kavgasıyla baş başa kaldı.' }]) },
 { id: 'kulis', deste: 'muhalefet', ad: 'Kulis çalışması', simge: 'el', bekle: 4, metin: 'Hükûmetler kulislerde kurulur, kulislerde yıkılır. Kimin masasına oturacaksınız?', secenek: S => Object.keys(S.iliski).filter(p => p !== 'BGS' && p !== 'TBP').sort((a, b) => S.sandalye[b] - S.sandalye[a]).slice(0, 4).map(p => ({ ad: `${PARTILER[p].ad} ile görüş`, etki: { il: { [p]: 9 } }, sonuc: `${PARTILER[p].lider} sizi kapıda karşıladı.` })) },
 { id: 'mahkeme', deste: 'muhalefet', ad: 'Anayasa Mahkemesi', simge: 'terazi', bekle: 12, kosul: S => Object.values(S.yasalar).some(y => y.sahibi && y.sahibi !== S.parti), metin: 'Hükûmetin çıkardığı son yasalardan birinde usul hatası bulundu. Dava açma süresi bitmek üzere.', secenek: [
   { ad: 'İptal davası aç', etki: { kay: -1, dem: 3, oy: { memur: 1 }, huk: -.4 }, sonuc: 'Mahkeme dosyayı esastan görüşmeye karar verdi.' },
