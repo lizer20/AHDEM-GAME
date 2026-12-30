@@ -20,23 +20,32 @@ export const OLAYLAR = [
     { ad: 'Partiyi topla, muhasebe yap', etki: { mer: 6 }, sonuc: 'Kapalı toplantı uzun sürdü ama kimse kapıyı çarpıp çıkmadı.' }] },
 { id: 'petrol_krizi', ay: 1, pencere: 0, simge: 'petrol', ust: 'VARİL FİYATI ALDI BAŞINI GİDİYOR', ad: 'Petrol krizi dünyayı sardı',
   metin: 'Arap ülkelerinin petrol kısıntısı bütün hesapları altüst etti. Varil fiyatı katlanıyor, benzinciler önünde kuyruklar başladı. Hazinede işçi dövizleriyle biriken 2 milyar dolar var, ama bu fiyatla ne kadar dayanacağı meçhul.',
-  secenek: [
+  iktidar: [
     { ad: 'Tasarruf çağrısı yap', etki: { petrol: 1, dov: 80, buy: -.3, oy: { memur: .5, esnaf: -.4 } }, sonuc: 'Vitrin ışıkları erken söndü. Çağrı ciddi bulundu ama sevilmedi.' },
     { ad: 'Petrol üreticisi ülkelerle dostluğu savun', etki: { petrol: 1, dov: 60, abd: -4 }, yon: [-.2, .5], sonuc: 'Bağdat ve Trablus\'tan sıcak mesajlar geldi.' },
-    { ad: 'Fiyatlar halka yansıtılmasın de', etki: { petrol: 1, but: -.9, oy: { koylu: .8, isci: .8, esnaf: .6 } }, sonuc: 'Vatandaş rahatladı. Hesabı Hazine ödeyecek.' }] },
-{ id: 'almanya_isci', ay: 2, pencere: 1, simge: 'bavul', ust: 'GURBET KAPISI KAPANDI', ad: 'Almanya işçi alımını durdurdu',
+    { ad: 'Fiyatlar halka yansıtılmasın de', etki: { petrol: 1, but: -.9, oy: { koylu: .8, isci: .8, esnaf: .6 } }, sonuc: 'Vatandaş rahatladı. Hesabı Hazine ödeyecek.' }],
+  gidis: { petrol: 1, but: -.4 },
+  muhalefet: [
+    { ad: 'Tasarrufa destek ver', etki: { huk: .3, oy: { memur: .8, esnaf: -.3 } }, sonuc: 'Parti binasında da ışıklar erken söndü. Çağrınız ciddi bulundu.' },
+    { ad: 'Petrol üreticileriyle dostluğu savun', etki: { abd: -2, il: { MSP: 2 }, oy: { esnaf: .5 } }, yon: [-.2, .5], sonuc: 'Bağdat ve Trablus elçiliklerinden sıcak mesajlar geldi.' },
+    { ad: 'Fiyatlar halka yansımasın de', etki: { huk: -.3, oy: { koylu: .7, isci: .7, esnaf: .5 } }, sonuc: 'Meydan alkışladı. Hesabı kimin ödeyeceğini kimse sormadı.' }] },
+{ id: 'almanya_isci', ay: 1, pencere: 2, simge: 'bavul', ust: 'GURBET KAPISI KAPANDI', ad: 'Almanya işçi alımını durdurdu',
   metin: 'Batı Almanya yabancı işçi alımını durdurduğunu açıkladı. Sırada bekleyen yüz binlerce kişi evine döndü. İşçi dövizleriyle ayakta duran ekonomi için tatsız bir haber.',
-  secenek: [
-    { ad: 'Yurt içinde iş seferberliği iste', etki: { isz: .2, dovA: -4, oy: { isci: 1 } }, yon: [-.6, .1], sonuc: 'İş ve İşçi Bulma Kurumu önündeki kalabalık umutla dinledi.' },
+  iktidar: [
+    { ad: 'Yurt içinde iş seferberliği başlat', etki: { isz: .2, dovA: -4, oy: { isci: 1 } }, yon: [-.6, .1], sonuc: 'İş ve İşçi Bulma Kurumu önündeki kalabalık umutla dinledi.' },
     { ad: 'Yeni ülkelerle anlaşma ara', etki: { isz: .1, dovA: 2, kay: -1 }, sonuc: 'Libya ve Suudi Arabistan işçi almaya hazır görünüyor.' },
-    { ad: 'Gurbetçinin birikimini sanayiye çağır', etki: { isz: .3, dovA: 1, oy: { esnaf: .6 } }, yon: [.2, .4], sonuc: 'İşçi şirketleri birer birer kuruluyor. Hepsi fabrika kurabilecek mi, zaman gösterecek.' }] },
+    { ad: 'Gurbetçinin birikimini sanayiye çağır', etki: { isz: .3, dovA: 1, oy: { esnaf: .6 } }, yon: [.2, .4], sonuc: 'İşçi şirketleri birer birer kuruluyor. Hepsi fabrika kurabilecek mi, zaman gösterecek.' }],
+  gidis: { isz: .2, dovA: -2 },
+  muhalefet: [
+    { ad: 'Dönen işçiye iş iste', etki: { huk: -.3, oy: { isci: 1.1 } }, yon: [-.6, .1], sonuc: 'İş ve İşçi Bulma Kurumu önündeki kalabalık sizi umutla dinledi.' },
+    { ad: 'Gurbetçi derneklerini ziyaret et', etki: { kay: -1, oy: { isci: .9, koylu: .7 } }, sonuc: 'Köln\'de salon doldu. Herkesin elinde bir dilekçe vardı.' }] },
 { id: 'yerel_secim', ay: 2, pencere: 0, simge: 'sandik', ust: 'BELEDİYELER EL DEĞİŞTİRİYOR', ad: 'Yerel seçim günü',
   metin: '9 Aralık\'ta belediye başkanları seçiliyor. Ankara ve İstanbul\'da yarış çok çekişmeli. Bütün partiler sandığa ikinci tur gözüyle bakıyor.',
   secenek: [
     { ad: 'Büyük şehirlere yüklen', etki: { kay: -1, oy: { isci: 1.6, memur: 1, genc: 1 } }, sonuc: 'Gecekondu mahallelerinde hoparlörler gece yarısına kadar susmadı.' },
     { ad: 'Anadolu kasabalarını dolaş', etki: { kay: -1, oy: { koylu: 1.3, esnaf: 1.4 } }, sonuc: 'Kasaba meydanlarında aynı konuşmayı otuz kez yaptınız. Otuzunda da alkış vardı.' },
     { ad: 'Gücü hükûmet pazarlığına sakla', etki: { kay: 1, mer: -2 }, sonuc: 'İl başkanları genel merkeze sitem etti.' }] },
-{ id: 'inonu', ay: 3, pencere: 0, simge: 'kurdele', ust: 'İSMET PAŞA\'YI KAYBETTİK', ad: 'İnönü toprağa verildi',
+{ id: 'inonu', ay: 2, pencere: 0, simge: 'kurdele', ust: 'İSMET PAŞA\'YI KAYBETTİK', ad: 'İnönü toprağa verildi',
   metin: 'Kurtuluş Savaşı komutanı, ikinci Cumhurbaşkanı ve CHP\'nin eski genel başkanı İsmet İnönü 25 Aralık\'ta hayata veda etti. Devlet töreniyle Anıtkabir\'e defnedildi. Dost düşman herkes tabutunun arkasında yürüdü.',
   secenek: [
     { ad: 'Birlik çağrısı yap', etki: { ger: -4, ord: 3, il: { CHP: 3, AP: 3, CGP: 4 } }, sonuc: 'Bir günlüğüne de olsa Meclis tek ses oldu.' },
@@ -104,7 +113,7 @@ export const OLAYLAR = [
       else { A.hukumetDussun(S); S.ekran = { tur: 'sonuc', baslik: 'Meclis seçime yanaşmadı', metin: 'İstifa ettiniz ama diğer partiler sandıktan kaçtı. Erken seçim önergesi komisyonda uyutuldu. Şimdi hükûmet de yok, seçim de.', etki: { huk: 0 } }; } } },
     { ad: 'Ortaklıkla yola devam', etki: { ortak: 6, kay: 1 }, sonuc: 'Ortaklar rahat bir nefes aldı. Rüzgâr ise yavaş yavaş diniyor.' },
     { ad: 'Kabineyi genişlet, ortakları ödüllendir', etki: { ortak: 13, mer: -5, but: -.3 }, sonuc: 'Yeni devlet bakanlıkları kuruldu, grupta kaşlar çatıldı.' }] },
-{ id: 'keban', ay: 12, pencere: 1, simge: 'baraj', ust: 'FIRAT IŞIK VERİYOR', ad: 'Keban Barajı üretime geçti',
+{ id: 'keban', ay: 11, pencere: 1, simge: 'baraj', ust: 'FIRAT IŞIK VERİYOR', ad: 'Keban Barajı üretime geçti',
   metin: 'Yıllardır beklenen dev baraj elektrik vermeye başladı. Ankara\'dan İstanbul\'a uzanan hat, karartmaları azaltacak. Kurdele kesmek isteyen çok.',
   iktidar: [
     { ad: 'Açılışı bütün partilerle yap', etki: { buy: .4, ger: -3, il: { AP: 6, CHP: 6, DP: 3 } }, sonuc: 'Aynı kurdeleyi beş ayrı makas kesti.' },
@@ -141,7 +150,7 @@ export const OLAYLAR = [
   muhalefet: [
     { ad: 'Tam bağımsızlık mitingi yap', etki: { abd: -4, ssc: 2, oy: { genc: 1.4, isci: .7 } }, sonuc: 'Kızılay\'dan Tandoğan\'a yürüyüş saatler sürdü.' },
     { ad: 'Müttefikliği korumayı öner', etki: { abd: 4, oy: { tuccar: 1, memur: .4 } }, sonuc: 'Temkinli bir çizgi. Heyecan yaratmadı ama not edildi.' }] },
-{ id: 'ktfd', ay: 17, pencere: 1, simge: 'ada', kosul: S => S.kibris === 'harekat2', ust: 'LEFKOŞA\'DA YENİ BAYRAK', ad: 'Kıbrıs Türk Federe Devleti ilan edildi',
+{ id: 'ktfd', ay: 16, pencere: 1, simge: 'ada', kosul: S => S.kibris === 'harekat2', ust: 'LEFKOŞA\'DA YENİ BAYRAK', ad: 'Kıbrıs Türk Federe Devleti ilan edildi',
   metin: 'Adanın kuzeyinde Rauf Denktaş başkanlığında federe devlet kuruldu. Amaç ileride iki kesimli bir federasyonun kanadı olmak. Batı tepkili, Ankara\'dan net bir söz bekleniyor.',
   iktidar: [
     { ad: 'Tam destek ver', etki: { ord: 3, huk: .8, yun: 5, aet: -4, abd: -3 }, sonuc: 'İlk kutlama telgrafı Ankara\'dan gitti.' },
@@ -174,7 +183,7 @@ export const OLAYLAR = [
   muhalefet: [
     { ad: 'Kararı Anayasa Mahkemesine taşı', etki: { dem: 3, kay: -1, oy: { memur: 1 } }, sonuc: 'Dilekçe kırk sayfa tuttu.' },
     { ad: 'Partilere ekranda eşit süre iste', etki: { oy: { genc: .4, koylu: .4 } }, sonuc: 'Haftada on dakika verdiler. Hiç yoktan iyidir.' }] },
-{ id: 'helsinki', ay: 21, pencere: 1, simge: 'dunya', ust: 'AVRUPA AYNI SOFRADA', ad: 'Helsinki Nihai Senedi',
+{ id: 'helsinki', ay: 22, pencere: 1, simge: 'dunya', ust: 'AVRUPA AYNI SOFRADA', ad: 'Helsinki Nihai Senedi',
   metin: 'Doğu ile Batı, Helsinki\'de sınırların değişmezliği ve insan haklarına saygı metninde buluşuyor. Koridorlarda Atina heyetiyle göz göze gelmek de var.',
   iktidar: [
     { ad: 'İmzala, Yunan başbakanıyla da görüş', etki: { yun: -9, aet: 6, dem: 2, abd: 3 }, yon: [0, -.5], sonuc: 'Kısa bir görüşme, uzun bir fotoğraf. Ege\'de bir ay kimse kimseyi kovalamadı.' },
@@ -306,7 +315,7 @@ export const OLAYLAR = [
     { ad: 'Düzen değişecek', etki: { oy: { isci: 2.2, genc: 1.6, koylu: .8, tuccar: -2 }, ger: 2 }, yon: [-1.2, -.3], sonuc: 'Afişler bir gecede bütün gecekonduları sardı.' },
     { ad: 'Huzur ve istikrar', etki: { oy: { esnaf: 1.8, memur: 1, koylu: 1, genc: -.8 }, ger: -2 }, yon: [.8, .3], sonuc: 'Kasaba meydanları sakin ama kalabalıktı.' },
     { ad: 'Önce ahlâk ve maneviyat', etki: { oy: { koylu: 1.6, esnaf: 1.6, memur: -1.2, genc: -.6 } }, yon: [0, 1.3], sonuc: 'Cuma çıkışlarında bildiriler elden ele dolaştı.' },
-    { ad: 'Köprü, baraj, fabrika', etki: { oy: { koylu: 1.4, isci: 1, tuccar: 1.4 }, but: -.5 }, yon: [.4, .3], sonuc: 'Her ile bir temel, her temele bir tören.' }] },
+    { ad: 'Köprü, baraj, fabrika', etki: { oy: { koylu: 1.4, isci: 1, tuccar: 1.4 } }, yon: [.4, .3], sonuc: 'Her ile bir temel sözü verdiniz, hesabı seçimden sonraya kaldı.' }] },
 { id: 'bir_mayis_77', ay: 43, pencere: 0, simge: 'kurdele', ust: 'TAKSİM\'DE KANLI 1 MAYIS', ad: 'Bayram faciaya döndü',
   metin: '1 Mayıs için Taksim\'de toplanan yüz binlerce kişinin üzerine çevredeki binalardan ateş açıldı. Panikte Kazancı Yokuşu\'na sıkışanlar oldu. Otuzdan fazla ölü var. Ateş edenler bulunamadı.',
   iktidar: [
@@ -373,7 +382,7 @@ export const OLAYLAR = [
 { id: 'hemsehri', genel: 1, tekrar: 14, simge: 'ev', ust: 'BİR GECEDE KURULAN MAHALLE', ad: 'Gecekondu yıkımı durduruldu',
   metin: 'Ankara\'nın tepelerinde sabaha karşı yıkım ekibiyle mahalleli karşı karşıya geldi. Kadınlar dozerin önüne oturdu. Herkes bir siyasetçinin gelmesini bekliyor.',
   secenek: [
-    { ad: 'Tapu sözü ver', etki: { oy: { isci: 1.7, memur: -.6 }, but: -.2 }, sonuc: 'Sözünüzü duvara boyayla yazdılar.' },
+    { ad: 'Tapu sözü ver', etki: { oy: { isci: 1.7, memur: -.6 }, dem: -1 }, sonuc: 'Sözünüzü duvara boyayla yazdılar.' },
     { ad: 'Planlı konut öner', etki: { oy: { memur: .9, isci: .4 }, kay: -1 }, sonuc: 'Maket güzel oldu. Mahalleli "kaç yılda biter" diye sordu.' },
     { ad: 'Yıkımı savun', etki: { oy: { isci: -1.5, memur: .6 }, ger: 2 }, sonuc: 'Dozer çalıştı, taşlar da uçtu.' }] },
 { id: 'futbol', genel: 1, tekrar: 20, simge: 'top', ust: 'TRİBÜNDE SİYASET', ad: 'Derbiye davetlisiniz',

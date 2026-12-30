@@ -129,3 +129,21 @@ test('muhalefet devlet yetkisi kullanamaz', () => {
     for (const d of M.danismanlar(S)) assert.ok(d.eylemler.length && !d.eylemler.some(x => x.muhalefet), d.id);
   }
 });
+
+test('muhalefetin olay seçenekleri devlet kasasına dokunmaz', () => {
+  const S = M.yeniOyun('MSP', 'normal', 3), DEVLET = ['but', 'dov', 'dovA', 'enf', 'buy', 'isz', 'ambargo', 'kitlik', 'kibris', 'petrol'];
+  for (const o of OLAYLAR.filter(o => o.muhalefet)) for (const x of typeof o.muhalefet === 'function' ? o.muhalefet(S) : o.muhalefet) for (const e of DEVLET) assert.ok(!(e in (x.etki || {})), `${o.id}: ${x.ad}: ${e}`);
+  // iki tarafın ortak seçeneklerinde de devlet etkisi varsa olay yalnızca iktidara çıkmalı
+  for (const o of OLAYLAR.filter(o => Array.isArray(o.secenek) && !['zafer_secimi', 'gensoru_geldi'].includes(o.id))) for (const x of o.secenek) for (const e of DEVLET) assert.ok(!(e in (x.etki || {})), `${o.id}: ${x.ad}: ${e}`);
+});
+
+test('erken seçimden sonra görev yeni birinci partinindir', () => {
+  for (const kurulu of [true, false]) {
+    const S = M.yeniOyun('AP', 'normal', 7); S.ay = 12; S.kuyruk = [];
+    for (const k in S.oy) S.oy[k].AP = 300;
+    if (kurulu) S.hukumet = { tur: 'kurulu', ad: 'Deneme', uyeler: ['AP', 'MSP'], basbakan: 'AP', sadakat: { MSP: 60 }, bakanlik: {}, protokol: [], ay: 5 };
+    else assert.equal(S.gorev.parti, 'CHP');
+    M.secimYap(S);
+    assert.equal(S.gorev.parti, 'AP'); assert.ok(S.sandalye.AP > 225);
+  }
+});

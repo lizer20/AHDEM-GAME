@@ -23,7 +23,9 @@ const dugme = (e, ic, o = {}) => `<button type="button" class="${o.s || 'dugme'}
 /* ---------- kayıt ---------- */
 function yuvayaYaz(n, durum) { try { localStorage.setItem(KAYIT + n, JSON.stringify({ ...durum, kayitZamani: Date.now() })); return true; } catch { return false; } }
 function kaydet() { if (S && yuva) yuvayaYaz(yuva, S); }
-function yukle(n) { try { const k = JSON.parse(localStorage.getItem(KAYIT + n)); if (!k || k.surum !== M.SURUM) return null; k.el = (k.el || []).filter(id => KART[id] && M.kartUygun(k, KART[id], true)); return k; } catch { return null; } }
+const ham = n => { try { return JSON.parse(localStorage.getItem(KAYIT + n)); } catch { return null; } };
+const saglam = k => !!(k && OYNANIR[k.parti] && k.sandalye && k.oy && k.iliski && k.ekran && Array.isArray(k.kuyruk) && Array.isArray(k.hukumet?.uyeler) && M.ZORLUKLAR[k.zorluk] && (!k.bitti || SONLAR[k.son?.id]));
+function yukle(n) { try { const k = ham(n); if (k?.surum !== M.SURUM || !saglam(k)) return null; k.el = (k.el || []).filter(id => KART[id] && M.kartUygun(k, KART[id], true)); return k; } catch { return null; } }
 function sil(n) { try { localStorage.removeItem(KAYIT + n); } catch { /* */ } }
 (() => { // tek kayıtlı ilk sürümden kalan oyunu 1. yuvaya taşı
   try { const e = localStorage.getItem(ESKI); if (e && !localStorage.getItem(KAYIT + 1)) { localStorage.setItem(KAYIT + 1, e); localStorage.removeItem(ESKI); } } catch { /* */ }
@@ -31,8 +33,8 @@ function sil(n) { try { localStorage.removeItem(KAYIT + n); } catch { /* */ } }
 const kayitlar = () => YUVALAR.map(n => [n, yukle(n)]).filter(x => x[1]).sort((a, b) => (b[1].kayitZamani || 0) - (a[1].kayitZamani || 0));
 // Kayıt yeri oyuncuya sorulmaz: önce boş yer, hepsi doluysa en eski biten oyun, o da yoksa en eski kayıt
 function bosYuva() {
-  const k = kayitlar(), bos = YUVALAR.find(n => !k.some(x => x[0] === n)); if (bos) return bos;
-  const aday = k.filter(x => x[0] !== yuva).reverse(); return (aday.find(x => x[1].bitti) || aday[0])[0];
+  const k = kayitlar(), dolu = n => k.some(x => x[0] === n) || (ham(n)?.surum ?? M.SURUM) !== M.SURUM, bos = YUVALAR.find(n => !dolu(n)); if (bos) return bos; // başka sürümün kaydı da dolu sayılır
+  const aday = k.filter(x => x[0] !== yuva).reverse(); return (aday.find(x => x[1].bitti) || aday[0] || YUVALAR)[0];
 }
 const zaman = z => z ? new Date(z).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
 const kayitOzet = k => `<b style="color:${P(k.parti).renk}">${P(k.parti).kisa}</b> <strong>${k.bitti ? 'Bitti' : M.tarihYaz(k.ay)}</strong><span>${k.bitti ? `${SONLAR[k.son.id].ad}, ${k.son.puan}/100` : `${M.ZORLUKLAR[k.zorluk].ad}, ${k.hukumet.uyeler.includes(k.parti) ? 'iktidarda' : 'muhalefette'}`}</span><small>${zaman(k.kayitZamani)}</small>`;
@@ -302,6 +304,8 @@ document.addEventListener('click', ev => {
   ciz(r !== 'yerinde');
   if (r === 'yerinde') { window.scrollTo(0, y); document.querySelectorAll('.cevap').forEach((x, i) => { x.open = acikCevap[i]; }); $(`[data-e="${e}"]${d ? `[data-d="${CSS.escape(d)}"]` : ''}`)?.focus({ preventScroll: true }); }
 });
+// Aynı oyun başka sekmede ilerlerse bu sekme de ona uyar; eski hâl yeninin üstüne yazılmaz
+addEventListener('storage', ev => { if (!S || ev.key !== KAYIT + yuva || !ev.newValue) return; const k = yukle(yuva); if (k) { S = k; ciz(false); } });
 document.addEventListener('keydown', ev => {
   if (!pencere.firstChild) return;
   if (ev.key === 'Escape') return pencereKapat();

@@ -379,7 +379,7 @@ export function hukumetDussun(S, istifa) {
   const h = S.hukumet;
   if (h.tur !== 'kurulu') return;
   S.hukumet = { tur: 'gecici', ad: `${h.ad} (vekâleten)`, basbakan: null, uyeler: [], bakanlik: {}, protokol: [], sadakat: {}, ay: S.ay };
-  S.bosluk = 0; S.kurma = null; gorevBaslat(S, h.basbakan, istifa === 'istifa' && h.basbakan === S.parti); S.el = S.el.filter(k => kartUygun(S, KART[k], true));
+  S.bosluk = 0; S.kurma = null; if (istifa === 'secim') gorevBaslat(S); else gorevBaslat(S, h.basbakan, istifa === 'istifa' && h.basbakan === S.parti); S.el = S.el.filter(k => kartUygun(S, KART[k], true));
 }
 
 /* ---------------- Çankaya'nın görevlendirmesi ---------------- */
@@ -583,7 +583,7 @@ export function ayBitir(S) {
 }
 function olaylariTopla(S) {
   const q = [];
-  const uygun = OLAYLAR.filter(o => !S.gorulen[o.id] && o.ay !== undefined && S.ay >= o.ay && S.ay <= o.ay + (o.pencere ?? 1) && (!o.kosul || o.kosul(S)));
+  const uygun = OLAYLAR.filter(o => !S.gorulen[o.id] && o.ay !== undefined && S.ay >= o.ay && S.ay <= o.ay + (o.pencere ?? 1) && (!o.kosul || o.kosul(S))).sort((a, b) => a.ay + (a.pencere ?? 1) - b.ay - (b.pencere ?? 1)); // süresi dolacak olan önce
   q.push(...uygun.slice(0, 2).map(o => o.id));
   if (tarih(S.ay).ay === 1 && hukumetVar(S)) q.push('butce');
   // siyasi zorunlu gelişmeler
@@ -724,7 +724,7 @@ export function secimYap(S) {
   bloklariKur(S);
   const bir = SIRA.reduce((a, p) => S.sandalye[p] > S.sandalye[a] ? p : a);
   haber(S, `Seçim yapıldı. ${PARTILER[bir].kisa} ${S.sandalye[bir]} vekille birinci.`, 'hukumet');
-  if (S.ay < SON_AY) hukumetDussun(S);
+  if (S.ay < SON_AY) { if (hukumetVar(S)) hukumetDussun(S, 'secim'); else { S.kurma = null; S.bosluk = 0; gorevBaslat(S); } } // sandık sırayı baştan kurar: görev önce yeni birinci partinin
   S.ekran = { tur: 'secim' };
 }
 export function secimSonrasi(S) { if (S.sonSecim.final) bitir(S, 'secim'); else siradaki(S); }
