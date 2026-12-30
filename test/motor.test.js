@@ -422,3 +422,24 @@ test('Her oynanır partinin ölçülebilir 3-4 hedefi vardır ve motor durumunda
     assert.ok(hedefSonuclari(S).every(h => h.tamam), p);
   }
 });
+
+const depoKur = (ilk = {}) => ({ d: { ...ilk }, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = String(v); } });
+test('Hedefler puanı en çok iki puan oynatır ve son ekranına yazılır', () => {
+  const kur = () => { const S = M.yeniOyun('CHP', 'normal', 3); return S; };
+  const A = kur(), B = kur(); M.bitir(A, 'secim');
+  B.yasalar = {}; B.grup.disk = 10; M.bitir(B, 'secim');
+  assert.equal(A.son.hedefler.length, 4); assert.equal(A.son.puan - B.son.puan, 1, 'bir hedef farkı bir puan');
+});
+test('En iyi oyunlar: on kayıt, sıralı, aynı bitiş iki kez yazılmaz, bozuk ve kapalı depo çökertmez', async () => {
+  const { skorOku, skorKaydet, SKOR_ANAHTARI } = await import('../oyun/js/skorlar.js');
+  const depo = depoKur();
+  const S = botOyna('CHP', 'normal', 11, true);
+  assert.equal(skorKaydet(depo, S, 1000), true); assert.equal(skorKaydet(depo, S, 2000), false); assert.equal(skorOku(depo).length, 1);
+  assert.equal(skorKaydet(depo, structuredClone(S), 3000), false, 'kopya kayıt da aynı bitiştir');
+  for (let i = 0; i < 14; i++) { const K = structuredClone(S); K.tohum = i + 1; K.son.puan = 20 + i; skorKaydet(depo, K, 4000 + i); }
+  const l = skorOku(depo); assert.equal(l.length, 10); assert.deepEqual(l.map(x => x.puan), [...l.map(x => x.puan)].sort((a, b) => b - a));
+  for (const bozuk of ['{', 'null', '5', '"x"', '[null,1,{"puan":"<img>"}]']) { const d = depoKur({ [SKOR_ANAHTARI]: bozuk }); assert.deepEqual(skorOku(d), []); assert.equal(skorKaydet(d, S, 1), true); }
+  const kapali = { getItem() { throw new Error('kapalı'); }, setItem() { throw new Error('kapalı'); } };
+  assert.deepEqual(skorOku(kapali), []); assert.equal(skorKaydet(kapali, S, 1), false);
+  assert.equal(skorKaydet(depoKur(), M.yeniOyun('AP', 'normal', 1), 1), false, 'bitmemiş oyun yazılmaz');
+});

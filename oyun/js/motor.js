@@ -4,6 +4,7 @@ import { YASALAR, YASA } from './yasalar.js';
 import { OLAYLAR, OLAY } from './olaylar.js';
 import { KARTLAR, KART } from './kartlar.js';
 import { ozetOncesi, ozetYaz } from './ozet.js';
+import { hedefSonuclari } from './hedefler.js';
 import { baskiKur, baskiIslet, baskiOlaylari, grupDelta, grupUygula } from './baski.js';
 
 export const SURUM = 1;
@@ -859,6 +860,8 @@ export function bitir(S, neden) {
     yonetim: sinirla(S.karne.basbakanAy / 44 * 10 + (S.karne.iktidarAy - S.karne.basbakanAy) / 44 * 8 + S.karne.guvenoyu * .5, 0, 10),
   };
   let puan = Math.round((n.secim * 2.5 + n.program * 2 + n.ekonomi * 1.5 + n.huzur * 1.5 + n.dis + n.yonetim * 1.5));
+  const hedefler = hedefSonuclari(S);
+  puan += hedefler.filter(h => h.tamam).length - 2; // hedeflerin payı en çok iki puan aşağı ya da yukarı
   let son;
   const sirali = [...SIRA].sort((a, b) => S.sandalye[b] - S.sandalye[a]);
   if (neden === 'darbe') { son = 'darbe'; puan = Math.round(puan * .35); }
@@ -868,7 +871,7 @@ export function bitir(S, neden) {
   else if (o[P] >= ilk) son = 'yukselis';
   else if (o[P] < ilk * .72) son = 'hezimet';
   else son = 'muhalefet';
-  S.son = { id: son, puan: sinirla(puan, 0, 100), notlar: n, yapilan, toplam: program.length };
+  S.son = { id: son, puan: sinirla(puan, 0, 100), notlar: n, yapilan, toplam: program.length, hedefler };
   S.ekran = { tur: 'son' };
 }
 

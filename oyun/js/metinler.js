@@ -45,8 +45,16 @@ export const SONLAR = {
   hezimet: { ust: 'SANDIKTA AĞIR FATURA', ad: 'Seçim hezimeti', simge: 'kurdele', metin: 'Seçmen sırtını döndü. Genel merkezin ışıkları erken söndü, kapıda yalnız gazeteciler kaldı. Yarın sabah ilk istifa mektupları gelecek.' },
   gercek: 'CHP-MSP koalisyonu Ocak 1974\'te kuruldu, Kıbrıs harekâtlarının ardından Eylül\'de Ecevit\'in istifasıyla dağıldı. Sadi Irmak hükûmeti güvenoyu alamadan mart ayına kadar görevde kaldı. 31 Mart 1975\'te AP, MSP, CGP ve MHP, Demirel başbakanlığında Birinci Milliyetçi Cephe\'yi kurdu. 5 Haziran 1977 seçiminde CHP %41,4 oyla 213, AP 189, MSP 24, MHP 16 vekil çıkardı. Ecevit\'in azınlık hükûmeti güvenoyu alamadı.',
 };
+// Kaç hedefe ulaşıldığına göre son ekrana eklenen cümle
+export const HEDEF_SONU = [
+  'Dönem başında partinin önüne koyduğu hedeflerin hiçbiri tutmadı. Kurultayda bunun hesabı sorulacak.',
+  'Hedeflerden yalnız biri tuttu. Teşkilat gerisinin neden olmadığını soruyor.',
+  'Hedeflerin yarısı tuttu. Parti bir eliyle övünüyor, öteki eliyle eksikleri sayıyor.',
+  'Hedeflerin çoğu tuttu. Teşkilat bu dönemi kazanç hanesine yazıyor.',
+  'Partinin önüne koyduğu bütün hedeflere ulaştınız. Bu dönem uzun yıllar anlatılacak.',
+];
 export const NASIL = `<h2>Nasıl oynanır?</h2>
-<p>Amacınız Ekim 1973'ten Haziran 1977'ye kadar partinizi güçlendirmek, hükûmet kurmak ve programınızı yasalaştırmak. 44 ay, yaklaşık 45-60 dakika.</p>
+<p>Amacınız Ekim 1973'ten Haziran 1977'ye kadar partinizi güçlendirmek, hükûmet kurmak ve programınızı yasalaştırmak. 44 ay, yaklaşık 45-60 dakika.</p><p>Partinizin dört dönem hedefi "Parti" sekmesinde görünür. Dönem sonunda tutan hedefler puanı biraz artırır, tutmayanlar biraz düşürür.</p>
 <h3>Bir ay nasıl geçer?</h3>
 <ol><li><b>Gazete gelir.</b> Olaylara karşı bir tavır seçersiniz. Seçeneklerin altındaki oklar beklenen etkiyi gösterir: tek ok az, çift ok çok demektir. Yeşil işinize yarar, kırmızı zarar verir.</li>
 <li><b>Hamlelerinizi yaparsınız.</b> Kart oynamak, yasa teklif etmek ve koalisyon teklifi sunmak birer hamledir. Konulardan kart çekmek bedavadır; elinizde en çok dört kart tutabilirsiniz.</li>
