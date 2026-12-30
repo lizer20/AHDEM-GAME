@@ -92,6 +92,7 @@ test('İçerik tutarlı', () => {
   for (const l of [OLAYLAR, KARTLAR, YASALAR]) assert.equal(new Set(l.map(x => x.id)).size, l.length);
   for (const p in OYNANIR) for (const id of OYNANIR[p].program) assert.ok(YASA[id]);
   const b = new Set(BAKANLIKLAR.map(x => x.id)); for (const p in ISTEK) for (const id of ISTEK[p]) assert.ok(b.has(id));
+  for (const p of ['CHP', 'AP', 'MSP', 'DP', 'CGP', 'MHP', 'TBP']) assert.ok(FOTO[PARTILER[p].lider], p);
   for (const u of Object.values(FOTO)) assert.ok(existsSync(new URL('../oyun/img/' + u, import.meta.url)));
 });
 test('Her olayda parasız kalınca da seçilebilir bir seçenek vardır', () => {

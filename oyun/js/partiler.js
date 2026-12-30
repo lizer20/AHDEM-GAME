@@ -134,7 +134,7 @@ export const DANISMANLAR = {
     { id: 'ergenekon', ad: 'Yılmaz Ergenekon', gorev: 'Maliye', simge: 'para', eylemler: [
       { ad: 'Piyasaları yatıştırsın', etki: { enf: -.8, oy: { tuccar: 1.2 } }, sonuc: 'İş çevreleri bir nebze rahatladı.' },
       { ad: 'Dış kredi arasın', etki: { dov: 180, but: -.3 }, sonuc: 'Kısa vadeli bir kredi bulundu. Vadesi de çabuk gelecek.' }] },
-    { id: 'bilgic', ad: 'Saadettin Bilgiç', gorev: 'Anadolu teşkilatı', simge: 'el', eylemler: [
+    { id: 'bilgic', ad: 'Sadettin Bilgiç', gorev: 'Anadolu teşkilatı', simge: 'el', eylemler: [
       { ad: 'DP\'li eski dostlarla görüşsün', etki: { il: { DP: 8 }, oy: { koylu: .8 } }, sonuc: 'Eski yol arkadaşları aynı sofraya oturdu.' },
       { ad: 'Teşkilatı toparlasın', etki: { mer: 7 }, sonuc: 'İl başkanları genel merkeze bağlılık bildirdi.' }] },
     { id: 'mentese', ad: 'Nahit Menteşe', gorev: 'Grup yönetimi', simge: 'kursu', eylemler: [

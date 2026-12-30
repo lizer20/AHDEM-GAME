@@ -51,3 +51,7 @@ Başlıklar ITC Benguiat için hazırlandı. Yazı tipi ücretli lisanslı oldu�
 ## Müzik
 
 `oyun/ses/` içindeki şarkılar dönemin seçim şarkılarıdır; liste `oyun/js/ses.js` dosyasındadır. Kayıtların telif durumu araştırılmadı.
+
+## Portreler
+
+Portrelerin çoğu TBMM Albümü 2. cildinden (1950-1980) alındı, kaynaklar `oyun/js/metinler.js` içinde. Kullanım izni henüz alınmadı; oyun duyurulmadan önce netleştirilmeli.

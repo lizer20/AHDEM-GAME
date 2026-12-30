@@ -6,7 +6,7 @@ import { OLAY } from './olaylar.js';
 import { KART } from './kartlar.js';
 import { simge } from './simgeler.js';
 import { muzikBaslat, sesDugmesi } from './ses.js';
-import { FOTO, FOTO_KAYNAK, SONLAR, KITAPLIK, NASIL } from './metinler.js';
+import { FOTO, FOTO_ALBUM, FOTO_KAYNAK, SONLAR, KITAPLIK, NASIL } from './metinler.js';
 
 const KAYIT = 'ahdem-guvenoyu-yuva-', ESKI = 'ahdem-guvenoyu-1', YUVALAR = Array.from({ length: 12 }, (_, i) => i + 1);
 const $ = (s, k = document) => k.querySelector(s);
@@ -57,6 +57,7 @@ function foto(ad, sim, sinif = '') {
   const u = FOTO[ad];
   return u ? `<span class="foto ${sinif}"><img src="img/${u}" alt="${yaz(ad)}" loading="lazy"></span>` : `<span class="foto bos ${sinif}">${simge(sim)}</span>`;
 }
+const yuz = p => FOTO[P(p).lider] ? `<img class="yuz" src="img/${FOTO[P(p).lider]}" alt="">` : '';
 const cubuk = (ad, v, renk, not = '') => `<div class="olcu"><div><span>${ad}</span><b>${not || f(v)}</b></div><i><em style="width:${Math.max(1, Math.min(100, v))}%;background:${renk}"></em></i></div>`;
 const iyiKotu = (v, ters) => { const x = ters ? 100 - v : v; return x > 58 ? 'var(--yesil)' : x > 34 ? 'var(--gold)' : 'var(--kirmizi)'; };
 
@@ -161,7 +162,7 @@ function gazete(ust, baslik, govde, sim, kisi, alt = '') {
 }
 const secenekListe = (l, e) => `<div class="secenekler">${l.map((x, i) => `<button type="button" class="secenek" data-e="${e}" data-d="${i}"${x.engel ? ' disabled' : ''}><b>${yaz(x.ad)}</b>${etkiRozet(x.etki)}${x.engel ? `<small>${yaz(x.engel)}</small>` : ''}</button>`).join('')}</div>`;
 function eOlay() {
-  const o = OLAY[S.ekran.id], ki = { rakip_hukumet: S.bayrak.aday && P(S.bayrak.aday.basbakan).lider, ktfd: 'Rauf Denktaş' }[o.id];
+  const o = OLAY[S.ekran.id], ki = { rakip_hukumet: S.bayrak.aday && P(S.bayrak.aday.basbakan).lider, ktfd: 'Rauf Denktaş', gorev_verildi: 'Fahri Korutürk' }[o.id];
   return gazete(cagir(o.ust), cagir(o.ad), `<p>${yaz(cagir(o.metin))}</p>`, o.simge, ki && FOTO[ki] ? ki : null) + secenekListe(M.secenekler(S, o), 'olay');
 }
 function eSonuc() {
@@ -191,8 +192,8 @@ function eDanisman() {
 function eKurma() {
   const k = S.kurma, top = k.uyeler.reduce((a, p) => a + S.sandalye[p], 0), pu = k.uyeler.filter(p => p !== S.parti).map(p => [p, M.kabulPuani(S, k, p)]), tamam = pu.every(x => x[1].kabul), bende = M.gorevBende(S), kuran = S.gorev.parti, tepki = M.partiTepkisi(S);
   return `<div class="kutu"><h2 tabindex="-1">Koalisyon görüşmesi</h2><p>${bende ? 'Görev sizde: ortakları ve başbakanı siz önerirsiniz.' : `Görev ${P(kuran).ad} genel başkanında. Başbakanlık ondadır, siz ortaklık şartlarını pazarlık edersiniz.`}</p><div class="kur-ust"><div class="masa-meclis">${meclis(partiGruplari(k.uyeler), top, top >= 226 ? 'salt çoğunluk' : 'çoğunluğun altında')}</div><div>
-    <h3>1. Ortakları seçin</h3><div class="cipler">${SIRA.filter(p => p !== 'BGS' && S.sandalye[p]).map(p => `<button type="button" class="cip${k.uyeler.includes(p) ? ' secili' : ''}" style="--pr:${P(p).renk}" data-e="kUye" data-d="${p}" aria-pressed="${k.uyeler.includes(p)}"${p === S.parti || p === kuran ? ' disabled' : ''}>${P(p).kisa} <b>${S.sandalye[p]}</b>${p === S.parti ? '' : `<small class="${S.iliski[p] < M.kirmiziCizgi(S) ? 'dusman' : ''}">ilişki ${Math.round(S.iliski[p])}</small>`}</button>`).join('')}</div>
-    <h3>2. Başbakanlık kimde olsun?</h3><div class="cipler">${k.uyeler.map(p => `<button type="button" class="cip${k.basbakan === p ? ' secili' : ''}" style="--pr:${P(p).renk}" data-e="kBas" data-d="${p}" aria-pressed="${k.basbakan === p}"${bende ? '' : ' disabled'}>${P(p).lider}</button>`).join('')}</div></div></div></div>
+    <h3>1. Ortakları seçin</h3><div class="cipler">${SIRA.filter(p => p !== 'BGS' && S.sandalye[p]).map(p => `<button type="button" class="cip${k.uyeler.includes(p) ? ' secili' : ''}" style="--pr:${P(p).renk}" data-e="kUye" data-d="${p}" aria-pressed="${k.uyeler.includes(p)}"${p === S.parti || p === kuran ? ' disabled' : ''}>${yuz(p)}<span>${P(p).kisa} <b>${S.sandalye[p]}</b>${p === S.parti ? '' : `<small class="${S.iliski[p] < M.kirmiziCizgi(S) ? 'dusman' : ''}">ilişki ${Math.round(S.iliski[p])}</small>`}</span></button>`).join('')}</div>
+    <h3>2. Başbakanlık kimde olsun?</h3><div class="cipler">${k.uyeler.map(p => `<button type="button" class="cip${k.basbakan === p ? ' secili' : ''}" style="--pr:${P(p).renk}" data-e="kBas" data-d="${p}" aria-pressed="${k.basbakan === p}"${bende ? '' : ' disabled'}>${yuz(p)}<span>${P(p).lider}</span></button>`).join('')}</div></div></div></div>
   <div class="kutu"><h3>3. Bakanlıkları paylaştırın <small>Değiştirmek için bakanlığa dokunun. Yıldız, partinin özellikle istediği bakanlıktır.</small></h3><div class="bakanliklar">${BAKANLIKLAR.map(b => { const p = k.bakanlik[b.id]; return `<button type="button" class="bak" style="--pr:${P(p).renk}" data-e="kBak" data-d="${b.id}"><span>${b.ad}</span><b>${P(p).kisa}</b><small>${k.uyeler.filter(q => ISTEK[q]?.includes(b.id)).map(q => '★ ' + P(q).kisa).join(' ')}</small></button>`; }).join('')}</div></div>
   <div class="kutu"><h3>4. Protokole madde yazın <small>${k.protokol.length}/5. Yazdığınız yasayı 15 ay içinde geçirmelisiniz.</small></h3><div class="maddeler">${M.maddeler().filter(y => !S.yasalar[y.id]).map(y => `<button type="button" class="madde${k.protokol.includes(y.id) ? ' secili' : ''}" data-e="kMad" data-d="${y.id}" aria-pressed="${k.protokol.includes(y.id)}"${!k.protokol.includes(y.id) && k.protokol.length > 4 ? ' disabled' : ''}><b>${y.ad}</b><span>${k.uyeler.map(p => { const v = p === S.parti && OYNANIR[p].program.includes(y.id) ? 9 : M.maddeSever(p, y.id); return Math.abs(v) < 1 ? '' : `<i class="${v > 0 ? 'iyi' : 'kotu'}">${P(p).kisa} ${v > 6 ? 'çok istiyor' : v > 0 ? 'istiyor' : v < -6 ? 'karşı' : 'soğuk'}</i>`; }).join('')}</span></button>`).join('')}</div></div>
   <div class="kutu cevaplar"><h3>Ortakların cevabı</h3>${pu.length ? pu.map(([p, x]) => `<details class="cevap ${x.kabul ? 'evet' : 'hayir'}"><summary><b style="color:${P(p).renk}">${P(p).kisa}</b><span class="tart"><em style="width:${Math.max(2, Math.min(100, x.toplam))}%"></em><u></u></span><strong>${x.engel ? `${x.engel === S.parti ? 'Sizinle' : P(x.engel).kisa + ' ile'} oturmaz` : `${x.kabul ? 'Kabul ediyor' : 'Yetersiz'} (${x.toplam}/50)`}</strong></summary><ul>${x.gerekce.map(([a, v]) => `<li>${a}<b class="${v > 0 ? 'iyi' : 'kotu'}">${v > 0 ? '+' : ''}${v}</b></li>`).join('')}</ul></details>`).join('') : '<p>Tek başınıza azınlık hükûmeti: güvenoyu için dışarıdan destek gerekir.</p>'}
@@ -258,7 +259,7 @@ function pencereAc(tur, veri) {
   pencere.innerHTML = `<div class="perde" data-e="perde"><div class="pen" role="dialog" aria-modal="true" tabindex="-1">${dugme('kapat', '×', { s: 'kapat', ek: ' aria-label="Kapat"' })}${ic}</div></div>`;
   $('.pen').focus();
 }
-const kaynaklar = () => `<h3>Fotoğraflar</h3><p>Fotoğraflar Wikimedia Commons'tan alındı, boyutu küçültüldü ve ekranda siyah beyaz gösteriliyor. Bazıları oyunun geçtiği yıllardan sonra çekildi.</p><ul class="kaynak">${FOTO_KAYNAK.map(k => `<li><b>${k.ad}</b>: ${yaz(k.yapan)}, ${k.yil}. <a href="${k.url}" target="_blank" rel="noopener">${k.lisans}</a></li>`).join('')}</ul>`;
+const kaynaklar = () => `<h3>Fotoğraflar</h3><p>${FOTO_ALBUM.join(', ')}: <a href="https://acikerisim.tbmm.gov.tr/items/030acf9a-7173-4b67-9c92-7c9547ebfd1f/full" target="_blank" rel="noopener">TBMM Albümü 1920-2010, 2. cilt</a>, 1973-1977 dönemi. Hakları ilgili kurumlara aittir.</p><p>Ötekiler aşağıda. Fotoğrafların boyutu küçültüldü ve ekranda siyah beyaz gösteriliyor.</p><ul class="kaynak">${FOTO_KAYNAK.map(k => `<li><b>${k.ad}</b>: ${yaz(k.yapan)}, ${k.yil}. <a href="${k.url}" target="_blank" rel="noopener">${k.lisans}</a></li>`).join('')}</ul>`;
 function pencereKapat() { pencere.innerHTML = ''; sonOdak?.focus?.(); }
 function bildir(m) { const d = document.createElement('div'); d.className = 'bildir'; d.setAttribute('role', 'status'); d.textContent = m; document.body.append(d); setTimeout(() => d.remove(), 2600); }
 

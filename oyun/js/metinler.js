@@ -1,14 +1,34 @@
 // Sabit metinler: sonlar, kitaplık, yardım, fotoğraf kaynakları.
 export const FOTO = {
-  'Bülent Ecevit': 'ecevit.jpg', 'Süleyman Demirel': 'demirel.jpg', 'Necmettin Erbakan': 'erbakan.jpg', 'Deniz Baykal': 'baykal.jpg',
-  'Hasan Esat Işık': 'isik.jpg', 'İhsan Sabri Çağlayangil': 'caglayangil.jpg', 'Rauf Denktaş': 'denktas.jpg',
+  'Bülent Ecevit': 'ecevit.jpg',
+  'Süleyman Demirel': 'demirel.jpg',
+  'Necmettin Erbakan': 'erbakan.jpg',
+  'Alparslan Türkeş': 'turkes.jpg',
+  'Ferruh Bozbeyli': 'bozbeyli.jpg',
+  'Turhan Feyzioğlu': 'feyzioglu.jpg',
+  'Mustafa Timisi': 'timisi.jpg',
+  'Turan Güneş': 'gunes.jpg',
+  'Deniz Baykal': 'baykal.jpg',
+  'Orhan Eyüboğlu': 'eyuboglu.jpg',
+  'Ali Topuz': 'topuz.jpg',
+  'Yılmaz Ergenekon': 'ergenekon.jpg',
+  'Sadettin Bilgiç': 'bilgic.jpg',
+  'Nahit Menteşe': 'mentese.jpg',
+  'Oğuzhan Asiltürk': 'asilturk.jpg',
+  'Korkut Özal': 'ozal.jpg',
+  'Süleyman Arif Emre': 'emre.jpg',
+  'Şevket Kazan': 'kazan.jpg',
+  'Fehim Adak': 'adak.jpg',
+  'Fahri Korutürk': 'koruturk.jpg',
+  'Hasan Esat Işık': 'isik.jpg',
+  'İhsan Sabri Çağlayangil': 'caglayangil.jpg',
+  'Rauf Denktaş': 'denktas.jpg',
 };
+// TBMM Albümü 1920-2010, 2. cilt (1950-1980), XV. dönem vesikalıkları. Kullanım izni henüz alınmadı
+export const FOTO_ALBUM = ['Bülent Ecevit', 'Süleyman Demirel', 'Necmettin Erbakan', 'Alparslan Türkeş', 'Ferruh Bozbeyli', 'Turhan Feyzioğlu', 'Mustafa Timisi', 'Turan Güneş', 'Deniz Baykal', 'Orhan Eyüboğlu', 'Ali Topuz', 'Yılmaz Ergenekon', 'Sadettin Bilgiç', 'Nahit Menteşe', 'Oğuzhan Asiltürk', 'Korkut Özal', 'Süleyman Arif Emre', 'Şevket Kazan', 'Fehim Adak'];
 const C = 'https://commons.wikimedia.org/wiki/File:';
 export const FOTO_KAYNAK = [
-  { ad: 'Bülent Ecevit', yapan: 'World Economic Forum / swiss-image.ch', yil: 2000, lisans: 'CC BY-SA 2.0', url: C + 'B%C3%BClent_Ecevit-Davos_2000_cropped.jpg' },
-  { ad: 'Süleyman Demirel', yapan: 'yapımcısı belirtilmemiş', yil: 1998, lisans: 'Kamu malı', url: C + 'Suleyman_Demirel_1998.jpg' },
-  { ad: 'Necmettin Erbakan', yapan: 'Zest (Türkçe Vikipedi)', yil: 2006, lisans: 'CC BY-SA 3.0', url: C + 'Necmettin_Erbakan.jpg' },
-  { ad: 'Deniz Baykal', yapan: 'Ümit Bektaş (VOA)', yil: 2015, lisans: 'Kamu malı', url: C + 'Deniz_Baykal2.jpg' },
+  { ad: 'Fahri Korutürk', yapan: 'Cumhurbaşkanlığı', yil: 'tarihi belirtilmemiş', lisans: 'telif durumu netleşmedi', url: 'https://tccb.gov.tr/cumhurbaskanlarimiz/fahri_koruturk/' },
   { ad: 'Hasan Esat Işık', yapan: 'Marcelle Jamar, European Communities', yil: 1963, lisans: 'CC BY 4.0', url: C + 'Hasan_Esat_I%C5%9F%C4%B1k.jpg' },
   { ad: 'İhsan Sabri Çağlayangil', yapan: 'Joost Evers / Anefo', yil: 1968, lisans: 'CC BY-SA 3.0 NL', url: C + 'Ihsan_Sabri_Caglayangil_(1968).jpg' },
   { ad: 'Rauf Denktaş', yapan: 'yapımcısı belirtilmemiş', yil: 'tarihi belirtilmemiş', lisans: 'CC BY-SA 3.0', url: C + 'Rauf_Denktash.jpg' },
