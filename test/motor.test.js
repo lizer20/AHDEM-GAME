@@ -443,3 +443,39 @@ test('En iyi oyunlar: on kayıt, sıralı, aynı bitiş iki kez yazılmaz, bozuk
   assert.deepEqual(skorOku(kapali), []); assert.equal(skorKaydet(kapali, S, 1), false);
   assert.equal(skorKaydet(depoKur(), M.yeniOyun('AP', 'normal', 1), 1), false, 'bitmemiş oyun yazılmaz');
 });
+
+const { dosyaOku, dosyaAdi, DOSYA_SINIRI } = await import('../oyun/js/dosya.js');
+test('Kayıt dosyası: oyunun her hâli aynen geri yüklenir', () => {
+  const gorulen = new Set(); let n = 0;
+  for (const [p, z, t, usta] of [['CHP', 'normal', 4, true], ['AP', 'zor', 5, false], ['MSP', 'kolay', 6, true], ['CHP', 'zor', 7, false]]) {
+    const son = botOyna(p, z, t, usta, S => {
+      gorulen.add(S.ekran.tur);
+      if (++n % 7 && !['kurma', 'oylama', 'oylamaSonuc', 'secim', 'kart', 'danisman'].includes(S.ekran.tur)) return;
+      const metin = JSON.stringify({ ...S, kayitZamani: 1 }), r = dosyaOku(metin);
+      assert.ok(r.S, `${p} ${S.ay} ${S.ekran.tur}: ${r.hata}`); assert.equal(JSON.stringify(r.S), metin);
+    });
+    assert.ok(dosyaOku(JSON.stringify(son)).S, 'bitmiş oyun');
+  }
+  assert.ok(gorulen.size >= 6, [...gorulen].join());
+  assert.equal(dosyaAdi(M.yeniOyun('AP', 'normal', 1)), 'guvenoyu-AP-1973-10.json');
+});
+test('Kayıt dosyası: hiçbir metin alanından kod sokulamaz', () => {
+  let S; botOyna('CHP', 'normal', 4, true, x => { if (x.ay === 20 && !S) S = structuredClone(x); });
+  S.ekran = { tur: 'sonuc', baslik: 'a', metin: 'b', etki: {} };
+  const yollar = []; const gez = (o, yol) => { if (typeof o === 'string') yollar.push(yol); else if (o && typeof o === 'object') for (const k in o) gez(o[k], [...yol, k]); };
+  gez(S, []); assert.ok(yollar.length > 50);
+  const koy = (yol, deger) => { const k = structuredClone(S); yol.slice(0, -1).reduce((o, a) => o[a], k)[yol.at(-1)] = deger; return JSON.stringify(k); };
+  for (const yol of yollar) assert.ok(dosyaOku(koy(yol, '<img src=x onerror=alert(1)>')).hata, yol.join('.'));
+  for (const yol of yollar) if (!['metin', 'aciklama', 'haber', 'neden', 'durum', 'baslik'].includes(yol.at(-1))) assert.ok(dosyaOku(koy(yol, '" autofocus onfocus="alert(1)')).hata, yol.join('.'));
+  for (const yol of [['eylem'], ['kaynak'], ['enf'], ['sandalye', 'CHP'], ['karne', 'iktidarAy']]) assert.ok(dosyaOku(koy(yol, '<b>')).hata && dosyaOku(koy(yol, '5')).hata, yol.join('.'));
+  assert.ok(dosyaOku(koy(['gorulen', '"><img'], true)).hata, 'anahtar adı');
+});
+test('Kayıt dosyası: bozuk, büyük ya da yabancı dosya Türkçe uyarıyla reddedilir', () => {
+  const S = M.yeniOyun('CHP', 'normal', 1), d = o => dosyaOku(JSON.stringify({ ...S, ...o }));
+  for (const x of ['', '   ', '{', 'null', '[]', '"x"', '{}', '{"__proto__":{"a":1}}', 'x'.repeat(DOSYA_SINIRI + 1)]) { const r = dosyaOku(x); assert.ok(r.hata && !r.S, x.slice(0, 20)); }
+  assert.match(d({ surum: 99 }).hata, /sürüm/); assert.match(dosyaOku(' '.repeat(5) + 'x'.repeat(DOSYA_SINIRI)).hata, /büyük/);
+  for (const o of [{ parti: 'XX' }, { zorluk: 'x' }, { ay: -1 }, { ay: 999 }, { sandalye: null }, { oy: [] }, { kuyruk: ['yok'] }, { el: ['yok'] }, { ekran: { tur: 'olay', id: 'yok' } }, { ekran: { tur: 'x' } }, { bloklar: [null] }, { gunluk: [1] }, { hukumet: { uyeler: ['XX'] } }, { bitti: true }])
+    assert.ok(d(o).hata, JSON.stringify(o));
+  const eksik = structuredClone(S); delete eksik.ozet; delete eksik.kopus; assert.ok(dosyaOku(JSON.stringify(eksik)).S, 'eski kayıt da yüklenir');
+  assert.equal(({}).a, undefined);
+});

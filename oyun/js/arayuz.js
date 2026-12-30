@@ -12,6 +12,7 @@ import { hedefSonuclari } from './hedefler.js';
 import { IPUCLARI, rehberDurumu, adim } from './rehber.js';
 import { FOTO, FOTO_ALBUM, FOTO_KAYNAK, SONLAR, KITAPLIK, NASIL, HEDEF_SONU } from './metinler.js';
 import { skorOku, skorKaydet } from './skorlar.js';
+import { dosyaOku, dosyaAdi, DOSYA_SINIRI } from './dosya.js';
 
 const KAYIT = 'ahdem-guvenoyu-yuva-', ESKI = 'ahdem-guvenoyu-1', YUVALAR = Array.from({ length: 12 }, (_, i) => i + 1);
 const $ = (s, k = document) => k.querySelector(s);
@@ -42,6 +43,43 @@ function bosYuva() {
 }
 const zaman = z => z ? new Date(z).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
 const kayitOzet = k => `<b style="color:${P(k.parti).renk}">${P(k.parti).kisa}</b> <strong>${k.bitti ? 'Bitti' : M.tarihYaz(k.ay)}</strong><span>${k.bitti ? `${SONLAR[k.son.id].ad}, ${k.son.puan}/100` : `${M.ZORLUKLAR[k.zorluk].ad}, ${k.hukumet.uyeler.includes(k.parti) ? 'iktidarda' : 'muhalefette'}`}</span><small>${zaman(k.kayitZamani)}</small>`;
+
+/* ---------- kayıt dosyası ---------- */
+let gelen = null; // dosyadan okunmuş, henüz yerine konmamış oyun
+function dosyaIndir() {
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' }));
+  a.href = url; a.download = dosyaAdi(S); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function dosyaSec() {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
+  i.onchange = async () => {
+    const d = i.files?.[0]; if (!d) return;
+    let r; try { r = d.size > DOSYA_SINIRI ? { hata: 'Dosya çok büyük. Kayıt dosyası 300 KB\'ı geçmez.' } : dosyaOku(await d.text()); } catch { r = { hata: 'Dosya okunamadı.' }; }
+    if (r.hata) return pencereAc('uyari', r.hata);
+    gelen = r.S; gelen.el = (gelen.el || []).filter(id => M.kartUygun(gelen, KART[id], true));
+    // üstüne yazılacak yer: açık oyunun ya da aynı oyunun kaydı, yoksa boş yer
+    const ayni = kayitlar().find(([, k]) => k.tohum === gelen.tohum && k.parti === gelen.parti && k.zorluk === gelen.zorluk);
+    const n = (S && yuva) || ayni?.[0] || bosYuva();
+    if (doluMu(n)) pencereAc('yukle', n); else dosyaKoy(n);
+  };
+  i.click();
+}
+const doluMu = n => { try { return localStorage.getItem(KAYIT + n) !== null; } catch { return false; } };
+// Önce ekrana çizilir ve yazılır; ikisinden biri olmazsa eski oyun ve kaydı olduğu gibi kalır
+function dosyaKoy(n) {
+  const eski = { S, yuva, sekme }, yeni = gelen; gelen = null; pencereKapat(); if (!yeni) return;
+  const oncekiHam = (() => { try { return localStorage.getItem(KAYIT + n); } catch { return null; } })();
+  try {
+    S = M.kayitUyarla(yeni); yuva = +n; sekme = 'durum'; mobil = false; ciz();
+    if (!yuvayaYaz(yuva, S)) throw new Error('yazılamadı');
+    bildir('Kayıt dosyadan yüklendi.');
+  } catch (h) {
+    ({ S, yuva, sekme } = eski);
+    try { if (oncekiHam !== null) localStorage.setItem(KAYIT + n, oncekiHam); } catch { /* */ }
+    if (S) ciz(); else giris();
+    pencereAc('uyari', h.message === 'yazılamadı' ? 'Tarayıcı kayda izin vermedi. Mevcut kayıt korundu.' : 'Dosya bozuk ya da bu oyunun kaydı değil.');
+  }
+}
 
 /* ---------- küçük parçalar ---------- */
 const ETIKET = {
@@ -122,6 +160,7 @@ function giris() {
           <div class="ck-ic"><strong>${P(p).ad}</strong><span class="pk-say"><strong>${P(p).sandalye}</strong> vekil <strong>%${f(P(p).oy, 1)}</strong> oy</span>
           <p>${OYNANIR[p].tanitim}</p><em>${OYNANIR[p].zorluk}</em>${dugme('parti', `${P(p).lider} ile oyna`, { d: p })}</div>
         </details>`).join('')}</div>`}
+      ${sec ? '' : `<p>${dugme('dosyaSec', 'Dosyadan kayıt yükle', { s: 'bag' })}</p>`}
       <p class="dipnot">Bu bir alternatif tarih oyunudur. Başlangıç koşulları gerçektir, sonrası sizin kararlarınıza göre değişir. Gazete ve metinleri kurgudur; hiçbir partiyi övmek ya da yermek amacı taşımaz.</p>
     </section>
   </main>`;
@@ -317,8 +356,10 @@ function pencereAc(tur, veri) {
   if (!pencere.firstChild) sonOdak = document.activeElement;
   const ic = {
     skor: skorListesi,
+    uyari: () => `<h2>Kayıt yüklenemedi</h2><p role="alert">${yaz(veri)}</p><p>Mevcut kayıtlarınız olduğu gibi duruyor.</p><div class="menu-d">${dugme('kapat', 'Tamam')}</div>`,
+    yukle: () => { const k = yukle(veri), ad = x => `${P(x.parti).kisa}, ${M.tarihYaz(x.ay)}`; return `<h2>Kaydın üstüne yazılsın mı?</h2><p>Dosyadaki oyun: <strong>${ad(gelen)}</strong>. Üstüne yazılacak kayıt: <strong>${k ? ad(k) : 'eski sürümden bir oyun'}</strong>. Üstüne yazılan oyun geri getirilemez.</p><div class="menu-d">${dugme('dosyaYaz', 'Üstüne yaz', { d: veri })}${YUVALAR.some(n => !doluMu(n)) ? dugme('dosyaYaz', 'Ayrı kayıt olarak aç', { s: 'dugme ince', d: 'ayri' }) : ''}${dugme('kapat', 'Vazgeç', { s: 'dugme ince' })}</div>`; },
     nasil: () => NASIL + (S && !S.bitti ? `<div class="menu-d">${dugme('rehber', 'İlk oyun rehberini aç', { s: 'dugme ince', d: 'ac' })}</div>` : ''), kitaplik: () => KITAPLIK + kaynaklar(),
-    menu: () => `<h2>Menü</h2><p>Oyun her adımda kendiliğinden kaydedilir. Bir dönüm noktasını ayrıca saklarsanız giriş ekranından o ana dönebilirsiniz.</p><div class="menu-d">${dugme('kapat', 'Oyuna dön')}${dugme('kopya', 'Bu anı ayrıca sakla', { s: 'dugme ince' })}${dugme('pencere', 'Nasıl oynanır?', { s: 'dugme ince', d: 'nasil' })}${dugme('pencere', 'En iyi oyunlar', { s: 'dugme ince', d: 'skor' })}${dugme('pencere', 'Kitaplık ve kaynaklar', { s: 'dugme ince', d: 'kitaplik' })}${dugme('anaSayfa', 'Kaydet ve giriş ekranına dön', { s: 'dugme ince' })}</div>`,
+    menu: () => `<h2>Menü</h2><p>Oyun her adımda kendiliğinden kaydedilir. Bir dönüm noktasını ayrıca saklarsanız giriş ekranından o ana dönebilirsiniz.</p><div class="menu-d">${dugme('kapat', 'Oyuna dön')}${dugme('kopya', 'Bu anı ayrıca sakla', { s: 'dugme ince' })}${dugme('indir', 'Kaydı dosyaya indir', { s: 'dugme ince' })}${dugme('dosyaSec', 'Dosyadan yükle', { s: 'dugme ince' })}${dugme('pencere', 'Nasıl oynanır?', { s: 'dugme ince', d: 'nasil' })}${dugme('pencere', 'En iyi oyunlar', { s: 'dugme ince', d: 'skor' })}${dugme('pencere', 'Kitaplık ve kaynaklar', { s: 'dugme ince', d: 'kitaplik' })}${dugme('anaSayfa', 'Kaydet ve giriş ekranına dön', { s: 'dugme ince' })}</div>`,
     cekil: () => { const c = M.cekilme(S), h = S.hukumet; return `<h2>Ortaklıktan çekilinsin mi?</h2><p>${c.coguluk ? `${yaz(h.ad)} sizsiz de ${c.vekil} vekille çoğunlukta kalır. Muhalefete geçersiniz.` : `${yaz(h.ad)} ${c.vekil} vekile düşer ve çoğunluğunu yitirir. Kalanlar Meclisten yeniden güvenoyu ister, grubunuz ret verir. Alamazlarsa hükûmet düşer.`}</p><p>Bedeli: 1 hamle, ${M.CEKILME_GUCU} siyasi güç, ${P(h.basbakan).kisa} ile ilişkide ${-c.etki.il[h.basbakan]} puan düşüş, parti birliğinde ve oyda kayıp. ${M.CEKILME_ARASI} ay boyunca başka bir ortaklıktan ayrılamazsınız.</p>${etkiRozet(c.etki)}<div class="menu-d">${dugme('cekilOnay', 'Çekil')}${dugme('kapat', 'Vazgeç', { s: 'dugme ince' })}</div>`; },
     istifa: () => `<h2>İstifa edilsin mi?</h2><p>Hükûmet düşer ve yeni kabine kurulana kadar yasa çıkmaz. ${M.basbakanMi(S) ? 'Görev önce yeniden size verilir, iki ay içinde başka ortaklarla kabine kurabilirsiniz. ' : ''}Bırakılan ortaklarla ilişkiniz 6 puan düşer.</p><div class="menu-d">${dugme('istifaOnay', 'İstifa et')}${dugme('kapat', 'Vazgeç', { s: 'dugme ince' })}</div>`,
     sil: () => `<h2>Bu kayıt silinsin mi?</h2><p>Bu oyun geri getirilemez.</p><div class="menu-d">${dugme('silOnay', 'Kaydı sil', { d: veri })}${dugme('kapat', 'Vazgeç', { s: 'dugme ince' })}</div>`,
@@ -346,6 +387,9 @@ const E = {
     if (d === 'ac') { pencereKapat(); mobil = false; return; }
     if (d !== 'kapat' && adim(rehberOku()) !== null) return 'yerinde';
   },
+  indir: () => { dosyaIndir(); pencereKapat(); bildir('Kayıt dosyası indirildi.'); return 'sus'; },
+  dosyaSec: () => { dosyaSec(); return 'sus'; },
+  dosyaYaz: d => { dosyaKoy(d === 'ayri' ? YUVALAR.find(n => !doluMu(n)) : +d); return 'sus'; },
   pencere: d => { pencereAc(d); return 'sus'; }, kapat: () => { pencereKapat(); return 'sus'; },
   olay: d => { M.olaySec(S, +d); }, kartSec: d => { M.kartSec(S, +d); }, kart: d => { M.kartAc(S, d); },
   kartKapat: () => { M.kartKapat(S); }, kartAt: d => { M.kartKapat(S); M.kartAt(S, d); },
