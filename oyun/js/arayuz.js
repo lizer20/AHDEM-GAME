@@ -96,7 +96,14 @@ function giris() {
           <span class="pk-ic"><b>${P(p).kisa}</b><span class="pk-ad">${P(p).ad}</span><span class="pk-lider">${P(p).lider}</span>
           <span class="pk-say"><strong>${P(p).sandalye}</strong> vekil <strong>%${f(P(p).oy, 1)}</strong> oy</span>
           <span class="pk-metin">${OYNANIR[p].tanitim}</span><em>${OYNANIR[p].zorluk}</em></span>
-        </button>`).join('')}</div>`}
+        </button>`).join('')}</div>
+      <div class="cekmeceler">${Object.keys(OYNANIR).map(p => `
+        <details name="lider" class="cekmece" data-p="${p}" style="--pr:${P(p).renk}">
+          <summary>${foto(P(p).lider, 'kursu')}<span><b>${P(p).kisa}</b><small>${P(p).lider}</small></span></summary>
+          ${foto(P(p).lider, 'kursu', 'genis')}
+          <div class="ck-ic"><strong>${P(p).ad}</strong><span class="pk-say"><strong>${P(p).sandalye}</strong> vekil <strong>%${f(P(p).oy, 1)}</strong> oy</span>
+          <p>${OYNANIR[p].tanitim}</p><em>${OYNANIR[p].zorluk}</em>${dugme('parti', `${P(p).lider} ile oyna`, { d: p })}</div>
+        </details>`).join('')}</div>`}
       <p class="dipnot">Bu bir alternatif tarih oyunudur. Başlangıç koşulları gerçektir, sonrası sizin kararlarınıza göre değişir. Gazete ve metinleri kurgudur; hiçbir partiyi övmek ya da yermek amacı taşımaz.</p>
     </section>
   </main>`;
@@ -250,7 +257,7 @@ function bildir(m) { const d = document.createElement('div'); d.className = 'bil
 /* ---------- tıklamalar ---------- */
 const E = {
   parti: d => { secim.parti = d; giris(); $('.secim-alani').scrollIntoView(); $('.secilen h2').focus({ preventScroll: true }); return 'sus'; },
-  liderDon: () => { const p = secim.parti; secim.parti = null; giris(); const b = $(`[data-d="${p}"]`); b.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true }); return 'sus'; },
+  liderDon: () => { const p = secim.parti; secim.parti = null; giris(); const c = $(`.cekmece[data-p="${p}"]`), b = c.offsetParent ? c.firstElementChild : $(`.parti-kart[data-d="${p}"]`); c.open = true; b.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true }); return 'sus'; },
   basla: d => { yuva = null; yuva = bosYuva(); S = M.yeniOyun(secim.parti, d); secim.parti = null; sekme = 'durum'; },
   devam: d => { yuva = +d; S = yukle(yuva); if (!S) { giris(); return 'sus'; } M.kayitUyarla(S); },
   silSor: d => { pencereAc('sil', d); return 'sus'; }, silOnay: d => { sil(d); pencereKapat(); giris(); return 'sus'; },
@@ -289,4 +296,10 @@ document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape') return pencereKapat();
   if (ev.key === 'Tab') { const l = [...pencere.querySelectorAll('button,a[href]')], i = l.indexOf(document.activeElement); if (ev.shiftKey && i <= 0) { ev.preventDefault(); l.at(-1).focus(); } else if (!ev.shiftKey && i === l.length - 1) { ev.preventDefault(); l[0].focus(); } }
 });
+// Açılan çekmece ekranda kalsın; bir önceki kapanınca sayfa kayabiliyor
+document.addEventListener('toggle', ev => {
+  const c = ev.target; if (!c.classList?.contains('cekmece') || !c.open) return;
+  document.querySelectorAll('.cekmece[open]').forEach(x => { if (x !== c) x.open = false; });
+  c.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+}, true);
 giris();

@@ -142,8 +142,13 @@ table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px;font-va
 .bildir{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 24px;border-radius:3px;z-index:60;width:max-content;max-width:90vw}
 
 .tahmin{display:none}
+.cekmeceler{display:none}.cekmece{background:#fff;border:1px solid var(--line);border-left:6px solid var(--pr);border-radius:3px;overflow:hidden;scroll-margin-top:70px}
+.cekmece summary{display:flex;align-items:center;gap:14px;padding:10px 16px 10px 12px;cursor:pointer;list-style:none}.cekmece summary::-webkit-details-marker{display:none}.cekmece summary .foto{width:56px;height:56px;border-radius:50%;flex:none}.cekmece summary b{display:block;font:700 23px/1.15 var(--baslik);color:var(--pr)}.cekmece summary small{color:var(--ink-soft);font-size:14px}
+.cekmece summary::after{content:"";width:10px;height:10px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-5px 4px 0 auto;transition:transform .2s}.cekmece[open] summary::after{transform:rotate(-135deg);margin-top:5px}.cekmece[open] summary .foto{display:none}
+.foto.genis{aspect-ratio:1/1;max-height:52vh;width:100%}.foto.genis img{object-position:50% 8%}.ck-ic{padding:16px 16px 18px}.ck-ic>strong{font-size:17px}.ck-ic .pk-say{display:block;margin:6px 0 10px}.ck-ic p{font-size:14.5px}.ck-ic em{display:block;font-style:normal;font-weight:600;font-size:13.5px;margin:10px 0 14px}.ck-ic .dugme{width:100%;text-align:center;min-height:46px}
 @media(max-width:1000px){.panel.acik+.orta{display:none}.oyunda .yardim,.oyunda .marka{display:none}.gosterge{gap:14px}.oyun{grid-template-columns:minmax(0,1fr)}.panel{display:none}.panel.acik{display:block;position:static;max-height:none}.panel-ac{display:block;font-weight:600}.partiler{grid-template-columns:1fr}.parti-kart{flex-direction:row}.parti-kart .foto{width:34%;aspect-ratio:auto;flex:none}.bakanliklar{grid-template-columns:repeat(3,1fr)}.yuvalar{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){
+ .partiler{display:none}.cekmeceler{display:grid;gap:12px;margin-bottom:32px}
  .kapak-meclis{display:none}.secilen .foto{width:104px}.secilen{gap:16px;margin-bottom:28px}.zor{padding:18px 20px}
  .ust-in{padding:8px 14px;gap:6px 12px;flex-wrap:wrap}.oyunda .marka{display:none}.marka span{font-size:13.5px}.tarih{font-size:18px;min-width:0}.gosterge{order:3;width:100%;justify-content:space-between;gap:6px;font-size:13px}.gosterge b{font-size:15px}.bag{padding:8px 7px;font-size:13.5px}
  .ust:not(.oyunda) .marka span{display:none}
