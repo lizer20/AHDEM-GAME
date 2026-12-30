@@ -186,7 +186,7 @@ function gazete(ust, baslik, govde, sim, kisi, alt = '', resim = '') {
 }
 const secenekListe = (l, e) => `<div class="secenekler">${l.map((x, i) => `<button type="button" class="secenek" data-e="${e}" data-d="${i}"${x.engel ? ' disabled' : ''}><b>${yaz(x.ad)}</b>${etkiRozet(x.etki, x.yon, x.ek)}${x.not ? `<small class="not">${yaz(x.not)}</small>` : ''}${x.engel ? `<small>${yaz(x.engel)}</small>` : ''}</button>`).join('')}</div>`;
 function eOlay() {
-  const o = OLAY[S.ekran.id], ki = { rakip_hukumet: S.bayrak.aday && P(S.bayrak.aday.basbakan).lider, ktfd: 'Rauf Denktaş', gorev_verildi: 'Fahri Korutürk' }[o.id];
+  const o = OLAY[S.ekran.id], ki = { ortaklik_teklifi: S.bayrak.ortaklik && P(S.bayrak.ortaklik.basbakan).lider, rakip_hukumet: S.bayrak.aday && P(S.bayrak.aday.basbakan).lider, ktfd: 'Rauf Denktaş', gorev_verildi: 'Fahri Korutürk' }[o.id];
   return gazete(cagir(o.ust), cagir(o.ad), `<p>${yaz(cagir(o.metin))}</p>`, o.simge, ki && FOTO[ki] ? ki : null, '', olayFoto(OLAY_FOTO[o.id])) + secenekListe(M.secenekler(S, o), 'olay');
 }
 function eSonuc() {
@@ -306,8 +306,8 @@ const E = {
   devamEt: () => { M.masayaDon(S); }, ayBitir: () => { mobil = false; M.ayBitir(S); },
   kurma: () => { M.kurmaBaslat(S); }, kUye: d => { M.kurmaUye(S, d); return 'yerinde'; }, kBas: d => { M.kurmaBasbakan(S, d); return 'yerinde'; },
   kBak: d => { M.bakanlikCevir(S, d); return 'yerinde'; }, kMad: d => { M.maddeCevir(S, d); return 'yerinde'; },
-  kTeklif: () => { const r = M.kurmaTeklif(S); if (!r.kabul) { bildir(`${r.red.map(p => P(p).kisa).join(' ve ')} teklifi reddetti.`); if (S.eylem < 1) { S.kurma = null; S.ekran = { tur: 'masa' }; } else return 'yerinde'; } },
-  vazgec: () => { S.kurma = null; S.ekran = { tur: 'masa' }; }, yasalar: () => { S.ekran = { tur: 'yasalar' }; }, teklif: d => { M.yasaTeklif(S, d); },
+  kTeklif: () => { const r = M.kurmaTeklif(S); if (!r.kabul) { bildir(`${r.red.map(p => P(p).kisa).join(' ve ')} teklifi reddetti.`); if (S.eylem < 1) { S.kurma = null; M.masayaDon(S); } else return 'yerinde'; } },
+  vazgec: () => { S.kurma = null; M.masayaDon(S); }, yasalar: () => { S.ekran = { tur: 'yasalar' }; }, teklif: d => { M.yasaTeklif(S, d); },
   ikna: d => { M.iknaEt(S, d); return 'yerinde'; }, iknaGeri: d => { M.iknaGeriAl(S, d); return 'yerinde'; },
   oyla: () => { S.oylama.baslik = M.oneriBasligi(S); M.oyla(S); }, oylamaVazgec: () => { M.oylamaVazgec(S); },
   secimDevam: () => { M.secimSonrasi(S); }, istifa: () => { pencereAc('istifa'); return 'sus'; },

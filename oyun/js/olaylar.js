@@ -1,10 +1,10 @@
 // Olaylar. ay: ilk çıkabileceği ay (0 = Ekim 1973), pencere: kaç ay bekleyebileceği.
 // ek: motorun dışında, yap içinde olan etkinin ekranda görünen karşılığı [ad, miktar, tür]. not: sonucu sayıya dökülemeyen seçenek için tek cümle. gelis: iktidardayken olayın kendi getirdiği etki.
 // iktidar / muhalefet: oyuncunun konumuna göre seçenekler. gidis: oyuncu muhalefetteyken kendiliğinden olan etki.
-import { PARTILER } from './partiler.js';
+import { PARTILER, BAKANLIKLAR } from './partiler.js';
 import { YASA } from './yasalar.js';
 import { kanatDerdi, ayril, ALT_SINIR } from './baski.js';
-import { iktidarda, basbakanMi, ortaklar, hukumetVar, iktidarSandalye, tarih, oyuncuHizipleri, ERKEN_SON } from './motor.js';
+import { iktidarda, basbakanMi, ortaklar, hukumetVar, iktidarSandalye, tarih, oyuncuHizipleri, partiTepkisi, ERKEN_SON } from './motor.js';
 const kisa = p => PARTILER[p].kisa;
 function kanatKop(S, A, pay) {
   const b = S.bloklar.find(x => x.id === S.bayrak.kanat); if (!b) return;
@@ -691,6 +691,13 @@ export const OLAYLAR = [
   secenek: [
     { ad: 'Hazırız, görev isteriz', etki: { kay: 2, mer: 3 }, sonuc: 'Çankaya yokuşunu ağır ağır çıktınız. Artık masada siz de varsınız.' },
     { ad: 'Hatalarını millete anlat', etki: { oy: { memur: .7, koylu: .7, esnaf: .7 } }, sonuc: 'Düşenin dostu olmazmış, meydanda bunu bir kez daha gördünüz.' }] },
+{ id: 'ortaklik_teklifi', simge: 'kabine', ust: 'KAPI ÇALINDI', ad: S => `${PARTILER[S.bayrak.ortaklik.basbakan].lider} sizi ortaklığa çağırıyor`,
+  metin: S => { const k = S.bayrak.ortaklik, b = BAKANLIKLAR.filter(x => k.bakanlik[x.id] === S.parti).map(x => x.ad), o = k.uyeler.filter(p => p !== S.parti && p !== k.basbakan);
+    return `Hükûmeti kurmakla görevli ${PARTILER[k.basbakan].ad} kabine listesiyle genel merkezinize geldi. Başbakanlık onlarda kalıyor. ${o.length ? `Masada ${o.map(kisa).join(' ve ')} de var. ` : ''}Size önerilen bakanlıklar: ${b.join(', ')}.${k.protokol.length ? ` Protokol: ${k.protokol.map(id => YASA[id].ad).join('; ')}.` : ''}`; },
+  secenek: [
+    { ad: 'Teklifi kabul et', not: S => { const t = partiTepkisi(S, S.bayrak.ortaklik); return `Güvenoylamasına geçilir. Aceleye gelen ortaklıkta güven düşük başlar. Hükûmet kurulursa parti birliğiniz ${t < -8 ? 'çok zarar görür' : t < 0 ? 'zarar görür' : 'güçlenir'}.`; }, etki: {}, sonuc: '', yap: (S, A) => A.ortaklikKabul(S) },
+    { ad: 'Şartları pazarlık et', not: 'Görüşme masası bu listeyle açılır. Bakanlıkları ve protokolü değiştirebilirsiniz.', etki: {}, sonuc: '', yap: (S, A) => A.ortaklikPazarlik(S) },
+    { ad: 'Teklifi geri çevir', not: 'Görevli partiyle ilişkiniz zayıflar.', etki: { mer: 2 }, sonuc: 'Heyeti kapıya kadar uğurladınız. Görev hâlâ onlarda, sayı arayışı sürüyor.', yap: S => { const p = S.bayrak.ortaklik.basbakan; S.iliski[p] = Math.max(0, S.iliski[p] - 5); S.bayrak.ortaklik = null; } }] },
 { id: 'rakip_hukumet', simge: 'kabine', ust: 'KABİNE LİSTESİ KÖŞKTE', ad: S => `${S.bayrak.aday.ad} güvenoyu istiyor`,
   metin: S => `${S.bayrak.aday.uyeler.map(kisa).join(', ')} anlaştı ve kabine listesini Cumhurbaşkanına sundu. Hükûmetin geleceği Meclisteki dağılıma bağlı. Sizin grubunuz ne yapacak?`,
   secenek: [

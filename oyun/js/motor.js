@@ -420,7 +420,7 @@ export function hukumetDussun(S, istifa) {
 // Görev önce birinci partiye, olmazsa ikinciye verilir. Oyuncunun partisi üçüncüyse o da sıraya girer.
 export const GOREV_SURESI = 2;
 function gorevVer(S, parti) {
-  S.gorev = { ...S.gorev, parti, kalan: GOREV_SURESI, teklif: 0 };
+  S.gorev = { ...S.gorev, parti, kalan: GOREV_SURESI, teklif: 0, geldi: false }; S.bayrak.ortaklik = null;
   if (!S.kuyruk.includes('gorev_verildi')) S.kuyruk.push('gorev_verildi');
   haber(S, `Cumhurbaşkanı Korutürk hükûmeti kurma görevini ${PARTILER[parti].ad} genel başkanı ${PARTILER[parti].lider}'${EK[parti]} verdi.`, 'hukumet');
 }
@@ -556,6 +556,36 @@ function aiHukumet(S, kuran) {
   return iyi && iyi.puan > 16 ? iyi.h : null;
 }
 
+// Görevli parti sizi ortaklığa çağırır. Listeyi o yazar: kilit bakanlıkları ve başbakanlığı kendine ayırır, protokole önce kendi maddesini koyar.
+export function ortaklikTeklifi(S) {
+  const kuran = S.gorev?.parti; if (!kuran || kuran === S.parti || hukumetVar(S)) return null;
+  const otekiler = SIRA.filter(p => p !== 'BGS' && p !== kuran && p !== S.parti && S.sandalye[p]);
+  let iyi = null;
+  for (const u of [[], ...otekiler.map(p => [p]), ...otekiler.flatMap((p, i) => otekiler.slice(i + 1).map(q => [p, q]))]) {
+    const uyeler = [kuran, S.parti, ...u], top = uyeler.reduce((a, p) => a + S.sandalye[p], 0);
+    if (uyeler.some(p => masayaOturmaz(S, uyeler, p))) continue;
+    const k = { uyeler, basbakan: kuran, bakanlik: {}, protokol: [] }, sakla = S.kurma; S.kurma = k; bakanlikOtomatik(S); S.kurma = sakla;
+    const benim = BAKANLIKLAR.filter(b => k.bakanlik[b.id] === S.parti).map(b => b.id);
+    if (benim.length > 3) k.bakanlik[benim.find(b => ISTEK[S.parti]?.includes(b)) || benim[0]] = kuran;
+    const acik = maddeler().filter(y => !S.yasalar[y.id]);
+    const onun = [...acik].sort((a, b) => maddeSever(kuran, b.id) - maddeSever(kuran, a.id))[0]; if (onun && maddeSever(kuran, onun.id) > 0) k.protokol.push(onun.id);
+    const bizim = acik.filter(y => OYNANIR[S.parti].program.includes(y.id) && !k.protokol.includes(y.id) && maddeSever(kuran, y.id) > -3).sort((a, b) => maddeSever(kuran, b.id) - maddeSever(kuran, a.id))[0]; if (bizim) k.protokol.push(bizim.id);
+    if (kabulPuani(S, k, kuran).toplam < 35 || u.some(p => !kabulPuani(S, k, p).kabul)) continue;
+    const h = hukumetNesnesi(S, k); let fark = 0;
+    for (const b of S.bloklar) fark += b.n * (2 * blokTahmini(S, b, { tur: 'guven', sahibi: 'oyuncu', hukumet: h, ikna: {}, tutum: 'evet' }).evet - 1);
+    const puan = Math.min(60, fark) - u.length * 12 + (top >= 226 ? 20 : 0) + gurultu(S, 8);
+    if (fark > -20 && (!iyi || puan > iyi.puan)) iyi = { puan, k };
+  }
+  return iyi?.k ?? null;
+}
+export function ortaklikKabul(S) {
+  const k = S.bayrak.ortaklik; S.bayrak.ortaklik = null;
+  const h = hukumetNesnesi(S, k); h.tepki = partiTepkisi(S, k);
+  for (const p in h.sadakat) h.sadakat[p] = Math.max(34, h.sadakat[p] - 12); // aceleyle imzalanan liste: güven düşük başlar
+  oylamaBaslat(S, { tur: 'guven', sahibi: 'oyuncu', hukumet: h });
+}
+export function ortaklikPazarlik(S) { S.kurma = S.bayrak.ortaklik; S.bayrak.ortaklik = null; S.ekran = { tur: 'kurma' }; }
+
 /* ---------------- ay döngüsü ---------------- */
 function ekonomiIslet(S) {
   const c = ZORLUKLAR[S.zorluk].carpan, eskiKitlik = S.kitlik;
@@ -651,8 +681,10 @@ function olaylariTopla(S) {
       }
     }
   } else if (S.gorev) {
-    const h = !gorevBende(S) && rast(S) < .5 + S.gorev.tur * .15 ? aiHukumet(S, S.gorev.parti) : null;
-    if (h) { S.bayrak.aday = h; q.push('rakip_hukumet'); }
+    const davet = !gorevBende(S) && !S.gorev.geldi && rast(S) < (S.sandalye[S.gorev.parti] > S.sandalye[S.parti] ? .55 : .15) ? ortaklikTeklifi(S) : null; // her görevlendirmede en çok bir kez
+    const h = !davet && !gorevBende(S) && rast(S) < .5 + S.gorev.tur * .15 ? aiHukumet(S, S.gorev.parti) : null;
+    if (davet) { S.gorev.geldi = true; S.bayrak.ortaklik = davet; q.push('ortaklik_teklifi'); }
+    else if (h) { S.bayrak.aday = h; q.push('rakip_hukumet'); }
     else if (--S.gorev.kalan <= 0) gorevDevret(S);
   }
   if (partiBirligi(S) < 34 && !S.bekle.isyan) { S.bekle.isyan = 6; q.push('parti_isyani'); }
@@ -672,6 +704,7 @@ function gecerli(S, id) {
   if (['gensoru_geldi'].includes(id)) return hukumetVar(S) && iktidarda(S);
   if (id === 'ortak_cekildi') return S.hukumet.uyeler.includes(S.bayrak.kacan);
   if (id === 'erken_secim') return !!S.askida;
+  if (id === 'ortaklik_teklifi') return !hukumetVar(S) && !!S.bayrak.ortaklik && S.gorev?.parti === S.bayrak.ortaklik.basbakan;
   if (id === 'gorev_verildi') return !hukumetVar(S) && !!S.gorev;
   if (['rakip_hukumet', 'hukumet_dustu'].includes(id)) return !hukumetVar(S);
   return true;
@@ -690,7 +723,7 @@ const cagir = (f, S) => typeof f === 'function' ? f(S) : f;
 export function secenekler(S, tanim) {
   let l = cagir(tanim.secenek, S);
   if (!l) l = cagir(iktidarda(S) ? tanim.iktidar : tanim.muhalefet, S);
-  return l.filter(x => (!x.p || x.p.includes(S.parti)) && (!x.goster || x.goster(S))).map(x => ({ ...x, engel: (x.kosul && !x.kosul(S) ? x.engel || 'Koşullar uygun değil.' : null) || (x.etki?.kay < 0 && S.kaynak < -x.etki.kay ? `En az ${-x.etki.kay} siyasi güç gerekir.` : null) }));
+  return l.filter(x => (!x.p || x.p.includes(S.parti)) && (!x.goster || x.goster(S))).map(x => ({ ...x, not: cagir(x.not, S), engel: (x.kosul && !x.kosul(S) ? x.engel || 'Koşullar uygun değil.' : null) || (x.etki?.kay < 0 && S.kaynak < -x.etki.kay ? `En az ${-x.etki.kay} siyasi güç gerekir.` : null) }));
 }
 function secenekUygula(S, x, tanim, kaynakTur) {
   etkiUygula(S, x.etki, x.yon);
@@ -807,4 +840,4 @@ export function bitir(S, neden) {
   S.ekran = { tur: 'son' };
 }
 
-export const API = { blokKop, birles, iliski, iliskiDegis, kurmaBaslat, gorevDevret, gorevBende, erkenOyla, partiBirligi, oylamaBaslat, hukumetDussun, secimYap, vekilTasi, haber, rast, siradaki, etkiUygula, herkeseKaydir, bitir, iktidarda, basbakanMi, ortaklar, HUKUMET_ADI };
+export const API = { blokKop, birles, iliski, iliskiDegis, kurmaBaslat, gorevDevret, gorevBende, erkenOyla, ortaklikKabul, ortaklikPazarlik, partiBirligi, oylamaBaslat, hukumetDussun, secimYap, vekilTasi, haber, rast, siradaki, etkiUygula, herkeseKaydir, bitir, iktidarda, basbakanMi, ortaklar, HUKUMET_ADI };

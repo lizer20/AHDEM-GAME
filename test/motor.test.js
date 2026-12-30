@@ -102,7 +102,7 @@ test('İçerik tutarlı', () => {
 test('Her olayda parasız kalınca da seçilebilir bir seçenek vardır', () => {
   for (const p of ['CHP', 'AP', 'MSP']) for (const ik of [true, false]) {
     const S = M.yeniOyun(p, 'normal', 3); S.kaynak = 0; const u = ik ? [p, 'CGP'] : ['DP', 'CGP'];
-    S.hukumet = { ...S.hukumet, tur: 'kurulu', basbakan: u[0], uyeler: u, sadakat: { CGP: 50, DP: 50 } }; S.bayrak = { hareket: { tur: 'yeni', ana: 'AP', hedef: 'YUP', n: 9 }, kanat: S.bloklar.find(b => b.parti === p).id, kacan: 'CGP', tasari: 'af', aday: S.hukumet };
+    S.hukumet = { ...S.hukumet, tur: 'kurulu', basbakan: u[0], uyeler: u, sadakat: { CGP: 50, DP: 50 } }; S.bayrak = { hareket: { tur: 'yeni', ana: 'AP', hedef: 'YUP', n: 9 }, kanat: S.bloklar.find(b => b.parti === p).id, kacan: 'CGP', tasari: 'af', aday: S.hukumet, ortaklik: { uyeler: ['DP', p], basbakan: 'DP', bakanlik: {}, protokol: [] } };
     for (const o of OLAYLAR) assert.ok(M.secenekler(S, o).some(x => !x.engel), `${o.id} ${p} ${ik}`);
   }
 });
@@ -319,4 +319,21 @@ test('Eski kayıt sayaçlarla ve kaldırılan olaysız açılır; oylama beklerk
   const S = M.yeniOyun('CHP', 'normal', 4); delete S.basarisiz; delete S.erkenRet; delete S.askida; S.kuyruk = ['kriz_secim']; S.ekran = { tur: 'olay', id: 'kriz_secim' };
   M.kayitUyarla(S); assert.equal(S.basarisiz, 0); assert.equal(S.erkenRet, 0); assert.equal(S.askida, null); assert.equal(S.ekran.tur, 'masa'); assert.ok(!S.kuyruk.includes('kriz_secim'));
   const A = JSON.parse(JSON.stringify(ucDeneme('AP'))); M.kayitUyarla(A); assert.equal(A.gorev, null); assert.ok(A.askida); assert.equal(A.ekran.id, 'erken_secim');
+});
+
+test('Görevli parti oyuncuyu ortaklığa çağırır: kabul, pazarlık ve ret çalışır', () => {
+  let S; for (let i = 0; i < 60; i++) { S = M.yeniOyun('MSP', 'normal', i); if (S.bayrak.ortaklik = M.ortaklikTeklifi(S)) break; }
+  assert.ok(S.bayrak.ortaklik, 'MSP hiç teklif almadı'); assert.notEqual(S.gorev.parti, 'MSP');
+  const k = S.bayrak.ortaklik; assert.equal(k.basbakan, S.gorev.parti); assert.ok(k.uyeler.includes('MSP')); assert.ok(Object.values(k.bakanlik).includes('MSP'));
+  S.kuyruk = ['ortaklik_teklifi']; M.siradaki(S); assert.equal(S.ekran.id, 'ortaklik_teklifi');
+  const o = OLAYLAR.find(x => x.id === 'ortaklik_teklifi'); for (const m of [o.ad(S), o.metin(S), ...M.secenekler(S, o).map(x => x.not)]) assert.ok(typeof m === 'string' && !/undefined|null/.test(m), m);
+  const A = structuredClone(S), B2 = structuredClone(S), C = structuredClone(S);
+  M.olaySec(A, 0); assert.equal(A.ekran.tur, 'oylama'); A.bloklar.forEach(b => A.oylama.ikna[b.id] = 20); M.oyla(A); assert.ok(M.iktidarda(A)); assert.equal(A.hukumet.basbakan, k.basbakan);
+  M.olaySec(B2, 1); assert.equal(B2.ekran.tur, 'kurma'); assert.deepEqual(B2.kurma.uyeler, k.uyeler); M.kurmaTeklif(B2);
+  const once = C.iliski[k.basbakan]; M.olaySec(C, 2); assert.equal(C.ekran.tur, 'sonuc'); assert.ok(C.iliski[k.basbakan] < once); M.masayaDon(C); assert.equal(C.bayrak.ortaklik, null);
+});
+test('Çağrı her görevlendirmede en çok bir kez gelir, görev sizdeyken gelmez', () => {
+  const C = M.yeniOyun('CHP', 'normal', 3); assert.equal(C.gorev.parti, 'CHP'); assert.equal(M.ortaklikTeklifi(C), null);
+  let gelen = 0; for (let i = 0; i < 40; i++) { const S = M.yeniOyun('MSP', 'normal', i); S.gorev.kalan = 99; let n = 0; const g = S.gorev.parti; for (let a = 0; a < 6; a++) { S.kuyruk = []; S.ekran = { tur: 'masa' }; M.ayBitir(S); if (S.gorev?.parti !== g) break; if ([S.ekran.id, ...S.kuyruk].includes('ortaklik_teklifi')) n++; } assert.ok(n <= 1); gelen += n; }
+  assert.ok(gelen > 0);
 });
