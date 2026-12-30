@@ -43,3 +43,7 @@ node test/denge.js 100
 ## Fotoğraflar
 
 Wikimedia Commons'tan alındı. Yapımcı ve lisanslar oyundaki Kitaplık bölümünde ve `metinler.js` içinde yazar.
+
+## Yazı tipi
+
+Başlıklar ITC Benguiat için hazırlandı. Yazı tipi ücretli lisanslı olduğundan depoda yoktur; yerine ücretsiz Fraunces görünür. Lisanslı dosyayı ekleme adımı `oyun/oyun.css` dosyasının başında yazar.
