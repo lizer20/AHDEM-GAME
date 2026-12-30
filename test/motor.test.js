@@ -9,6 +9,9 @@ import { SONLAR, FOTO } from '../oyun/js/metinler.js';
 import { OLAY_FOTO } from '../oyun/js/olayfoto.js';
 import { existsSync } from 'node:fs';
 import { botOyna } from './denge.js';
+import * as B from '../oyun/js/baski.js';
+import { OLAY } from '../oyun/js/olaylar.js';
+import { GRUPLAR } from '../oyun/js/partiler.js';
 
 const top = o => Object.values(o).reduce((a, b) => a + b, 0);
 test('1973 Meclisi 450 üyedir', () => {
@@ -157,12 +160,73 @@ test('olay fotoğrafları var olan olaylara ve dosyalara bağlı', () => {
 });
 
 test('ekranda görünen etki, uygulanan etkiyle aynıdır', () => {
-  const kur = p => { const S = M.yeniOyun(p, 'normal', 4), o = p === 'MSP' ? 'CHP' : 'MSP'; S.hukumet = { tur: 'kurulu', ad: 'Deneme', uyeler: [p, o], basbakan: p, sadakat: { [o]: 50 }, bakanlik: {}, protokol: [], ay: 0 }; Object.assign(S, { dov: 2000, ger: 50, ord: 50, dem: 50, abd: 50, ssc: 50, aet: 50, yun: 50, enf: 30, but: -3, isz: 9, buy: 3 }); S.bloklar.forEach(b => { b.sadakat = 50; }); return [S, o]; };
-  for (const p of Object.keys(OYNANIR)) for (const t of [...OLAYLAR, ...KARTLAR]) for (const l of [t.secenek, t.iktidar]) if (Array.isArray(l)) for (const x of l) {
+  const kur = p => { const S = M.yeniOyun(p, 'normal', 4), o = p === 'MSP' ? 'CHP' : 'MSP'; S.hukumet = { tur: 'kurulu', ad: 'Deneme', uyeler: [p, o], basbakan: p, sadakat: { [o]: 50 }, bakanlik: {}, protokol: [], ay: 0 }; Object.assign(S, { dov: 2000, ger: 50, ord: 50, dem: 50, abd: 50, ssc: 50, aet: 50, yun: 50, enf: 30, but: -3, isz: 9, buy: 3 }); S.bloklar.forEach(b => { b.sadakat = 50; }); for (const g in S.grup) S.grup[g] = 50; return [S, o]; };
+  const liste = (t, S) => [typeof t.secenek === 'function' && ['sendika', 'odalar', 'dernek', 'kuskun', 'acik_mektup', 'kanat_kopuyor'].includes(t.id) ? (S.bayrak.kanat = S.bayrak.mektup = M.oyuncuHizipleri(S)[1].id, t.secenek(S)) : t.secenek, t.iktidar];
+  for (const p of Object.keys(OYNANIR)) for (const t of [...OLAYLAR, ...KARTLAR]) for (const l of liste(t, kur(p)[0])) if (Array.isArray(l)) for (const x of l) {
     const [S, o] = kur(p), g = M.gorunenEtki(S, x.etki, x.yon), once = structuredClone(S), yer = `${p} ${t.id}: ${x.ad}`;
     M.etkiUygula(S, x.etki, x.yon);
     for (const k of ['enf', 'buy', 'isz', 'dov', 'dovA', 'but', 'ger', 'ord', 'dem', 'abd', 'ssc', 'aet', 'yun']) assert.equal(Math.sign(+(S[k] - once[k]).toFixed(6)), Math.sign(g[k] || 0), `${yer}: ${k}`);
+    for (const k in S.grup) assert.equal(Math.sign(+(S.grup[k] - once.grup[k]).toFixed(6)), Math.sign(g.grup[k] || 0), `${yer}: grup ${k}`);
     const gv = S.hukumet.sadakat[o] - 50; if (Math.abs(gv) >= 1) assert.equal(Math.sign(gv), Math.sign(g.ortaklar[o] || 0), `${yer}: ortak`);
     const h = M.oyuncuHizipleri(S), n = h.reduce((a, b) => a + b.n, 0), mer = h.reduce((a, b) => a + (b.sadakat - 50) * b.n, 0) / n; if (Math.abs(mer) >= 1) assert.equal(Math.sign(mer), Math.sign(g.mer), `${yer}: birlik ${mer} ${g.mer}`);
   }
+});
+
+const ayGecir = (S, n, her) => { for (let i = 0; i < n; i++) { S.kuyruk = []; S.ekran = { tur: 'masa' }; her?.(S); M.ayBitir(S); } return S; };
+const sagliklilik = S => { assert.equal(top(S.sandalye), 450); assert.equal(S.bloklar.reduce((a, b) => a + b.n, 0), 450); assert.ok(S.bloklar.every(b => b.n >= 0)); assert.ok(Math.abs(top(M.oyOrani(S)) - 100) < .01); };
+
+test('her kanadın gözettiği grup ya da kesim vardır', () => {
+  for (const p in HIZIPLER) for (const h of HIZIPLER[p]) { assert.ok(h.bag.grup.length && h.bag.kesim.length, h.ad); for (const g of h.bag.grup) assert.ok(GRUPLAR[g], g); }
+});
+test('İhmal grup güvenini düşürür, ilgi yükseltir', () => {
+  const S = M.yeniOyun('CHP', 'normal', 4), once = { ...S.grup };
+  ayGecir(S, 3); assert.equal(S.grup.disk, once.disk, 'ilk üç ay sabır');
+  ayGecir(S, 9); assert.ok(S.grup.disk < once.disk - 8, 'disk ' + S.grup.disk);
+  const d = S.grup.disk, t = S.grup.tusiad; M.etkiUygula(S, { grup: { disk: 18, tusiad: -7 } });
+  assert.ok(S.grup.disk > d + 8); assert.ok(S.grup.tusiad < t); assert.equal(S.grupIlgi.disk, S.ay);
+});
+test('Halka dönük etkiler ve siyasi yön grupları da oynatır', () => {
+  const S = M.yeniOyun('CHP', 'normal', 4), g = { ...S.grup };
+  M.etkiUygula(S, { oy: { isci: 2 } }, [-1, -1]);
+  assert.ok(S.grup.disk > g.disk && S.grup.turkis > g.turkis); assert.ok(S.grup.tusiad < g.tusiad);
+  assert.ok(M.gorunenEtki(S, { oy: { koylu: -2 } }).grup.ziraat < 0);
+});
+test('Kopan grup oy götürür, eylem olayı çıkarır ve huzursuzluğu artırır', () => {
+  const S = M.yeniOyun('CHP', 'normal', 4); S.grup.disk = 5; const oy = S.oy.isci.CHP; B.baskiIslet(S);
+  assert.ok(S.oy.isci.CHP < oy); assert.ok(S.huzursuz > 0); assert.ok(B.huzursuzNedenleri(S).some(x => x.metin === 'DİSK kopma noktasında'));
+  assert.ok(S.gunluk.some(x => x.metin.startsWith('DİSK')));
+  const q = []; B.baskiOlaylari(S, q); assert.deepEqual(q, ['eylem_disk']);
+});
+test('Huzursuzluk basamak basamak sonuç doğurur: mektup, istifa, kanat kopması, dağılma', () => {
+  let S = M.yeniOyun('CHP', 'normal', 4), q = []; S.huzursuz = 45; B.baskiOlaylari(S, q); assert.deepEqual(q, ['acik_mektup']);
+  S = M.yeniOyun('CHP', 'normal', 4); S.ay = 10; const n = S.sandalye.CHP, oy = M.oyOrani(S).CHP;
+  for (let i = 0; i < 6; i++) { S.huzursuz = 68; B.baskiIslet(S); }
+  assert.ok(S.sandalye.CHP < n, 'istifa olmalı'); assert.ok(M.oyOrani(S).CHP < oy); assert.equal(S.ayrilik.istifa, 10); sagliklilik(S);
+  q = []; S.bayrak.giden = { n: 2, hedef: 'BGS' }; S.huzursuz = 57; B.baskiOlaylari(S, q); assert.deepEqual(q, ['rozet_birakan']); assert.ok(OLAY.rozet_birakan.ad(S).startsWith('2 vekil'));
+  S = M.yeniOyun('CHP', 'normal', 4); q = [];
+  for (let i = 0; i < 6 && !q.includes('kanat_kopuyor'); i++) { q = []; S.huzursuz = 75; B.baskiOlaylari(S, q); }
+  assert.deepEqual(q, ['kanat_kopuyor']);
+  S.ekran = { tur: 'olay', id: 'kanat_kopuyor' }; const once = S.sandalye.CHP; M.olaySec(S, 2); assert.ok(S.sandalye.CHP < once - 10); assert.equal(S.ayrilik.sayi, 1); sagliklilik(S);
+  S = M.yeniOyun('CHP', 'normal', 4); S.huzursuz = 92; S.dayanilmaz = 3; q = []; B.baskiOlaylari(S, q); assert.deepEqual(q, ['cozulme']);
+  S.ekran = { tur: 'olay', id: 'cozulme' }; const v = S.sandalye.CHP; M.olaySec(S, 2); assert.ok(S.sandalye.CHP < v - 20); sagliklilik(S);
+});
+test('Kanada istediği verilince bedeli görünür ve uygulanır', () => {
+  const S = M.yeniOyun('CHP', 'normal', 4), b = M.oyuncuHizipleri(S)[1]; S.grup.disk = 25; S.bayrak.kanat = b.id;
+  const x = M.secenekler(S, OLAY.kanat_kopuyor)[0]; assert.match(x.ad, /DİSK/); assert.ok(x.etki.grup.disk > 0 && x.etki.grup.tusiad < 0 && x.etki.kay < 0);
+});
+test('Dayanılmaz huzursuzlukta siyasi güç gelmez, parti 10 vekilin altına inmez', () => {
+  const S = M.yeniOyun('MSP', 'zor', 4); S.kaynak = 5; S.huzursuz = 95; for (const g in S.grup) S.grup[g] = 0;
+  ayGecir(S, 1); assert.equal(S.kaynak, 5);
+  ayGecir(S, 30, S => { S.huzursuz = 100; }); assert.ok(S.sandalye.MSP >= B.ALT_SINIR, 'MSP ' + S.sandalye.MSP); sagliklilik(S);
+});
+test('İlgilenen oyuncu huzursuzluğu geri çevirebilir', () => {
+  const S = M.yeniOyun('CHP', 'normal', 4); for (const g in S.grup) S.grup[g] = 15; S.huzursuz = 75;
+  ayGecir(S, 12, S => { for (const g in S.grup) { S.grup[g] = 65; S.grupIlgi[g] = S.ay; } });
+  assert.ok(S.huzursuz < 35, 'huzursuz ' + S.huzursuz);
+});
+test('Baskı grubu alanları olmayan eski kayıt uyarlanır', () => {
+  const S = M.yeniOyun('AP', 'normal', 4); for (const k of ['grup', 'grupTaban', 'grupIlgi', 'grupOnce', 'grupEgilim', 'grupKopuk', 'taban', 'huzursuz', 'dayanilmaz', 'ayrilik']) delete S[k];
+  S.ay = 20; S.kuyruk = []; S.ekran = { tur: 'masa' }; M.kayitUyarla(S);
+  assert.equal(S.huzursuz, 0); assert.equal(S.grupIlgi.disk, 20); assert.equal(S.taban.koylu, S.oy.koylu.AP);
+  ayGecir(S, 3); sagliklilik(S);
 });

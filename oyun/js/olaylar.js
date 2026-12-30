@@ -3,12 +3,23 @@
 // iktidar / muhalefet: oyuncunun konumuna göre seçenekler. gidis: oyuncu muhalefetteyken kendiliğinden olan etki.
 import { PARTILER } from './partiler.js';
 import { YASA } from './yasalar.js';
+import { kanatDerdi, ayril, ALT_SINIR } from './baski.js';
 import { iktidarda, basbakanMi, ortaklar, hukumetVar, iktidarSandalye, tarih, oyuncuHizipleri } from './motor.js';
 const kisa = p => PARTILER[p].kisa;
 function kanatKop(S, A, pay) {
   const b = S.bloklar.find(x => x.id === S.bayrak.kanat); if (!b) return;
-  b.sadakat = 0; const h = A.blokKop(S, S.parti, Math.max(1, Math.round(b.n * pay))); b.sadakat = 55;
+  const n = Math.min(Math.max(1, Math.round(b.n * pay)), S.sandalye[S.parti] - ALT_SINIR);
+  if (n < 1) { S.ekran = { tur: 'sonuc', baslik: 'Kimse gidemedi', metin: 'Grup o kadar küçüldü ki ayrı bir parti kuracak kadar imza çıkmadı.' }; return; }
+  b.sadakat = 0; const h = A.blokKop(S, S.parti, n); b.sadakat = 55;
+  S.ayrilik.kopma ??= S.ay; S.ayrilik.sayi++; S.huzursuz = Math.max(0, S.huzursuz - 18);
   S.ekran = { tur: 'sonuc', baslik: 'Kanat koptu', metin: `${h.n} vekil ayrılıp ${PARTILER[h.hedef].ad} sıralarına oturdu. Grubunuz ${S.sandalye[S.parti]} vekile indi. Bir gün dönebilirler.` };
+}
+
+// Bir kanadın derdi için verilen söz: o grup ya da kesim kazanılır, karşı taraf biraz küser
+const KARSI = { turkis: 'disk', disk: 'tusiad', tusiad: 'disk', esnafk: 'tusiad', ziraat: 'tobder', tobder: 'esnafk', ogrenci: 'esnafk' };
+function soz(d, k) {
+  if (!d) return {};
+  return d.tur === 'grup' ? { grup: { [d.id]: Math.round(16 * k), [KARSI[d.id]]: -Math.round(7 * k) } } : { oy: { [d.id]: 2 * k, [d.id === 'tuccar' ? 'isci' : 'tuccar']: -1 * k } };
 }
 
 export const OLAYLAR = [
@@ -613,11 +624,102 @@ export const OLAYLAR = [
     { ad: '"Vekil pazarı" diye eleştir', not: 'Vekilleri alan partiyle ilişkiniz bozulur.', etki: { dem: 1, oy: { memur: .5 } }, yap: S => { const p = S.bayrak.hareket?.hedef; if (p && p !== S.parti) S.iliski[p] = Math.max(0, S.iliski[p] - 7); }, sonuc: 'Sözünüz manşet oldu, transfer olanlar bozuldu.' },
     { ad: 'Yeni sayıları not et, bekle', etki: { mer: 1 }, sonuc: 'Grup başkanvekiliniz tahtadaki rakamları silip yeniden yazdı.' }] },
 { id: 'kanat_kopuyor', simge: 'kursu', ust: 'PARTİ BÖLÜNÜYOR MU?', ad: 'Bir kanat topluca ayrılmaya hazırlanıyor',
-  metin: S => { const b = S.bloklar.find(x => x.id === S.bayrak.kanat); return `${b.ad} grubundaki ${b.n} vekil otelde toplandı, masada kuruluş dilekçesi var. Hemen bir şey yapmazsanız ayrı bir parti kuracaklar.`; },
-  secenek: [
-    { ad: 'İstediklerini ver', not: 'Kanat partide kalır.', etki: { kay: -3, mer: -2 }, yap: S => { const b = S.bloklar.find(x => x.id === S.bayrak.kanat); if (b) b.sadakat = Math.min(100, b.sadakat + 26); }, sonuc: 'Dilekçe yırtıldı, listelerde birkaç isim değişti.' },
+  metin: S => { const b = S.bloklar.find(x => x.id === S.bayrak.kanat), d = kanatDerdi(S, b)[0]; return `${b.ad} grubundaki ${b.n} vekil otelde toplandı, masada kuruluş dilekçesi var.${d ? ` "${d.ad} elden gidiyor, siz seyrediyorsunuz" diyorlar.` : ''} Hemen bir şey yapmazsanız ayrı bir parti kuracaklar.`; },
+  secenek: S => { const b = S.bloklar.find(x => x.id === S.bayrak.kanat), d = b && kanatDerdi(S, b)[0]; return [
+    { ad: d ? `İstediklerini ver: ${d.ad} için söz ver` : 'İstediklerini ver', not: 'Kanat partide kalır. Derdi sürerse birkaç ay sonra yine toplanır.', etki: { kay: -3, mer: -2, huz: -8, ...soz(d, 1) }, yap: S => { const b = S.bloklar.find(x => x.id === S.bayrak.kanat); if (b) b.sadakat = Math.min(100, b.sadakat + 26); }, sonuc: 'Dilekçe yırtıldı, listelerde birkaç isim değişti.' },
     { ad: 'Tek tek konuş, bir kısmını tut', not: 'Kanadın bir bölümü ayrılır.', etki: { kay: -1 }, sonuc: '', yap: (S, A) => kanatKop(S, A, .4) },
-    { ad: '"Giden gitsin" de', not: 'Kanadın büyük bölümü ayrılır, kalanlar kenetlenir.', etki: { mer: 5 }, sonuc: '', yap: (S, A) => kanatKop(S, A, .85) }] },
+    { ad: '"Giden gitsin" de', not: 'Kanadın büyük bölümü ayrılır, kalanlar kenetlenir.', etki: { mer: 5 }, sonuc: '', yap: (S, A) => kanatKop(S, A, .85) }]; } },
+{ id: 'acik_mektup', simge: 'gazete', ust: 'İMZALAR TOPLANDI', ad: 'Kanattan açık mektup',
+  metin: S => { const b = S.bloklar.find(x => x.id === S.bayrak.mektup), d = kanatDerdi(S, b)[0]; return `${b.ad} grubu gazetelere imzalı bir mektup verdi: "${d ? `${d.ad} bizden uzaklaşıyor` : 'Parti yönetimi kimseyi dinlemiyor'}, genel merkez susuyor." Parti içinde herkes cevabınızı bekliyor.`; },
+  secenek: S => { const b = S.bloklar.find(x => x.id === S.bayrak.mektup), d = b && kanatDerdi(S, b)[0]; return [
+    { ad: 'Mektubu grupta tartış', etki: { kay: -1, huz: -9 }, ek: b ? [[b.ad, 8]] : [], yap: S => { const b = S.bloklar.find(x => x.id === S.bayrak.mektup); if (b) b.sadakat = Math.min(100, b.sadakat + 8); }, sonuc: 'Kapalı toplantı gece yarısını geçti. Herkes içini döktü.' },
+    { ad: d ? `${d.ad} için adım at` : 'Yönetimde yer aç', etki: { kay: -2, huz: -4, ...soz(d, .7) }, sonuc: 'Söz verildi. Şimdi tutulup tutulmayacağına bakacaklar.' },
+    { ad: 'Cevap verme', etki: { kay: 1, huz: 6 }, sonuc: 'Sessizliğiniz de manşet oldu.' }]; } },
+{ id: 'rozet_birakan', simge: 'el', ust: 'ROZETİNİ BIRAKTI', ad: S => `${S.bayrak.rozet.n} vekil partiden ayrıldı`,
+  metin: S => { const g = S.bayrak.rozet; return `İstifa dilekçesi kısa: "Bu parti artık bizi seçen insanları duymuyor." ${g.hedef === 'BGS' ? 'Gidenler bağımsız sıralara oturdu.' : `Gidenler ${PARTILER[g.hedef].ad} rozetini taktı.`} Koridorlarda sıradaki kim diye soruluyor.`; },
+  secenek: [
+    { ad: 'Kalanlarla tek tek görüş', etki: { kay: -2, huz: -9 }, sonuc: 'Çaylar soğudu, listeler yeniden yapıldı.' },
+    { ad: 'Gidenlerin arkasından konuş', etki: { mer: 4, huz: 4 }, sonuc: 'Alkışlayan da oldu, sırasını bekleyen de.' },
+    { ad: 'Teşkilata yeni yüzler al', etki: { mer: -3, huz: -4, oy: { genc: .8 } }, sonuc: 'Yeni isimler hevesli, eskiler kırgın.' }] },
+{ id: 'cozulme', simge: 'kursu', ust: 'PARTİ DAĞILIYOR', ad: 'Huzursuzluk dayanılmaz halde',
+  metin: 'İl örgütleri genel merkezin telefonlarına çıkmıyor, grup toplantısı yarıda kesildi, iki kanat ayrı ayrı basın toplantısı hazırlıyor. Bugün vereceğiniz karar partinin yarınını belirleyecek.',
+  secenek: [
+    { ad: 'Olağanüstü kurultay topla', not: 'Huzursuzluk hızla diner, küçük bir grup yine de ayrılır.', etki: { kay: -2, huz: -35, mer: 14 }, yap: S => { ayril(S, Math.ceil(S.sandalye[S.parti] * .05), 'BGS'); }, sonuc: 'Kürsüde sabaha kadar konuşuldu. Yönetim güvenoyu aldı, küskünlerin bir kısmı salonu terk etti.' },
+    { ad: 'Küskün çevrelere tek tek söz ver', etki: { kay: -4, huz: -20, grup: { turkis: 7, disk: 7, tusiad: 7, esnafk: 7, ziraat: 7, tobder: 7, ogrenci: 7 } }, sonuc: 'Aynı hafta yedi kapı çaldınız. Her birinden bir randevu, bir de liste çıktı.' },
+    { ad: '"Gemiyi terk eden etsin" de', not: 'En kırgın iki kanadın büyük bölümü ayrılır.', etki: { mer: 6, huz: -15 }, sonuc: '', yap: (S, A) => {
+      const l = oyuncuHizipleri(S).filter(b => !b.id.endsWith('merkez') && b.n).sort((a, b) => a.sadakat - b.sadakat).slice(0, 2), once = S.sandalye[S.parti];
+      for (const b of l) { S.bayrak.kanat = b.id; kanatKop(S, A, .6); }
+      S.ekran = { tur: 'sonuc', baslik: 'Parti bölündü', metin: `${once - S.sandalye[S.parti]} vekil ayrıldı. Grubunuz ${S.sandalye[S.parti]} vekile indi.` }; } }] },
+{ id: 'eylem_turkis', simge: 'fabrika', ust: 'ŞALTERLER İNİYOR', ad: 'Türk-İş’ten genel grev uyarısı',
+  metin: 'Konfederasyon yönetimi yıllardır ilk kez bu kadar sert konuşuyor. "Bizi arayan soran yok" diyorlar. Fabrikalarda grev oylamaları başladı.',
+  iktidar: [
+    { ad: 'Ücret zammını kabul et', etki: { but: -.6, enf: .8, huz: -3, grup: { turkis: 20 }, oy: { tuccar: -.6 } }, sonuc: 'İmzalar atıldı, şalterler yerinde kaldı.' },
+    { ad: 'Masaya otur, pazarlık et', etki: { kay: -2, grup: { turkis: 11 } }, sonuc: 'Görüşme uzun sürdü. Grev ertelendi, dosya kapanmadı.' },
+    { ad: 'Grevi ertelet', etki: { ger: 3, huz: 3, grup: { turkis: -7, tusiad: 6 } }, yon: [.5, .2], sonuc: 'Kararname yayımlandı. Konfederasyon "unutmayız" dedi.' }],
+  muhalefet: [
+    { ad: 'Grev çadırını ziyaret et', etki: { kay: -1, ger: 2, grup: { turkis: 18, tusiad: -6 } }, sonuc: 'Çadırda çay içtiniz. İşçiler sizi ayakta karşıladı.' },
+    { ad: 'Yönetimi genel merkeze çağır', etki: { kay: -1, grup: { turkis: 10 } }, sonuc: 'Dosyalar masaya kondu, not alındı.' },
+    { ad: 'Uzaktan izle', etki: { kay: 1, huz: 3, grup: { turkis: -5 } }, sonuc: 'Grev sizsiz konuşuldu.' }] },
+{ id: 'eylem_disk', simge: 'yumruk', ust: 'MEYDANLAR DOLUYOR', ad: 'DİSK sokağa çıkıyor',
+  metin: 'Konfederasyon büyük şehirlerde iş bırakma ve yürüyüş kararı aldı. Pankartların bir kısmı doğrudan sizin partinizi hedef alıyor.',
+  iktidar: [
+    { ad: 'Sendika yasasında güvence ver', etki: { ord: -2, huz: -3, grup: { disk: 20, tusiad: -9 }, oy: { isci: .8 } }, yon: [-.8, -.2], sonuc: 'Yürüyüş kutlamaya döndü. İş dünyası telefona sarıldı.' },
+    { ad: 'Heyetlerini kabul et', etki: { kay: -2, grup: { disk: 11 } }, sonuc: 'Görüşme sert başladı, yumuşak bitti.' },
+    { ad: 'Polise talimat ver', etki: { ger: 5, dem: -3, ord: 2, huz: 3, grup: { disk: -8 } }, yon: [.4, .3], sonuc: 'Meydan boşaltıldı. Fotoğraflar kaldı.' }],
+  muhalefet: [
+    { ad: 'Yürüyüşte en önde yürü', etki: { ger: 3, ord: -2, grup: { disk: 20, tusiad: -7, turkis: -4 } }, sonuc: 'Kortejin başında görüldünüz.' },
+    { ad: 'Dayanışma mesajı yolla', etki: { grup: { disk: 9 } }, sonuc: 'Mesaj kürsüden okundu, alkış orta karar.' },
+    { ad: 'Sokağa karşı olduğunu söyle', etki: { huz: 3, grup: { disk: -7, tusiad: 6 } }, sonuc: 'Ilımlılar rahatladı, işçiler yuhaladı.' }] },
+{ id: 'eylem_tusiad', simge: 'gazete', ust: 'SANAYİCİDEN İLAN', ad: 'İş dünyası gazete ilanı verdi',
+  metin: 'Büyük sanayiciler yarım sayfalık ilanlarla yönetimlere sesleniyor: yatırım duruyor, döviz bulunmuyor, kimse kendilerine bir şey sormuyor. İlanın bir paragrafı açıkça sizin partinize.',
+  iktidar: [
+    { ad: 'İstişare kurulu topla', etki: { kay: -2, huz: -2, grup: { tusiad: 17, disk: -6 } }, sonuc: 'Masada rakamlar konuştu. İlanın devamı gelmedi.' },
+    { ad: 'Yatırım teşviki açıkla', etki: { but: -.8, buy: .3, grup: { tusiad: 20 }, oy: { isci: -.7 } }, yon: [.6, 0], sonuc: 'Odalar teşekkür ilanı verdi.' },
+    { ad: 'İlana sert cevap ver', etki: { huz: 2, grup: { tusiad: -8, disk: 8 }, oy: { isci: .7 } }, sonuc: 'Meydan alkışladı, kasalar kapandı.' }],
+  muhalefet: [
+    { ad: 'Sanayicilerle yemek ye', etki: { kay: -1, grup: { tusiad: 17, disk: -7 } }, sonuc: 'Menü sade, liste uzundu.' },
+    { ad: 'Ekonomi programını gönder', etki: { kay: -2, grup: { tusiad: 11 } }, sonuc: 'Dosya okundu, birkaç soru geri geldi.' },
+    { ad: 'İlanı alaya al', etki: { grup: { tusiad: -8, disk: 7 }, oy: { isci: .7 } }, sonuc: 'Espriniz tuttu. Bağışçılar pek gülmedi.' }] },
+{ id: 'eylem_esnafk', simge: 'para', ust: 'KEPENKLER İNDİ', ad: 'Esnaf kepenk kapatıyor',
+  metin: 'Çarşılar öğle vakti karanlık. Odalar "kredi yok, mal yok, bizi düşünen de yok" diyor. Camlara asılan kâğıtlarda partinizin adı geçiyor.',
+  iktidar: [
+    { ad: 'Halk Bankası kredisini artır', etki: { but: -.6, enf: .4, huz: -3, grup: { esnafk: 21 } }, sonuc: 'Kepenkler açıldı, banka önünde sıra oluştu.' },
+    { ad: 'Oda başkanlarını dinle', etki: { kay: -2, grup: { esnafk: 11 } }, sonuc: 'Üç saat dert dinlediniz.' },
+    { ad: 'Kepenk kapatana ceza kes', etki: { ger: 4, dem: -2, huz: 3, grup: { esnafk: -9 } }, sonuc: 'Dükkânlar açıldı, yüzler kapandı.' }],
+  muhalefet: [
+    { ad: 'Çarşıyı dükkân dükkân gez', etki: { kay: -2, grup: { esnafk: 19 } }, sonuc: 'Her tezgâhta aynı hesap defteri açıldı.' },
+    { ad: 'Kredi sözü ver', etki: { grup: { esnafk: 10, tusiad: -4 } }, sonuc: 'Söz güzel, odalar tarih sordu.' },
+    { ad: '"Hükûmete sorun" de', etki: { huz: 3, grup: { esnafk: -6 } }, sonuc: 'Esnaf sordu: "Siz ne yapacaksınız?"' }] },
+{ id: 'eylem_ziraat', simge: 'bugday', ust: 'TRAKTÖRLER YOLDA', ad: 'Üretici yürüyüşe geçti',
+  metin: 'Ziraat Odaları il merkezlerine yürüyor. Gübre pahalı, taban fiyatı geç, partiniz ortada yok. Traktör konvoyu kilometrelerce uzuyor.',
+  iktidar: [
+    { ad: 'Taban fiyatını yükselt', etki: { but: -.8, enf: .6, huz: -3, grup: { ziraat: 21 } }, sonuc: 'Konvoy davulla geri döndü.' },
+    { ad: 'Heyeti Ankara’da ağırla', etki: { kay: -2, grup: { ziraat: 11 } }, sonuc: 'Dosyalar bırakıldı, hasada kadar süre verildi.' },
+    { ad: 'Jandarmayla yolu kapat', etki: { ger: 4, dem: -2, huz: 3, grup: { ziraat: -9 } }, sonuc: 'Traktörler tarlaya döndü. Öfke sandığı bekliyor.' }],
+  muhalefet: [
+    { ad: 'Konvoyun başına geç', etki: { kay: -1, ger: 2, grup: { ziraat: 19 } }, sonuc: 'Traktörün üstünden konuştunuz.' },
+    { ad: 'Köylere heyet yolla', etki: { kay: -2, grup: { ziraat: 13 }, oy: { koylu: .5 } }, sonuc: 'Heyet on köy dolaştı, on defter doldu.' },
+    { ad: 'Seçim vaadiyle geçiştir', etki: { grup: { ziraat: -5 }, huz: 2 }, sonuc: 'Köylü bu cümleyi daha önce duymuştu.' }] },
+{ id: 'eylem_tobder', simge: 'kitap', ust: 'DERSLER BOŞ', ad: 'Öğretmen ve memurlar boykotta',
+  metin: 'Dernekler iş yavaşlatma kararı aldı. Okullarda dersler boş, dairelerde evrak bekliyor. Bildiride "bizi unutan partiler" diye bir bölüm var.',
+  iktidar: [
+    { ad: 'Özlük haklarını düzelt', etki: { but: -.7, huz: -3, grup: { tobder: 20 }, oy: { memur: .5 } }, sonuc: 'Kararname bayram havasıyla karşılandı.' },
+    { ad: 'Temsilcileriyle görüş', etki: { kay: -2, grup: { tobder: 11 } }, sonuc: 'Boykot askıya alındı.' },
+    { ad: 'Sürgün ve soruşturma aç', etki: { dem: -5, ger: 3, huz: 3, grup: { tobder: -9, esnafk: 5 } }, yon: [.3, .6], sonuc: 'Tayin listeleri uzadı.' }],
+  muhalefet: [
+    { ad: 'Boykota destek ver', etki: { ger: 2, ord: -2, grup: { tobder: 18, esnafk: -5 } }, sonuc: 'Öğretmen odalarında adınız iyi anıldı.' },
+    { ad: 'Dernek yönetimini ziyaret et', etki: { kay: -2, grup: { tobder: 13 } }, sonuc: 'Uzun bir dinleme, kısa bir açıklama.' },
+    { ad: '"Devlet memuru boykot yapmaz" de', etki: { huz: 3, grup: { tobder: -7, esnafk: 6 }, oy: { esnaf: .6 } }, sonuc: 'Çarşı hak verdi, okullar küstü.' }] },
+{ id: 'eylem_ogrenci', simge: 'megafon', ust: 'KAMPÜSTE BOYKOT', ad: 'Gençlik dernekleri boykot ilan etti',
+  metin: 'Fakülte kapılarında nöbet var. Yurt, burs ve can güvenliği isteyen gençler partinizin il binası önünde de toplanmaya başladı.',
+  iktidar: [
+    { ad: 'Burs ve yurt ödeneği çıkar', etki: { but: -.5, ger: -3, huz: -2, grup: { ogrenci: 20 } }, sonuc: 'Kampüste dersler yeniden başladı.' },
+    { ad: 'Temsilcileriyle görüş', etki: { kay: -2, grup: { ogrenci: 11 } }, sonuc: 'Gençler sert konuştu, siz sabırla dinlediniz.' },
+    { ad: 'Kampüse polis sok', etki: { ger: 6, dem: -4, ord: 2, huz: 3, grup: { ogrenci: -10, esnafk: 5 } }, sonuc: 'Kapılar açıldı, yaralar açık kaldı.' }],
+  muhalefet: [
+    { ad: 'Fakülteye git, konuş', etki: { kay: -1, ger: 2, grup: { ogrenci: 19, esnafk: -4 } }, sonuc: 'Amfi doluydu, sorular keskindi.' },
+    { ad: 'Parti gençlik kollarını yolla', etki: { kay: -2, grup: { ogrenci: 11 } }, sonuc: 'Gençler gençlerle konuştu.' },
+    { ad: 'Derslere dönün çağrısı yap', etki: { ger: -2, huz: 3, grup: { ogrenci: -7, esnafk: 5 } }, sonuc: 'Aileler memnun, amfiler değil.' }] },
 { id: 'parti_isyani', simge: 'kursu', ust: 'GRUPTA KAZAN KAYNIYOR', ad: 'Partide istifa tehdidi',
   metin: S => { const h = [...oyuncuHizipleri(S)].sort((a, b) => a.sadakat - b.sadakat)[0]; return `${h.ad} grubu ayrı toplandı. Yönetim değişmezse partiden kopacaklarını söylüyorlar. Gazeteciler kapıda bekliyor.`; },
   secenek: [
