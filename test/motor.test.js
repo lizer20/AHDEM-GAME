@@ -410,3 +410,15 @@ test('Rehber yalnızca ilk oyunda başlar, en çok beş ipucu sürer, kapanır v
   assert.equal(r('3', 'geri'), '2'); assert.equal(r('0', 'geri'), '0'); assert.equal(r('3', 'kapat'), 'kapali'); assert.equal(r('kapali', 'ac'), '0');
   assert.equal(adim('bozuk'), null); assert.equal(adim('9'), null);
 });
+
+test('Her oynanır partinin ölçülebilir 3-4 hedefi vardır ve motor durumundan hesaplanır', async () => {
+  const { HEDEFLER, hedefSonuclari } = await import('../oyun/js/hedefler.js');
+  for (const p in OYNANIR) {
+    assert.ok(HEDEFLER[p].length >= 3 && HEDEFLER[p].length <= 4, p);
+    const S = M.yeniOyun(p, 'normal', 2);
+    for (const h of hedefSonuclari(S)) assert.ok(h.ad && h.durum && !/undefined|NaN/.test(h.durum) && !h.ad.includes('\u2014'), h.ad);
+    assert.ok(hedefSonuclari(S).filter(h => h.tamam).length <= 2, 'baştan bedava hedef çok olmamalı: ' + p);
+    for (const y of YASALAR) S.yasalar[y.id] = { ay: 1, sahibi: p }; for (const g in S.grup) S.grup[g] = 80; S.karne.basbakanAy = 30; S.karne.iktidarAy = 30; S.sandalye[p] = 260; S.sonSecim = { final: true, oy: { CHP: 45 } };
+    assert.ok(hedefSonuclari(S).every(h => h.tamam), p);
+  }
+});

@@ -8,6 +8,7 @@ import { OLAY_FOTO } from './olayfoto.js';
 import { KART } from './kartlar.js';
 import { simge } from './simgeler.js';
 import { muzikBaslat, sesDugmesi } from './ses.js';
+import { hedefSonuclari } from './hedefler.js';
 import { IPUCLARI, rehberDurumu, adim } from './rehber.js';
 import { FOTO, FOTO_ALBUM, FOTO_KAYNAK, SONLAR, KITAPLIK, NASIL } from './metinler.js';
 
@@ -153,9 +154,13 @@ function iliskiTablosu() {
 }
 function pParti() {
   const pr = OYNANIR[S.parti].program;
-  return `${huzursuzluk()}<h3>Kanatlar</h3>${M.oyuncuHizipleri(S).map(b => `<div class="hizip">${cubuk(`${b.ad} <small>${b.n} vekil</small>`, b.sadakat, iyiKotu(b.sadakat))}<p class="kucuk">${b.aciklama}<br>Gözü şunlarda: ${kanatBagi(S, b).join(', ')}.</p></div>`).join('')}
+  return `${hedefListesi()}${huzursuzluk()}<h3>Kanatlar</h3>${M.oyuncuHizipleri(S).map(b => `<div class="hizip">${cubuk(`${b.ad} <small>${b.n} vekil</small>`, b.sadakat, iyiKotu(b.sadakat))}<p class="kucuk">${b.aciklama}<br>Gözü şunlarda: ${kanatBagi(S, b).join(', ')}.</p></div>`).join('')}
   ${gruplar()}
   <h3>Parti programı</h3><ul class="protokol">${pr.map(id => `<li class="${S.yasalar[id] ? 'yapildi' : ''}">${YASA[id].ad}<span>${S.yasalar[id] ? 'yasalaştı' : 'bekliyor'}</span></li>`).join('')}</ul>`;
+}
+function hedefListesi() {
+  const l = hedefSonuclari(S);
+  return `<h3>Dönem hedefleri <small>${l.filter(h => h.tamam).length}/${l.length}</small></h3><ul class="protokol hedefler">${l.map(h => `<li class="${h.tamam ? 'yapildi' : ''}">${h.tamam ? '✓ ' : ''}${h.ad}<span>${h.durum}<i class="sr">${h.tamam ? ', tamam' : ', henüz değil'}</i></span></li>`).join('')}</ul>`;
 }
 function huzursuzluk() {
   const h = S.huzursuz, n = huzursuzNedenleri(S).slice(0, 3), ad = h >= 85 ? 'dayanılmaz' : h >= 70 ? 'kopma eşiğinde' : h >= 55 ? 'istifalar başladı' : h >= 40 ? 'homurtu var' : 'sakin';
