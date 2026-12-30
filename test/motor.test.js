@@ -392,3 +392,12 @@ test('Başbakan ya da muhalefet çekilemez; güç yetmezse kapalıdır', () => {
   assert.equal(M.cekilme(ortakKur('MSP', ['MSP', 'CHP'])), null); assert.equal(M.cekilme(M.yeniOyun('MSP', 'normal', 1)), null);
   const S = ortakKur('CHP', ['CHP', 'MSP']); S.kaynak = 1; assert.match(M.cekilme(S).engel, /siyasi güç/); assert.equal(M.ortakliktanCekil(S), false);
 });
+
+test('Ay sonu özeti eski ve yeni değeri nedeniyle yazar, eski kayıt da açılır', () => {
+  const S = M.yeniOyun('CHP', 'normal', 5); assert.equal(S.ozet, null); bosalt(S);
+  S.petrol = 1; S.dov = 1500; const dov = Math.round(S.dov); M.ayBitir(S);
+  assert.equal(S.ozet.ay, S.ay); const d = S.ozet.satirlar.find(x => x.ad === 'dov'); assert.ok(d, JSON.stringify(S.ozet)); assert.equal(d.eski, dov); assert.equal(d.yeni, Math.round(S.dov)); assert.match(d.neden, /petrol/);
+  for (const x of S.ozet.satirlar) assert.ok(x.neden && x.eski !== undefined && !/undefined|NaN/.test(x.neden));
+  delete S.ozet; M.kayitUyarla(S); assert.equal(S.ozet, null); bosalt(S); M.ayBitir(S); assert.ok(S.ozet);
+  for (let i = 0; i < 30 && !S.bitti; i++) { bosalt(S); M.ayBitir(S); for (const x of S.ozet.satirlar) assert.ok(Number.isFinite(x.eski) && Number.isFinite(x.yeni) && x.neden); }
+});

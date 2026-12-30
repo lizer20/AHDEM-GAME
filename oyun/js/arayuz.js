@@ -183,7 +183,15 @@ function pAnket() {
 }
 // Oyun başına göre belirgin destek kaybı
 const kayip = k => kesimDurumu(S, k) ? `<small class="eksi">▼ ${f(S.taban[k] - S.oy[k][S.parti])} puan${kesimDurumu(S, k) === 2 ? ', ağır kayıp' : ''}</small> ` : '';
-const pGunluk = () => `<h3>Günlük</h3><ol class="gunluk">${S.gunluk.map(g => `<li class="${g.tur}"><span>${M.tarihYaz(g.ay)}</span>${yaz(g.metin)}</li>`).join('') || '<li>Henüz kayda değer bir şey olmadı.</li>'}</ol>`;
+/* ---------- ay sonu özeti ---------- */
+const OZET = { oy: ['Oy', 1, v => '%' + f(v, 1)], enf: ['Enflasyon', -1, v => '%' + f(v, 1)], dov: ['Döviz', 1, v => f(v) + ' milyon $'], ger: ['Sokak gerilimi', -1, f], ord: ['Ordunun sabrı', 1, f], birlik: ['Parti birliği', 1, f], huz: ['Parti içi huzursuzluk', -1, f], vekil: ['Vekil sayısı', 1, f] };
+const OZET_KAPALI = 'ahdem-guvenoyu-ozet-kapali';
+const ozetKapali = () => { try { return localStorage.getItem(OZET_KAPALI) === '1'; } catch { return false; } };
+function ozetKutusu(sinif = '') {
+  const o = S.ozet; if (!o || o.ay !== S.ay || !(o.satirlar.length || o.haber)) return '';
+  return `<details class="ozet ${sinif}"${ozetKapali() ? '' : ' open'}><summary>Geçen ay ne değişti?</summary>${o.satirlar.length ? `<ul>${o.satirlar.map(x => { const [ad, iyi, yaz_] = OZET[x.ad]; return `<li><span>${ad}</span><b class="${(x.yeni - x.eski) * iyi >= 0 ? 'iyi' : 'kotu'}">${yaz_(x.eski)} → ${yaz_(x.yeni)}</b><small>${yaz(x.neden)}</small></li>`; }).join('')}</ul>` : '<p class="kucuk">Göstergelerde kayda değer bir oynama olmadı.</p>'}${o.haber ? `<p class="kucuk">${yaz(o.haber)}</p>` : ''}</details>`;
+}
+const pGunluk = () => `${ozetKutusu('dar')}<h3>Günlük</h3><ol class="gunluk">${S.gunluk.map(g => `<li class="${g.tur}"><span>${M.tarihYaz(g.ay)}</span>${yaz(g.metin)}</li>`).join('') || '<li>Henüz kayda değer bir şey olmadı.</li>'}</ol>`;
 
 /* ---------- orta alan ---------- */
 const olayFoto = o => o && (!o.parti || o.parti === S.parti) ? `<figure class="olay-foto${o.dik ? ' dik' : ''}"><div class="foto"><img src="img/olay/${o.dosya}" alt="${yaz(o.ne)}" style="object-position:50% ${o.odak ?? 40}%"></div><figcaption>${yaz(o.ne)}</figcaption></figure>` : '';
@@ -211,7 +219,7 @@ function eMasa() {
   <div class="masa-metin"><h2 tabindex="-1">${ik ? (M.basbakanMi(S) ? 'Başbakanlık sizde' : 'Hükûmet ortağısınız') : huk ? 'Muhalefettesiniz' : bende ? 'Hükûmeti kurma görevi sizde' : `Görev ${P(g.parti).kisa} partisinde`}</h2>
   <p>${ik ? 'Ortakları memnun edin, protokoldeki yasaları süresinde geçirin.' : huk ? 'Kamuoyunu kazanın ya da gensoru ile hükûmeti düşürün.' : bende ? `Kabineyi kurmak için ${g.kalan} ayınız var. Sonra görev sıradaki partiye geçer.` : `Kabineyi ${P(g.parti).lider} kurmaya çalışıyor, ${g.kalan} ay süresi var. Onun kabinesine ortak olabilir ya da sıranızı bekleyebilirsiniz.`} Seçime ${M.SON_AY - S.ay} ay var.</p>${partiAciklama()}
   <div class="masa-d">${!huk ? dugme('kurma', bende ? 'Hükûmet kur' : `${P(g.parti).kisa} ile masaya otur`, { kapali: bitti || gucsuz }) + (bende && g.sira.length > 1 ? dugme('gorevIade', 'Görevi iade et', { s: 'dugme ince' }) : '') : dugme('yasalar', 'Yasa teklif et', { kapali: bitti || !!S.bekle.yasa })}${ik && M.basbakanMi(S) ? dugme('istifa', 'İstifa et', { s: 'dugme ince' }) : ''}${ik && !M.basbakanMi(S) ? dugme('cekil', 'Ortaklıktan çekil', { s: 'dugme ince', kapali: !!M.cekilme(S).engel }) : ''}${S.bekle.yasa && huk ? `<small>Komisyon ${S.bekle.yasa} ay dolu.</small>` : ''}${!huk && gucsuz ? '<small>Teklif için 1 siyasi güç gerekir.</small>' : ''}</div></div></div>
-  <section class="bolum"><h3>Elinizdeki kartlar <small>${S.el.length}/${M.EL_SINIRI}. Kart oynamak bir hamle harcar.</small></h3>${S.el.length ? `<div class="el">${S.el.map(id => { const k = KART[id]; return `<button type="button" class="kart" data-e="kart" data-d="${id}"${bitti ? ' disabled' : ''}><span>${simge(k.simge)}</span><b>${yaz(cagir(k.ad))}</b></button>`; }).join('')}</div>` : '<p class="bos-el">Elinizde kart yok. Aşağıdan bir konu seçip kart çekin.</p>'}</section>
+  ${ozetKutusu('kutu')}<section class="bolum"><h3>Elinizdeki kartlar <small>${S.el.length}/${M.EL_SINIRI}. Kart oynamak bir hamle harcar.</small></h3>${S.el.length ? `<div class="el">${S.el.map(id => { const k = KART[id]; return `<button type="button" class="kart" data-e="kart" data-d="${id}"${bitti ? ' disabled' : ''}><span>${simge(k.simge)}</span><b>${yaz(cagir(k.ad))}</b></button>`; }).join('')}</div>` : '<p class="bos-el">Elinizde kart yok. Aşağıdan bir konu seçip kart çekin.</p>'}</section>
   <section class="bolum"><h3>Konular <small>${elDolu ? 'Eliniz dolu. Yeni kart için önce birini oynayın ya da atın.' : 'Kart çekmek için bir konuya dokunun, hamle harcamaz.'}</small></h3><div class="konular">${M.desteler(S).map(d => `<button type="button" class="konu" data-e="cek" data-d="${d.id}"${elDolu || !d.sayi ? ' disabled' : ''}><span>${simge(DESTE[d.id][1])}</span><b>${DESTE[d.id][0]}</b><small>${d.sayi ? `${d.sayi} kart` : 'Bu konuda kart kalmadı'}</small></button>`).join('')}</div></section>
   <section class="bolum"><h3>Danışmanlar <small>${S.danisman ? `${S.danisman} ay sonra yeniden görev alabilirler.` : 'Birine görev verebilirsiniz, hamle harcamaz.'}</small></h3><div class="danismanlar">${M.danismanlar(S).map(d => `<button type="button" class="dan" data-e="danisman" data-d="${d.id}"${S.danisman ? ' disabled' : ''}>${foto(d.ad, d.simge)}<b>${d.ad}</b><small>${d.gorev}</small></button>`).join('')}</div></section>`;
 }
@@ -343,7 +351,8 @@ document.addEventListener('keydown', ev => {
 });
 // Açılan çekmece ekranda kalsın; bir önceki kapanınca sayfa kayabiliyor
 document.addEventListener('toggle', ev => {
-  const c = ev.target; if (!c.classList?.contains('cekmece') || !c.open) return;
+  const c = ev.target;
+  if (c.classList?.contains('ozet')) { try { localStorage.setItem(OZET_KAPALI, c.open ? '0' : '1'); } catch { /* */ } return; } if (!c.classList?.contains('cekmece') || !c.open) return;
   document.querySelectorAll('.cekmece[open]').forEach(x => { if (x !== c) x.open = false; });
   c.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 }, true);

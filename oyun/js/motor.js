@@ -3,6 +3,7 @@ import { PARTILER, SIRA, HIZIPLER, AI_BLOKLARI, OYNANIR, KESIMLER, YAKINLIK, BAK
 import { YASALAR, YASA } from './yasalar.js';
 import { OLAYLAR, OLAY } from './olaylar.js';
 import { KARTLAR, KART } from './kartlar.js';
+import { ozetOncesi, ozetYaz } from './ozet.js';
 import { baskiKur, baskiIslet, baskiOlaylari, grupDelta, grupUygula } from './baski.js';
 
 export const SURUM = 1;
@@ -169,7 +170,7 @@ export function yeniOyun(parti, zorluk = 'normal', tohum = Math.floor(Math.rando
     petrol: 0, ambargo: 0, kibris: 'gergin', hashas: 'yasak', kitlik: 0,
     yasalar: {}, reddedilen: {}, gorulen: {}, bekle: {}, danisman: 0, el: [], bayrak: {},
     kuyruk: [], ekran: null, gunluk: [], gecmis: [], karne: { protokol: 0, bozulan: 0, iktidarAy: 0, basbakanAy: 0, guvenoyu: 0 },
-    secim: 0,
+    secim: 0, ozet: null,
   };
   for (const p of SIRA) if (p !== parti) S.iliski[p] = ILISKILER[cift(parti, p)] ?? 50;
   S.arasi = { ...ILISKILER };
@@ -485,7 +486,7 @@ export function kayitUyarla(S) {
   S.kapali ??= Object.fromEntries(KURULACAK.map(p => [p, 1])); S.kopus ??= {};
   baskiKur(S);
   for (const p of KURULACAK) if (S.sandalye[p] === undefined) { S.sandalye[p] = 0; for (const k in S.oy) S.oy[k][p] = .01; if (p !== S.parti) S.iliski[p] = ILISKILER[cift(S.parti, p)] ?? 50; S.bloklar.push({ id: p + '.grup', parti: p, ad: PARTILER[p].ad, konum: PARTILER[p].konum, aciklama: '', n: 0, sadakat: 60 }); }
-  S.basarisiz ??= 0; S.erkenRet ??= 0; S.askida ??= null;
+  S.basarisiz ??= 0; S.erkenRet ??= 0; S.askida ??= null; S.ozet ??= null;
   // kaldırılan "Çare erken seçim mi?" olayı
   S.kuyruk = S.kuyruk.filter(x => x !== 'kriz_secim');
   if (S.ekran.id === 'kriz_secim' && S.ekran.tur === 'olay') { S.ekran = { tur: 'masa' }; siradaki(S); }
@@ -678,11 +679,13 @@ function siyasetIslet(S) {
 }
 export function ayBitir(S) {
   if (S.bitti) return;
+  const once = ozetOncesi(S);
   S.ay++;
   S.eylem = ZORLUKLAR[S.zorluk].eylem; if (S.danisman > 0) S.danisman--;
   S.cekis = 0;
   for (const k in S.bekle) if (--S.bekle[k] <= 0) delete S.bekle[k];
   ekonomiIslet(S); toplumIslet(S); siyasetIslet(S); const hareket = dolasimIslet(S); baskiIslet(S); gecmisYaz(S);
+  ozetYaz(S, once);
   if (S.ord <= 12) return bitir(S, 'darbe');
   if (S.ay >= SON_AY) { S.kuyruk = ['ersun', 'taksim_mektup', 'genel_secim']; return siradaki(S); }
   S.kuyruk = []; const q = olaylariTopla(S); if (hareket) q.unshift('meclis_hareketi'); baskiOlaylari(S, q); S.kuyruk = [...new Set([...S.kuyruk, ...q])];
