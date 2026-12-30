@@ -166,3 +166,75 @@ test('ekranda görünen etki, uygulanan etkiyle aynıdır', () => {
     const h = M.oyuncuHizipleri(S), n = h.reduce((a, b) => a + b.n, 0), mer = h.reduce((a, b) => a + (b.sadakat - 50) * b.n, 0) / n; if (Math.abs(mer) >= 1) assert.equal(Math.sign(mer), Math.sign(g.mer), `${yer}: birlik ${mer} ${g.mer}`);
   }
 });
+
+/* ---- üç başarısız görevlendirme: erken seçim oylaması ---- */
+const bosalt = S => { S.kuyruk = []; S.ekran = { tur: 'masa' }; };
+const ucDeneme = (p = 'CHP', ay = 10) => { const S = M.yeniOyun(p, 'normal', 5); S.ay = ay; bosalt(S); for (let i = 0; i < 3; i++) M.gorevDevret(S); M.siradaki(S); return S; };
+const reddet = S => { for (const b of S.bloklar) S.oylama.ikna[b.id] = 0; S.oylama.hava = Object.fromEntries(SIRA.map(p => [p, -200])); S.oylama.tutum = 'hayir'; return M.oyla(S); };
+const kabulEttir = S => { S.oylama.hava = Object.fromEntries(SIRA.map(p => [p, 200])); S.oylama.tutum = 'evet'; return M.oyla(S); };
+
+test('üç başarısız görevlendirme erken seçim oylamasını açar, görev dağıtımı durur', () => {
+  for (const p of ['CHP', 'AP', 'MSP']) {
+    const S = M.yeniOyun(p, 'normal', 5); bosalt(S);
+    M.gorevDevret(S); M.gorevDevret(S); assert.equal(S.basarisiz, 2); assert.ok(S.gorev);
+    M.gorevDevret(S); assert.equal(S.basarisiz, 3); assert.equal(S.gorev, null); assert.equal(M.gorevBende(S), false); assert.equal(M.kurmaBaslat(S), false);
+    M.gorevDevret(S); assert.equal(S.basarisiz, 3, 'görev yokken sayılmaz');
+    M.siradaki(S); assert.deepEqual(S.ekran, { tur: 'olay', id: 'erken_secim' });
+    M.olaySec(S, 0); assert.equal(S.oylama.tur, 'erken'); assert.equal(S.ekran.tur, 'oylama'); assert.equal(M.oneriBasligi(S), 'Erken seçim önergesi');
+    assert.ok(M.oylamaTahmini(S).ihtimal >= 0); assert.ok(!S.kuyruk.includes('gorev_verildi') || !S.gorev);
+  }
+});
+test('Süre dolması, iade ve güvenoyu reddi birer kez sayılır; güvenoyu sıfırlar', () => {
+  const S = M.yeniOyun('CHP', 'normal', 4); bosalt(S);
+  for (let i = 0; i < M.GOREV_SURESI; i++) M.ayBitir(S);
+  assert.equal(S.basarisiz, 1); assert.equal(S.gorev.parti, 'AP');
+  M.gorevDevret(S); bosalt(S); assert.equal(S.gorev.parti, 'CHP'); S.basarisiz = 0;
+  assert.equal(M.gorevIade(S), true); assert.equal(S.basarisiz, 1);
+  const kabine = { tur: 'aday', ad: 'x', basbakan: S.gorev.parti, uyeler: [S.gorev.parti], bakanlik: {}, protokol: [], sadakat: {} };
+  M.oylamaBaslat(S, { tur: 'guven', sahibi: 'oyuncu', hukumet: kabine }); S.bloklar.forEach(b => { if (b.parti !== kabine.basbakan) S.oylama.ikna[b.id] = -20; });
+  assert.equal(M.oyla(S).gecti, false); assert.equal(S.basarisiz, 2);
+  M.oylamaBaslat(S, { tur: 'guven', sahibi: 'oyuncu', hukumet: { ...kabine, basbakan: S.gorev.parti, uyeler: [S.gorev.parti] } }); S.bloklar.forEach(b => S.oylama.ikna[b.id] = 20);
+  assert.equal(M.oyla(S).gecti, true); assert.equal(S.basarisiz, 0); assert.equal(S.erkenRet, 0);
+});
+test('Güvenoyu reddi üçüncü başarısızlıksa önce oylama sonucu, sonra erken seçim olayı gelir', () => {
+  const S = M.yeniOyun('AP', 'normal', 6); bosalt(S); S.ay = 8; M.gorevDevret(S); M.gorevDevret(S); bosalt(S);
+  M.oylamaBaslat(S, { tur: 'guven', sahibi: 'oyuncu', hukumet: { tur: 'aday', ad: 'x', basbakan: S.gorev.parti, uyeler: [S.gorev.parti], bakanlik: {}, protokol: [], sadakat: {} } });
+  S.bloklar.forEach(b => S.oylama.ikna[b.id] = -20); M.oyla(S); assert.equal(S.ekran.tur, 'oylamaSonuc');
+  M.masayaDon(S); assert.equal(S.ekran.id, 'erken_secim');
+});
+test('Erken seçim kabul edilirse sonuç ekranından sonra seçim yapılır ve sayaç sıfırlanır', () => {
+  for (const p of ['CHP', 'MSP']) {
+    const S = ucDeneme(p); M.olaySec(S, 0); assert.equal(kabulEttir(S).gecti, true);
+    assert.equal(S.ekran.tur, 'oylamaSonuc'); assert.equal(S.secim, 0);
+    const K = JSON.parse(JSON.stringify(S)); M.kayitUyarla(K);
+    for (const x of [S, K]) { M.masayaDon(x); assert.equal(x.secim, 1); assert.equal(x.ekran.tur, 'secim'); assert.equal(x.basarisiz, 0); assert.equal(x.askida, null); assert.ok(x.gorev); assert.equal(top(x.sandalye), 450); }
+    M.secimSonrasi(S); assert.equal(S.ekran.id, 'gorev_verildi');
+  }
+});
+test('Ret sonrası görev sıradakine geçer, sabır azalır, sonraki oylamada kabul kolaylaşır', () => {
+  const S = ucDeneme('MSP'), siradaki = S.askida.parti, once = { ger: S.ger, ord: S.ord, dem: S.dem };
+  M.olaySec(S, 1); const ilk = structuredClone(S.oylama); const r = reddet(S);
+  assert.equal(r.gecti, false); assert.equal(S.basarisiz, 1); assert.equal(S.erkenRet, 1); assert.equal(S.gorev.parti, siradaki); assert.equal(S.askida, null);
+  assert.ok(S.ger > once.ger && S.ord < once.ord && S.dem < once.dem);
+  const evet = x => S.bloklar.filter(b => b.parti !== 'MSP').reduce((a, b) => a + b.n * M.blokTahmini(S, b, x).evet, 0);
+  const sonra = evet(ilk); S.erkenRet = 0; assert.ok(sonra > evet(ilk) + 5, 'ret, kabul eğilimini artırmalı');
+  M.masayaDon(S); assert.equal(S.ekran.id, 'gorev_verildi'); M.olaySec(S, 0); M.masayaDon(S);
+  M.gorevDevret(S); assert.equal(S.basarisiz, 2); assert.ok(S.gorev); M.gorevDevret(S); assert.equal(S.gorev, null);
+  M.siradaki(S); assert.equal(S.ekran.id, 'erken_secim');
+});
+test('42. aydan sonra erken seçim oylanmaz, görev dönmeye devam eder', () => {
+  for (const ay of [42, 43]) { const S = ucDeneme('CHP', ay); assert.ok(S.gorev); assert.equal(S.askida, null); assert.equal(S.ekran.id, 'gorev_verildi'); M.gorevDevret(S); assert.ok(S.gorev); }
+  assert.ok(ucDeneme('CHP', 41).askida);
+});
+test('Üçüncü başarısızlık olay seçeneğindeki iadeyle de, ay bitiminde de oylamaya götürür', () => {
+  const S = M.yeniOyun('CHP', 'normal', 4); bosalt(S); S.basarisiz = 2; S.ekran = { tur: 'olay', id: 'gorev_verildi' };
+  M.olaySec(S, M.secenekler(S, OLAYLAR.find(o => o.id === 'gorev_verildi')).findIndex(x => x.ad.startsWith('Görevi iade'))); assert.equal(S.gorev, null); assert.equal(S.ekran.tur, 'sonuc');
+  M.masayaDon(S); assert.equal(S.ekran.id, 'erken_secim');
+  const T = M.yeniOyun('CHP', 'normal', 4); bosalt(T); T.basarisiz = 2; T.gorev.kalan = 1; M.ayBitir(T);
+  let n = 0; while (T.ekran.id !== 'erken_secim') { assert.ok(n++ < 10, JSON.stringify(T.ekran)); if (T.ekran.tur === 'olay') M.olaySec(T, 0); if (T.ekran.tur === 'oylama') M.oyla(T); M.masayaDon(T); }
+});
+test('Eski kayıt sayaçlarla ve kaldırılan olaysız açılır; oylama beklerken kayıt korunur', () => {
+  const S = M.yeniOyun('CHP', 'normal', 4); delete S.basarisiz; delete S.erkenRet; delete S.askida; S.kuyruk = ['kriz_secim']; S.ekran = { tur: 'olay', id: 'kriz_secim' };
+  M.kayitUyarla(S); assert.equal(S.basarisiz, 0); assert.equal(S.erkenRet, 0); assert.equal(S.askida, null); assert.equal(S.ekran.tur, 'masa'); assert.ok(!S.kuyruk.includes('kriz_secim'));
+  const A = JSON.parse(JSON.stringify(ucDeneme('AP'))); M.kayitUyarla(A); assert.equal(A.gorev, null); assert.ok(A.askida); assert.equal(A.ekran.id, 'erken_secim');
+});

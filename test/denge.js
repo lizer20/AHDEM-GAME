@@ -19,17 +19,21 @@ function deger(S, x) {
 export function botOyna(parti, zorluk, tohum, usta = true, denetle) {
   let S = M.yeniOyun(parti, zorluk, tohum), n = 0, teklif = 0; const r = () => Math.abs(Math.sin(++n * 12.9898 + tohum) * 43758.5453) % 1;
   const en = l => { const u = l.map((x, i) => [x, i]).filter(a => !a[0].engel); return usta ? u.sort((a, b) => deger(S, b[0]) - deger(S, a[0]))[0][1] : u[Math.floor(r() * u.length)][1]; };
+  const erkenSay = { oy: 0, kabul: 0 };
   while (!S.bitti) {
     if (++n > 3000) throw new Error('Sonsuz döngü: ' + JSON.stringify(S.ekran));
     denetle?.(S);
     const e = S.ekran;
-    if (e.tur === 'olay') M.olaySec(S, en(M.secenekler(S, OLAY[e.id])));
+    // erken seçim: usta bot sandıktan vekil kaybetmeyeceğini görürse destekler, acemi yazı tura atar
+    if (e.tur === 'olay' && e.id === 'erken_secim') M.olaySec(S, (usta ? M.sandalyeDagit(M.oyOrani(S), !!S.yasalar.secim)[parti] >= S.sandalye[parti] * .97 : r() < .5) ? 0 : 1);
+    else if (e.tur === 'olay') M.olaySec(S, en(M.secenekler(S, OLAY[e.id])));
     else if (e.tur === 'kart') { const l = M.secenekler(S, KART[e.id]); if (l.every(x => x.engel)) { M.kartKapat(S); M.kartAt(S, e.id); } else M.kartSec(S, en(l)); }
     else if (e.tur === 'sonuc' || e.tur === 'oylamaSonuc') M.masayaDon(S);
     else if (e.tur === 'secim') M.secimSonrasi(S);
     else if (e.tur === 'oylama') {
       if (usta) for (let i = 0; i < 4; i++) { const o = S.oylama, b = [...S.bloklar].filter(b => (o.ikna[b.id] || 0) < 2 && Math.abs(M.blokTahmini(S, b).evet - .5) < .42).sort((a, b) => b.n - a.n)[0]; if (b) M.iknaEt(S, b.id); }
-      M.oyla(S);
+      const erken = S.oylama.tur === 'erken', son = M.oyla(S);
+      if (erken) { erkenSay.oy++; erkenSay.kabul += son.gecti; }
     } else if (e.tur === 'kurma') {
       const k = S.kurma, istek = OYNANIR[parti].program;
       const adaylar = !M.gorevBende(S) ? [[S.gorev.parti], [S.gorev.parti, 'CGP']] : parti === 'CHP' ? [['MSP'], ['DP'], ['CGP', 'MSP'], ['DP', 'CGP']] : parti === 'AP' ? [['MSP', 'DP'], ['MSP', 'CGP', 'MHP'], ['DP', 'CGP', 'MHP']] : [['CHP'], ['AP', 'DP'], ['AP', 'CGP', 'MHP']];
@@ -50,14 +54,17 @@ export function botOyna(parti, zorluk, tohum, usta = true, denetle) {
       if (S.el.length) M.kartAc(S, S.el[Math.floor(r() * S.el.length)]); else M.ayBitir(S);
     }
   }
+  S.erkenSay = erkenSay; // yalnızca ölçüm için
   return S;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const N = +process.argv[2] || 150;
+  const E = { oy: 0, kabul: 0, oyun: 0 };
   for (const usta of [true, false]) for (const p of ['CHP', 'AP', 'MSP']) for (const z of ['kolay', 'normal', 'zor']) {
     const s = {}, t = { puan: 0, oy: 0, enf: 0, dov: 0, ger: 0, ord: 0, dem: 0, yasa: 0, ikt: 0, ay: 0 };
-    for (let i = 0; i < N; i++) { const S = botOyna(p, z, i * 7919 + 13, usta); s[S.son.id] = (s[S.son.id] || 0) + 1; t.puan += S.son.puan; t.oy += M.oyOrani(S)[p]; t.enf += S.enf; t.dov += S.dov; t.ger += S.ger; t.ord += S.ord; t.dem += S.dem; t.yasa += S.son.yapilan; t.ikt += S.karne.iktidarAy; t.ay += S.ay; }
+    for (let i = 0; i < N; i++) { const S = botOyna(p, z, i * 7919 + 13, usta); s[S.son.id] = (s[S.son.id] || 0) + 1; t.puan += S.son.puan; t.oy += M.oyOrani(S)[p]; t.enf += S.enf; t.dov += S.dov; t.ger += S.ger; t.ord += S.ord; t.dem += S.dem; t.yasa += S.son.yapilan; t.ikt += S.karne.iktidarAy; t.ay += S.ay; t.erken = (t.erken || 0) + S.erkenSay.oy; E.oy += S.erkenSay.oy; E.kabul += S.erkenSay.kabul; E.oyun++; }
     console.log(usta ? 'usta  ' : 'acemi ', p, z.padEnd(6), Object.entries(t).map(([k, v]) => `${k}:${(v / N).toFixed(1)}`).join(' '), JSON.stringify(s));
   }
+  console.log(`erken seçim oylaması: oyun başına ${(E.oy / E.oyun).toFixed(2)}, oyun başına erken seçim ${(E.kabul / E.oyun).toFixed(2)}, kabul oranı %${(100 * E.kabul / Math.max(1, E.oy)).toFixed(0)}`);
 }
 void YASALAR;
