@@ -372,3 +372,23 @@ test('dokuz olay doğru ayda uygun olur ve bir aya üçten fazla tarihî olay y�
     assert.ok(Object.values(say).every(v => v <= 3), JSON.stringify(say));
   }
 });
+
+const ortakKur = (basbakan, uyeler, p = 'MSP') => { const S = M.yeniOyun(p, 'normal', 5); bosalt(S); S.kaynak = 6; S.gorev = null; S.hukumet = { tur: 'kurulu', ad: 'Ecevit hükûmeti', basbakan, uyeler, bakanlik: { adalet: p }, protokol: [], sadakat: Object.fromEntries(uyeler.filter(x => x !== p).map(x => [x, 60])), ay: 0 }; return S; };
+test('Küçük ortak çekilir: bedel ödenir, çoğunluk sürerse hükûmet sizsiz devam eder, tekrarlanamaz', () => {
+  const S = ortakKur('CHP', ['CHP', 'DP', 'MSP']); S.sandalye.CHP = 230; S.sandalye.AP -= 45; S.sandalye.DP += 0;
+  const c = M.cekilme(S), once = { kaynak: S.kaynak, eylem: S.eylem, il: S.iliski.CHP, oy: M.oyOrani(S).MSP, birlik: M.partiBirligi(S) };
+  assert.ok(c.coguluk); assert.equal(M.ortakliktanCekil(S), true);
+  assert.ok(!M.iktidarda(S) && M.hukumetVar(S)); assert.equal(S.hukumet.bakanlik.adalet, 'CHP'); assert.equal(S.kaynak, once.kaynak - M.CEKILME_GUCU); assert.equal(S.eylem, once.eylem - 1);
+  assert.ok(S.iliski.CHP < once.il && M.oyOrani(S).MSP < once.oy && M.partiBirligi(S) < once.birlik); assert.equal(S.bekle.cekilme, M.CEKILME_ARASI);
+  S.hukumet.uyeler.push('MSP'); S.ekran = { tur: 'masa' }; assert.match(M.cekilme(S).engel, /beklemelisiniz/); assert.equal(M.ortakliktanCekil(S), false);
+});
+test('Çekilme çoğunluğu düşürürse kalan hükûmet güvenoyu ister; reddedilirse düşer', () => {
+  const S = ortakKur('CHP', ['CHP', 'MSP']); assert.equal(M.cekilme(S).coguluk, false); assert.ok(M.ortakliktanCekil(S));
+  assert.equal(S.oylama.tur, 'guven'); assert.equal(S.oylama.tutum, 'hayir'); assert.ok(!M.hukumetVar(S)); assert.ok(S.gorev); assert.notEqual(S.gorev.parti, 'CHP');
+  S.bloklar.forEach(b => { if (b.parti !== 'CHP') S.oylama.ikna[b.id] = 20; }); assert.equal(M.oyla(S).gecti, false); assert.ok(!M.hukumetVar(S));
+  M.masayaDon(S); assert.equal(S.ekran.id, 'gorev_verildi');
+});
+test('Başbakan ya da muhalefet çekilemez; güç yetmezse kapalıdır', () => {
+  assert.equal(M.cekilme(ortakKur('MSP', ['MSP', 'CHP'])), null); assert.equal(M.cekilme(M.yeniOyun('MSP', 'normal', 1)), null);
+  const S = ortakKur('CHP', ['CHP', 'MSP']); S.kaynak = 1; assert.match(M.cekilme(S).engel, /siyasi güç/); assert.equal(M.ortakliktanCekil(S), false);
+});

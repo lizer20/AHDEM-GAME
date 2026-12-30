@@ -416,6 +416,35 @@ export function hukumetDussun(S, istifa) {
   S.bosluk = 0; S.kurma = null; if (istifa === 'secim') gorevBaslat(S); else gorevBaslat(S, h.basbakan, istifa === 'istifa' && h.basbakan === S.parti); S.el = S.el.filter(k => kartUygun(S, KART[k], true));
 }
 
+/* ---------------- ortaklıktan çekilme ---------------- */
+export const CEKILME_GUCU = 2, CEKILME_ARASI = 8; // siyasi güç bedeli ve iki çekilme arasında beklenecek ay
+// Küçük ortağın çekilmesinin bedeli ve sonucu. Onay ekranı ile uygulama aynı nesneyi kullanır
+export function cekilme(S) {
+  if (!hukumetVar(S) || !iktidarda(S) || basbakanMi(S)) return null;
+  const h = S.hukumet, kalan = h.uyeler.filter(p => p !== S.parti);
+  const etki = { kay: -CEKILME_GUCU, mer: -6, ger: 3, oy: Object.fromEntries(Object.keys(KESIMLER).map(k => [k, -2])), il: Object.fromEntries(kalan.map(p => [p, p === h.basbakan ? -15 : -8])) };
+  const vekil = kalan.reduce((a, p) => a + S.sandalye[p], 0);
+  const engel = S.bekle.cekilme ? `Kısa süre önce bir ortaklıktan ayrıldınız. ${S.bekle.cekilme} ay daha beklemelisiniz.` : S.eylem < 1 ? 'Bu ay hamle kalmadı.' : S.kaynak < CEKILME_GUCU ? `En az ${CEKILME_GUCU} siyasi güç gerekir.` : null;
+  return { etki, kalan, vekil, coguluk: vekil >= 226, engel };
+}
+export function ortakliktanCekil(S) {
+  const c = cekilme(S); if (!c || c.engel || S.ekran?.tur !== 'masa') return false;
+  const h = structuredClone(S.hukumet);
+  etkiUygula(S, c.etki); S.eylem--; S.bekle.cekilme = CEKILME_ARASI;
+  h.uyeler = c.kalan; delete h.sadakat[S.parti]; h.sadakat[h.basbakan] ??= 62;
+  for (const b in h.bakanlik) if (h.bakanlik[b] === S.parti) h.bakanlik[b] = h.basbakan;
+  delete h.egilim;
+  haber(S, `${PARTILER[S.parti].ad} hükûmetten çekildi.`, 'kotu');
+  if (c.coguluk) {
+    S.hukumet = h; S.el = S.el.filter(k => kartUygun(S, KART[k], true));
+    S.ekran = { tur: 'sonuc', baslik: 'Ortaklıktan ayrıldınız', metin: `Bakanlarınız koltuklarını bıraktı. ${h.ad} ${c.vekil} vekille çoğunluğunu koruyor. Artık muhalefettesiniz.`, etki: c.etki };
+  } else { // çoğunluk yitince kalanlar yeniden güvenoyu ister (ortak_cekildi ile aynı yol)
+    h.ad = h.ad.replace(' (azınlık)', '') + ' (azınlık)';
+    hukumetDussun(S); oylamaBaslat(S, { tur: 'guven', sahibi: 'hukumet', hukumet: h, tutum: 'hayir', hedef: -1 });
+  }
+  return true;
+}
+
 /* ---------------- Çankaya'nın görevlendirmesi ---------------- */
 // Görev önce birinci partiye, olmazsa ikinciye verilir. Oyuncunun partisi üçüncüyse o da sıraya girer.
 export const GOREV_SURESI = 2;
