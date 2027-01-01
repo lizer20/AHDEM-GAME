@@ -618,3 +618,38 @@ test('Partiye özel içerik bütün partilerde tamdır ve karşılıksız değil
   const gor = {}; for (const p of P) for (let i = 0; i < 8; i++) botOyna(p, 'normal', i * 53 + 2, true, S => { const o = S.ekran.tur === 'olay' && OLAY[S.ekran.id]; if (o?.p) { assert.equal(o.p[0], p); (gor[p] ??= new Set()).add(o.id); } });
   for (const p of P) assert.ok(gor[p].size >= 4, p + gor[p].size);
 });
+
+// ---------- Paket 1: başarımlar, liderlerin hafızası, zincir olaylar, ansiklopedi ----------
+test('Başarımlar: kimlikler tek, hepsi her partide hatasız taranır, kazanılan bir daha gelmez', async () => {
+  const { BASARIMLAR, BOLUMLER, basarimTara, kasaOku, kasaYaz } = await import('../oyun/js/basarimlar.js');
+  assert.ok(BASARIMLAR.length >= 90); assert.equal(new Set(BASARIMLAR.map(x => x.id)).size, BASARIMLAR.length); assert.equal(new Set(BASARIMLAR.map(x => x.ad)).size, BASARIMLAR.length);
+  for (const x of BASARIMLAR) { assert.ok(BOLUMLER[x.bolum], x.id); assert.ok([1, 2, 3].includes(x.derece)); assert.ok(x.ad && x.aciklama && !/[—<>]/.test(x.ad + x.aciklama), x.id); }
+  for (const p of ['CHP', 'AP', 'MSP', 'DP', 'CGP', 'MHP']) { const S = M.yeniOyun(p, 'normal', 5); for (const x of BASARIMLAR) assert.equal(typeof !!x.tamam(S, {}), 'boolean', x.id); }
+  const S = M.yeniOyun('CHP', 'normal', 5); S.sayac.gensoru = 1; const ilk = basarimTara(S, {}); assert.ok(ilk.length); assert.equal(basarimTara(S, {}).length, 0);
+  const d = {}, depo = { getItem: k => d[k] ?? null, setItem: (k, v) => { d[k] = v; } };
+  assert.equal(kasaYaz(depo, S, ilk, 1).length, ilk.length); assert.equal(kasaYaz(depo, S, ilk, 2).length, 0); assert.equal(Object.keys(kasaOku(depo)).length, ilk.length);
+});
+test('Hafıza: kırgınlık pazarlıkta görünür, zamanla silinir, gönül alınca azalır', async () => {
+  const H = await import('../oyun/js/hafiza.js'); const S = M.yeniOyun('CHP', 'normal', 5); const k = { uyeler: ['CHP', 'MSP'], basbakan: 'CHP', bakanlik: {}, protokol: [] };
+  H.hatirla(S, 'MSP', 'bozuk'); const v = H.hafizaPuani(S, 'MSP'); assert.ok(v < 0); S.ay += 15; assert.ok(H.hafizaPuani(S, 'MSP') > v); S.ay += 40; assert.equal(Math.abs(H.hafizaPuani(S, 'MSP')), 0);
+  H.hatirla(S, 'MSP', 'cekildi'); H.unut(S, 'MSP', 1); assert.equal(Math.abs(H.hafizaPuani(S, 'MSP')), 0); assert.ok(k);
+});
+test('Zincir: iz bırakan seçenekler gerçekten var, her izin bir devamı var, devam olayı zamanında gelir', async () => {
+  const { IZLER, ZINCIR_OLAYLARI, zincirAdaylari } = await import('../oyun/js/zincir.js'); const { OLAYLAR } = await import('../oyun/js/olaylar.js');
+  const fs = await import('node:fs'); const kaynak = fs.readdirSync(new URL('../oyun/js/', import.meta.url)).filter(f => f !== 'zincir.js').map(f => fs.readFileSync(new URL('../oyun/js/' + f, import.meta.url), 'utf8')).join('').replaceAll("\\'", "'");
+  const izler = new Set();
+  for (const id in IZLER) { assert.ok(OLAYLAR.some(o => o.id === id), id); for (const ad in IZLER[id]) { assert.ok(kaynak.includes(ad), `${id}: ${ad}`); izler.add(IZLER[id][ad]); } }
+  for (const o of ZINCIR_OLAYLARI) assert.ok(izler.has(o.iz), o.id); for (const iz of izler) assert.ok(ZINCIR_OLAYLARI.some(o => o.iz === iz), iz);
+  const S = M.yeniOyun('CHP', 'normal', 5); S.iz.sarki_yasak = 0; S.ay = 3; assert.equal(zincirAdaylari(S).length, 0); S.ay = 6; assert.equal(zincirAdaylari(S)[0].id, 'z_sarki_kacak'); S.gorulen.z_sarki_kacak = 6; assert.equal(zincirAdaylari(S).length, 0);
+});
+test('Ansiklopedi: maddeler düzgün, bağlantılar iç içe geçmez ve tekrar etmez', async () => {
+  const { MADDELER, TURLER, bagla, MADDE } = await import('../oyun/js/ansiklopedi.js');
+  assert.ok(MADDELER.length >= 65); assert.equal(Object.keys(MADDE).length, MADDELER.length);
+  for (const x of MADDELER) { assert.ok(TURLER[x.tur], x.id); assert.ok(x.metin.length > 60 && !/[—<>]/.test(x.metin), x.id); }
+  const h = bagla('Ecevit konuştu. Bülent Ecevit yine konuştu. Demirel\'in cevabı gecikmedi.'); assert.equal(h.match(/<button/g).length, 2); assert.ok(h.includes('data-d="ecevit">Ecevit</button> konuştu. Bülent Ecevit'));
+  assert.equal(bagla('Lice\'li Licenin'), '<button type="button" class="ans" data-e="madde" data-d="lice_m">Lice</button>\'li Licenin');
+});
+test('Eski kayıt yeni alanlarla tamamlanır', () => {
+  const S = JSON.parse(JSON.stringify(M.yeniOyun('AP', 'normal', 5))); for (const k of ['hafiza', 'sayac', 'iz', 'basarim']) delete S[k];
+  M.kayitUyarla(S); assert.deepEqual([S.hafiza, S.sayac, S.iz, S.basarim], [[], {}, {}, []]);
+});

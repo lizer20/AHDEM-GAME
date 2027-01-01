@@ -7,6 +7,8 @@ import { kanatDerdi, ayril, altSinir } from './baski.js';
 import { iktidarda, basbakanMi, ortaklar, hukumetVar, iktidarSandalye, tarih, oyuncuHizipleri, partiTepkisi, ERKEN_SON } from './motor.js';
 import { DUZENLER, TUR_SINIRI, EN_COK, adaKur, konferansAc, karsiKabul, harekatYap, kaos, pay, savasAyi, gecHarekat, hatlar, ilerlenebilir } from './kibris.js';
 import { KOSK, PARTI_OLAYLARI } from './partiye.js';
+import { ZINCIR } from './zincir.js';
+import { hatirla } from './hafiza.js';
 import { yerelKur, yerelAc, sandikAc, sizinki } from './yerel.js';
 const kisa = p => PARTILER[p].kisa;
 function kanatKop(S, A, pay) {
@@ -522,7 +524,7 @@ export const OLAYLAR = [
   metin: 'Partisiyle arası açılan birkaç vekil "bir çay içelim" haberi yolladı. Karşılığında ne istedikleri de söylenti olmaktan çıktı.',
   secenek: [
     { ad: 'İlkeli davran, görüşme', etki: { dem: 2, mer: 3 }, sonuc: 'Kapıyı kapattınız. Grubunuz alkışladı.' },
-    { ad: 'Görüş, ikna et', not: '1 ile 3 arasında vekil partinize geçer, eski partileri küser.', etki: { kay: -3, dem: -2 }, sonuc: '', yap: (S, A) => { const k = [...['DP', 'BGS', 'CGP', 'AP', 'CHP', 'MSP']].filter(p => p !== S.parti && S.sandalye[p] > 2)[0], n = A.vekilTasi(S, k, S.parti, 1 + Math.floor(A.rast(S) * 3)); S.iliski[k] = Math.max(0, S.iliski[k] - 7); A.haber(S, `${n} vekil ${kisa(k)} saflarından partinize geçti.`, 'hukumet'); S.ekran = { tur: 'sonuc', baslik: 'Rozetler değişti', metin: `${n} vekil ${kisa(k)} saflarından ayrılıp partinize katıldı. Eski arkadaşları bunu unutmayacak.`, etki: { kay: -3, dem: -2 } }; } },
+    { ad: 'Görüş, ikna et', not: '1 ile 3 arasında vekil partinize geçer, eski partileri küser.', etki: { kay: -3, dem: -2 }, sonuc: '', yap: (S, A) => { const k = [...['DP', 'BGS', 'CGP', 'AP', 'CHP', 'MSP']].filter(p => p !== S.parti && S.sandalye[p] > 2)[0], n = A.vekilTasi(S, k, S.parti, 1 + Math.floor(A.rast(S) * 3)); S.iliski[k] = Math.max(0, S.iliski[k] - 7); hatirla(S, k, 'vekil'); A.haber(S, `${n} vekil ${kisa(k)} saflarından partinize geçti.`, 'hukumet'); S.ekran = { tur: 'sonuc', baslik: 'Rozetler değişti', metin: `${n} vekil ${kisa(k)} saflarından ayrılıp partinize katıldı. Eski arkadaşları bunu unutmayacak.`, etki: { kay: -3, dem: -2 } }; } },
     { ad: 'Söylentiyi basına sızdır', etki: { oy: { memur: .5 }, il: { DP: -4, AP: -3 } }, sonuc: 'Ertesi gün üç ayrı tekzip yayımlandı.' }] },
 { id: 'kotu_hasat', genel: 1, tekrar: 15, simge: 'bugday', kosul: S => [6, 7, 8].includes(tarih(S.ay).ay), ust: 'BAŞAKLAR BOYNU BÜKÜK', ad: 'Kuraklık harmanı vurdu',
   metin: 'İç Anadolu\'da yağmur yağmadı. Köylü borcunu ödeyemiyor, Ziraat Bankası\'nın kapısında kuyruk var. Buğday ithal etmek gerekebilir.',
@@ -1061,5 +1063,6 @@ export const OLAYLAR = [
   metin: 'Son mitingler bitti, meydanlar süpürüldü. Milyonlarca seçmen sabahın erken saatinden itibaren sandık başında. Dört yılın hesabı bugün görülüyor.',
   secenek: [{ ad: 'Sandıkları aç', etki: {}, sonuc: '', yap: (S, A) => A.secimYap(S) }] },
 ...PARTI_OLAYLARI,
+...ZINCIR,
 ];
 export const OLAY = Object.fromEntries(OLAYLAR.map(o => [o.id, o]));

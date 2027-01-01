@@ -1,4 +1,5 @@
 // Kartlar. deste: parti | hukumet ve dis (yalnızca iktidar) | muhalefet ve dismuh (yalnızca muhalefet). bekle: yeniden çıkana kadar geçecek ay.
+import { hatirla, say } from './hafiza.js';
 import { ortaklar, hukumetVar, oyuncuHizipleri, iktidarSandalye } from './motor.js';
 import { PARTILER, GRUPLAR } from './partiler.js';
 import { adaKur, konferansAc, pay, ilerlenebilir, TUR_SINIRI } from './kibris.js';
@@ -141,12 +142,12 @@ export const KARTLAR = [
   { ad: 'Köy kalkınma programı', etki: { kay: -1, oy: { koylu: 1.6 } }, sonuc: 'Muhtarlar metni satır satır tartıştı.' }] },
 { id: 'transfer', deste: 'parti', ad: 'Vekil transferi', simge: 'el', bekle: 6, metin: 'Teşkilatın elinde partisinden memnun olmayan vekillerin listesi var. Hangi kapıyı çalacaksınız?',
   secenek: S => Object.keys(S.iliski).filter(p => S.sandalye[p] > 3).sort((a, b) => S.sandalye[b] - S.sandalye[a]).slice(0, 5).map(p => ({ ad: p === 'BGS' ? 'Bağımsızları davet et' : `${PARTILER[p].kisa} sıralarından vekil çek`, etki: { kay: -3, dem: -2 }, sonuc: '', yap: (S, A) => {
-    const n = A.vekilTasi(S, p, S.parti, Math.min(S.sandalye[p] - 1, 1 + Math.floor(A.rast(S) * (p === 'BGS' ? 3 : 5)))); if (p !== 'BGS') A.iliskiDegis(S, S.parti, p, -10);
+    const n = A.vekilTasi(S, p, S.parti, Math.min(S.sandalye[p] - 1, 1 + Math.floor(A.rast(S) * (p === 'BGS' ? 3 : 5)))); if (p !== 'BGS') A.iliskiDegis(S, S.parti, p, -10); hatirla(S, p, 'vekil');
     A.haber(S, `${n} ${p === 'BGS' ? 'bağımsız vekil' : PARTILER[p].kisa + ' vekili'} ${PARTILER[S.parti].kisa} sıralarına geçti.`, 'hukumet'); S.ekran = { tur: 'sonuc', baslik: 'Yeni rozetler takıldı', metin: `${n} vekil grubunuza katıldı. Artık ${S.sandalye[S.parti]} vekilsiniz.${p === 'BGS' ? '' : ' Eski partileri bunu unutmayacak.'}`, etki: { kay: -3, dem: -2 } };
   } })).concat([{ ad: 'Listeyi yırt', etki: { dem: 2, mer: 2 }, sonuc: 'Transfer yapmadınız, saygı topladınız.' }]) },
 { id: 'cati', deste: 'parti', ad: 'Birleşme çağrısı', simge: 'el', bekle: 8, kosul: S => catiAday(S).length > 0, metin: 'Küçük bir partiyi kendi çatınıza davet edebilirsiniz. İlişkiniz 60 ve üstündeyse kapı açıktır; kabul etme ihtimali ilişkiyle artar.',
   secenek: S => catiAday(S).slice(0, 4).map(p => ({ ad: `${PARTILER[p].kisa} ile birleş (${S.sandalye[p]} vekil, ilişki ${Math.round(S.iliski[p])})`, etki: { kay: -4 }, sonuc: '', yap: (S, A) => {
-    const ok = A.rast(S) < (S.iliski[p] - 45) / 50, n = S.sandalye[p]; if (ok) A.birles(S, p, S.parti); else A.iliskiDegis(S, S.parti, p, -3);
+    const ok = A.rast(S) < (S.iliski[p] - 45) / 50, n = S.sandalye[p]; if (ok) { A.birles(S, p, S.parti); say(S, 'birlesme'); } else A.iliskiDegis(S, S.parti, p, -3);
     S.ekran = { tur: 'sonuc', baslik: ok ? 'Tek çatı altında' : 'Teklif geri çevrildi', metin: ok ? `${n} vekil grubunuza katıldı. Artık ${S.sandalye[S.parti]} vekilsiniz.` : `${PARTILER[p].ad} tabelasını indirmeye razı olmadı.`, etki: { kay: -4 } };
   } })).concat([...catiAday(S).slice(0, 1).map(p => ({ ad: `${kisa(p)} ile yalnızca seçim iş birliği konuş`, not: 'İki partinin ilişkisi güçlenir, kimse tabelasını indirmez.', etki: { kay: -1 }, yap: (S, A) => A.iliskiDegis(S, S.parti, p, 6), sonuc: 'Birkaç ilde birbirinizin adayına dokunmamaya söz verdiniz.' })), { ad: 'Çağrıyı ertele', etki: { mer: 1 }, sonuc: 'Dosya rafa kalktı.' }]) },
 { id: 'arabulucu', deste: 'parti', ad: 'Arabuluculuk', simge: 'el', bekle: 5, metin: 'Ortak olmasını istediğiniz iki parti birbirine küsse kabine kurulmaz. Hangi iki lideri aynı sofraya oturtacaksınız?',
