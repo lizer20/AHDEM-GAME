@@ -1,4 +1,5 @@
 // Oyun kuralları. Arayüzden tamamen bağımsızdır; Node ile test edilir.
+import { suruyor as adaSuruyor } from './kibris.js';
 import { PARTILER, SIRA, HIZIPLER, AI_BLOKLARI, OYNANIR, KESIMLER, YAKINLIK, BAKANLIKLAR, ISTEK, ILISKILER, DANISMANLAR, KURULACAK } from './partiler.js';
 import { YASALAR, YASA } from './yasalar.js';
 import { OLAYLAR, OLAY } from './olaylar.js';
@@ -32,7 +33,7 @@ export function rast(S) {
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
-const gurultu = (S, g) => (rast(S) + rast(S) - 1) * g;
+export const gurultu = (S, g) => (rast(S) + rast(S) - 1) * g;
 const sec = (S, dizi) => dizi[Math.floor(rast(S) * dizi.length)];
 
 /* ---------------- kamuoyu ---------------- */
@@ -168,7 +169,7 @@ export function yeniOyun(parti, zorluk = 'normal', tohum = Math.floor(Math.rando
     basarisiz: 0, erkenRet: 0, askida: null, // üst üste boşa çıkan görevlendirme, reddedilen erken seçim önergesi, oylama beklerken askıdaki görev
     enf: 15.4, buy: 5.4, isz: 8.1, dov: 2000, dovA: 0, but: -1.5,
     ger: 28, ord: 62, dem: 55, abd: 58, ssc: 38, aet: 50, yun: 42,
-    petrol: 0, ambargo: 0, kibris: 'gergin', hashas: 'yasak', kitlik: 0,
+    petrol: 0, ambargo: 0, kibris: 'gergin', ada: null, hashas: 'yasak', kitlik: 0,
     yasalar: {}, reddedilen: {}, gorulen: {}, bekle: {}, danisman: 0, el: [], bayrak: {},
     kuyruk: [], ekran: null, gunluk: [], gecmis: [], karne: { protokol: 0, bozulan: 0, iktidarAy: 0, basbakanAy: 0, guvenoyu: 0 },
     secim: 0, ozet: null,
@@ -483,6 +484,7 @@ export const gorevBende = S => S.gorev?.parti === S.parti;
 export function gorevIade(S) { if (!gorevBende(S)) return false; gorevDevret(S); siradaki(S); return true; }
 // Eski kayıtları yeni kurallara taşır
 export function kayitUyarla(S) {
+  S.ada ??= null;
   S.kaynak = Math.min(12, S.kaynak); S.arasi = { ...ILISKILER, ...S.arasi };
   S.kapali ??= Object.fromEntries(KURULACAK.map(p => [p, 1])); S.kopus ??= {};
   baskiKur(S);
@@ -735,6 +737,7 @@ function olaylariTopla(S) {
 function gecerli(S, id) {
   if (['butce', 'hukumet_tasarisi'].includes(id)) return hukumetVar(S);
   if (['gensoru_geldi'].includes(id)) return hukumetVar(S) && iktidarda(S);
+  if (['kibris_red', 'kibris_harekat', 'kibris_ateskes'].includes(id)) return adaSuruyor(S);
   if (id === 'ortak_cekildi') return S.hukumet.uyeler.includes(S.bayrak.kacan);
   if (id === 'erken_secim') return !!S.askida;
   if (id === 'ortaklik_teklifi') return !hukumetVar(S) && !!S.bayrak.ortaklik && S.gorev?.parti === S.bayrak.ortaklik.basbakan;

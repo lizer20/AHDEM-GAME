@@ -9,6 +9,7 @@ import { SONLAR, FOTO } from '../oyun/js/metinler.js';
 import { OLAY_FOTO } from '../oyun/js/olayfoto.js';
 import { existsSync } from 'node:fs';
 import { botOyna } from './denge.js';
+import * as K from '../oyun/js/kibris.js';
 import * as B from '../oyun/js/baski.js';
 import { OLAY } from '../oyun/js/olaylar.js';
 import { GRUPLAR } from '../oyun/js/partiler.js';
@@ -103,7 +104,7 @@ test('Her olayda parasız kalınca da seçilebilir bir seçenek vardır', () => 
   for (const p of ['CHP', 'AP', 'MSP']) for (const ik of [true, false]) {
     const S = M.yeniOyun(p, 'normal', 3); S.kaynak = 0; const u = ik ? [p, 'CGP'] : ['DP', 'CGP'];
     S.hukumet = { ...S.hukumet, tur: 'kurulu', basbakan: u[0], uyeler: u, sadakat: { CGP: 50, DP: 50 } }; S.bayrak = { hareket: { tur: 'yeni', ana: 'AP', hedef: 'YUP', n: 9 }, kanat: S.bloklar.find(b => b.parti === p).id, kacan: 'CGP', tasari: 'af', aday: S.hukumet, ortaklik: { uyeler: ['DP', p], basbakan: 'DP', bakanlik: {}, protokol: [] } };
-    for (const o of OLAYLAR) assert.ok(M.secenekler(S, o).some(x => !x.engel), `${o.id} ${p} ${ik}`);
+    for (const o of OLAYLAR.filter(o => ik || o.secenek || o.muhalefet)) assert.ok(M.secenekler(S, o).some(x => !x.engel), `${o.id} ${p} ${ik}`);
   }
 });
 test('Kayıt ve yükleme aynı oyunu sürdürür', () => {
@@ -366,6 +367,7 @@ test('dokuz olay doğru ayda uygun olur ve bir aya üçten fazla tarihî olay y�
       if (S.ekran.tur === 'olay') { const o = OLAY[S.ekran.id]; if (o.ay !== undefined) say[S.ay] = (say[S.ay] || 0) + 1; M.olaySec(S, M.secenekler(S, o).findIndex(x => !x.engel)); }
       else if (S.ekran.tur === 'oylama') M.oyla(S);
       else if (S.ekran.tur === 'secim') M.secimSonrasi(S);
+      else if (S.ekran.tur === 'konferans') K.teklifEt(S, M.API);
       else if (S.ekran.tur === 'masa') M.ayBitir(S);
       else M.masayaDon(S);
     }
@@ -493,4 +495,38 @@ test('Yayın kopyasında bütün kod ve stil adresleri aynı sürümü taşır, 
     for (const f of Object.values(FOTO)) assert.ok(fs.existsSync(kok + 'img/' + f), f); for (const o of Object.values(OLAY_FOTO)) assert.ok(fs.existsSync(kok + 'img/olay/' + o.dosya), o.dosya);
     for (const [, u] of fs.readFileSync(kok + 'oyun.css', 'utf8').matchAll(/url\((font\/[^)]+)\)/g)) assert.ok(fs.existsSync(kok + u), u);
   } finally { fs.rmSync(d, { recursive: true }); }
+});
+
+const adaOyun = (tohum, hal = 'harekat1') => { const S = M.yeniOyun('CHP', 'normal', tohum); S.gorev = null; S.ay = 10; S.kaynak = 8; S.kuyruk = []; S.bayrak = {}; S.kibris = hal; S.hukumet = { tur: 'kurulu', ad: 'Deneme', uyeler: ['CHP', 'MSP'], basbakan: 'CHP', sadakat: { MSP: 60 }, bakanlik: {}, protokol: [], ay: 5 }; return S; };
+const sec = (S, id, bas) => { assert.equal(S.ekran.id, id); const i = M.secenekler(S, OLAY[id]).findIndex(x => x.ad.startsWith(bas)); assert.ok(i >= 0, bas); assert.ok(M.olaySec(S, i), bas); };
+test('Kıbrıs konferansı: ret üç yol açar, harekâtın sınırı seçilir, masaya güçlü dönülür', () => {
+  let ret = 0, kabul = 0;
+  for (let t = 0; t < 60; t++) {
+    const S = adaOyun(t); S.kuyruk = ['kibris_ikinci']; M.siradaki(S); sec(S, 'kibris_ikinci', 'Cenevre'); assert.equal(S.ekran.tur, 'konferans');
+    K.oranDegis(S, 500); assert.equal(S.ada.oran, 50); K.oranDegis(S, -500); assert.equal(S.ada.oran, 5); K.oranDegis(S, 29); K.tavizCevir(S, 'asker');
+    const beklenen = K.anlasmaEtkisi(S), once = { ord: S.ord, abd: S.abd };
+    if (K.teklifEt(S, M.API)) { kabul++; assert.equal(S.kibris, 'kanton'); assert.equal(K.pay(S), 34); assert.deepEqual(S.ekran.etki, beklenen); assert.ok(S.abd > once.abd); continue; }
+    ret++; assert.equal(S.ekran.id, 'kibris_red'); const adlar = M.secenekler(S, OLAY.kibris_red).map(x => x.ad).join('|');
+    for (const a of ['Harekâta devam', 'Pazarlığa dön', 'Yeter']) assert.ok(adlar.includes(a), a);
+    assert.ok(!/ihtimal|%/.test(adlar));
+    if (t % 3 === 0) { sec(S, 'kibris_red', 'Yeter'); assert.equal(S.kibris, 'harekat1'); assert.equal(K.pay(S), 7); M.masayaDon(S); assert.equal(S.ekran.tur, 'masa'); }
+    else if (t % 3 === 1) { sec(S, 'kibris_red', 'Pazarlığa'); assert.equal(S.ekran.tur, 'konferans'); S.ada.oran = 50; }
+    else {
+      sec(S, 'kibris_red', 'Harekâta'); M.masayaDon(S); sec(S, 'kibris_harekat', 'Mağusa-Lefke'); assert.equal(S.kibris, 'harekat2'); assert.equal(K.pay(S), 36); M.masayaDon(S);
+      sec(S, 'kibris_ateskes', 'İlerlemeyi'); assert.equal(K.pay(S), 42); M.masayaDon(S);
+      assert.ok(!M.secenekler(S, OLAY.kibris_ateskes).some(x => x.ad.startsWith('İlerlemeyi'))); sec(S, 'kibris_ateskes', 'Ateşkes ilan et, masaya'); assert.equal(S.ekran.tur, 'konferans');
+    }
+  }
+  assert.ok(ret > 35 && kabul > 0, `${ret}/${kabul}`);
+});
+test('Kıbrıs: güçlü el ve taviz işe yarar, teklif hakkı sınırlıdır, eski kayıt açılır', () => {
+  const S = adaOyun(3); K.adaKur(S); const p = (o, d = 'federasyon', t = []) => K.kabulIhtimali(S, { oran: o, duzen: d, taviz: t });
+  assert.ok(p(34) < .12); assert.ok(p(15) > p(25)); assert.ok(p(25, 'federasyon', ['donus']) > p(25)); const once = p(30); S.kibris = 'harekat2'; S.ada.elde = 36; assert.ok(p(30) > once); assert.ok(p(36) < .5);
+  S.ada.tur = K.TUR_SINIRI; S.ekran = { tur: 'konferans' }; assert.equal(K.teklifEt(S, M.API), null);
+  S.ekran = { tur: 'olay', id: 'kibris_red' }; assert.ok(M.secenekler(S, OLAY.kibris_red).find(x => x.ad.startsWith('Pazarlığa')).engel);
+  const E = adaOyun(4, 'harekat2'); delete E.ada; M.kayitUyarla(E); assert.equal(E.ada, null); assert.equal(K.pay(E), 36);
+  const T = adaOyun(5, 'harekat2'); T.ekran = { tur: 'konferans' }; assert.ok(dosyaOku(JSON.stringify(T)).hata); K.adaKur(T); assert.ok(dosyaOku(JSON.stringify(T)).S); T.ada.duzen = 'yok'; assert.ok(dosyaOku(JSON.stringify(T)).hata);
+});
+test('yalnız iktidara ait adımlar muhalefette açılmaz', () => {
+  for (const id of OLAYLAR.filter(o => !o.secenek && !o.muhalefet).map(o => o.id)) { const S = adaOyun(2); K.adaKur(S); S.hukumet.uyeler = ['AP']; S.hukumet.basbakan = 'AP'; S.kuyruk = [id]; M.siradaki(S); assert.equal(S.ekran.tur, 'masa', id); }
 });

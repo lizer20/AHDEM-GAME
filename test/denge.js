@@ -6,6 +6,7 @@ import { OYNANIR, ISTEK } from '../oyun/js/partiler.js';
 import { YASALAR, YASA } from '../oyun/js/yasalar.js';
 import { OLAY } from '../oyun/js/olaylar.js';
 import { KART } from '../oyun/js/kartlar.js';
+import * as K from '../oyun/js/kibris.js';
 import { fileURLToPath } from 'node:url';
 
 const pay = { isci: .2, koylu: .4, esnaf: .14, memur: .11, tuccar: .04, genc: .11 };
@@ -51,6 +52,9 @@ export function botOyna(parti, zorluk, tohum, usta = true, denetle, ihmalci = fa
       if (usta) for (const p of k.uyeler) if (p !== parti) for (const b of ISTEK[p] || []) if (!M.kabulPuani(S, k, p).kabul) k.bakanlik[b] = p;
       if (usta && k.uyeler.some(p => p !== parti && !M.kabulPuani(S, k, p).kabul)) { S.kurma = null; S.ekran = { tur: 'masa' }; continue; }
       if (!M.kurmaTeklif(S).kabul) { S.kurma = null; S.ekran = { tur: 'masa' }; }
+    } else if (e.tur === 'konferans') {
+      S.ada.oran = usta ? 18 : K.EN_AZ + Math.floor(r() * 46); S.ada.duzen = usta ? 'kanton' : Object.keys(K.DUZENLER)[Math.floor(r() * 3)];
+      S.ada.taviz = usta ? ['donus'] : r() < .5 ? [] : ['asker']; K.teklifEt(S, M.API);
     } else if (e.tur === 'danisman') { S.ekran = { tur: 'masa' }; }
     else if (e.tur === 'masa') {
       if (S.eylem < 1) { M.ayBitir(S); continue; }

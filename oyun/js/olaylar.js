@@ -5,6 +5,7 @@ import { PARTILER, BAKANLIKLAR } from './partiler.js';
 import { YASA } from './yasalar.js';
 import { kanatDerdi, ayril, ALT_SINIR } from './baski.js';
 import { iktidarda, basbakanMi, ortaklar, hukumetVar, iktidarSandalye, tarih, oyuncuHizipleri, partiTepkisi, ERKEN_SON } from './motor.js';
+import { DUZENLER, TUR_SINIRI, EN_COK, adaKur, konferansAc, karsiKabul, ilerle, pay, savasAyi } from './kibris.js';
 const kisa = p => PARTILER[p].kisa;
 function kanatKop(S, A, pay) {
   const b = S.bloklar.find(x => x.id === S.bayrak.kanat); if (!b) return;
@@ -125,14 +126,55 @@ export const OLAYLAR = [
     { ad: 'Hükûmete açık destek ver', etki: { mer: 3, ord: 4, oy: { memur: 1.2, koylu: .6 }, il: { CHP: 5, AP: 5, MSP: 4, CGP: 4 } }, sonuc: 'Türk birlikleri 20 Temmuz\'da adaya çıktı. Meclis ayakta alkışladı, siz de.' },
     { ad: 'Destekle, ama hazırlıkları sorgula', etki: { oy: { genc: .7, memur: .6 }, ord: -2 }, sonuc: 'Harekât başarıyla sürerken sorularınız biraz soğuk karşılandı.' }] },
 { id: 'kibris_ikinci', ay: 10, pencere: 0, simge: 'ada', kosul: S => S.kibris === 'harekat1', ust: 'CENEVRE\'DE SİNİRLER GERGİN', ad: 'Masa mı, ikinci harekât mı?',
-  metin: 'Cenevre\'de görüşmeler tıkandı. Ankara iki bölgeli bir düzen istiyor, karşı taraf zaman. Köprü başındaki birlikler dar bir alanda sıkışmış durumda. Komutanlar "beklemek tehlikeli" diyor.',
+  metin: S => iktidarda(S) ? 'Birlikler adanın yaklaşık yüzde 7\'sinde, dar bir köprü başında sıkışmış durumda. Cenevre\'de masa kuruldu: Ankara ayrı bir Türk bölgesi istiyor, karşı taraf zaman. Komutanlar "beklemek tehlikeli" diyor. Masaya hangi haritayla oturulacağına siz karar vereceksiniz.' : 'Cenevre\'de görüşmeler tıkandı. Ankara iki bölgeli bir düzen istiyor, karşı taraf zaman. Köprü başındaki birlikler dar bir alanda sıkışmış durumda. Komutanlar "beklemek tehlikeli" diyor.',
   iktidar: [
-    { ad: 'İkinci harekâtı başlat', etki: { kibris: 'harekat2', huk: 2.5, ord: 10, abd: -16, aet: -10, yun: 14, dov: -160 }, sonuc: '14 Ağustos\'ta başlayan harekât iki günde Mağusa-Lefke hattına ulaştı. Dünya basını ise bu defa hayli sert.' },
-    { ad: 'Kantonal çözüme razı ol', etki: { kibris: 'kanton', huk: -.6, ord: -7, abd: 6, aet: 8, yun: -6, kay: 1 }, sonuc: 'İmzalar atıldı. Batı başkentleri rahatladı, içeride "zafer masada verildi" diyenler çok.' }],
+    { ad: 'Cenevre\'ye git, teklifini masaya koy', etki: {}, not: 'Adanın ne kadarını, hangi düzende istediğinizi siz belirlersiniz. Kabul edileceğinin güvencesi yok.', sonuc: '', yap: konferansAc },
+    { ad: 'Masayı bekleme, harekâtı sürdür', etki: { ord: 3, aet: -3 }, not: 'Sonraki adımda birliklerin nerede duracağını seçersiniz.', sonuc: 'Dışişleri heyeti Cenevre\'den çağrıldı. Genelkurmay haritaları masaya serdi.', yap: S => { adaKur(S); S.kuyruk.unshift('kibris_harekat'); } },
+    { ad: 'Ateşkes hattında kal', etki: { ord: -9, huk: -1, abd: 4, aet: 5, yun: -4 }, sonuc: 'Birlikler köprü başında kaldı. Batı memnun, komutanlar değil.', yap: S => { adaKur(S); } }],
   gidis: { kibris: 'harekat2', huk: 2, ord: 8, abd: -16, aet: -10, yun: 14, dov: -160 },
   muhalefet: [
     { ad: 'Askerin yanındayız', etki: { ord: 3, oy: { koylu: .5 } }, sonuc: 'Harekât iki günde Mağusa-Lefke hattında durdu.' },
     { ad: 'Dünyada yalnız kalmayalım', etki: { aet: 3, abd: 2, oy: { memur: .6, koylu: -.5 } }, sonuc: 'Harekât yapıldı. Uyarınız ileride hatırlanacak.' }] },
+// Yalnızca konferans ve harekât adımlarından açılır
+{ id: 'kibris_red', simge: 'ada', ust: 'TEKLİF REDDEDİLDİ', ad: 'Masada anlaşma çıkmadı',
+  metin: S => `${S.ada?.itiraz || 'Karşı taraf teklifi geri çevirdi.'} ${S.ada?.karsi ? 'Ancak kapı büsbütün kapanmadı, önünüzde bir karşı teklif var.' : 'Karşı teklif de gelmedi.'} ${savasAyi(S) ? 'Telefonun öbür ucunda Ankara bekliyor: devam mı, pazarlık mı, yoksa yeter mi?' : 'Heyetiniz sizden talimat bekliyor.'}`,
+  secenek: S => [
+    { ad: `Karşı teklifi kabul et: yüzde ${S.ada?.karsi?.oran}, ${DUZENLER[S.ada?.karsi?.duzen]?.ad.toLocaleLowerCase('tr')}`, goster: S => !!S.ada?.karsi, etki: {}, not: 'Kalıcı anlaşma imzalanır, dosya kapanır.', sonuc: '', yap: karsiKabul },
+    { ad: 'Harekâta devam et', goster: savasAyi, etki: { ord: 4, aet: -3 }, not: 'Sonraki adımda birliklerin nerede duracağını seçersiniz.', sonuc: 'Şifreli mesaj gece yarısı Ankara\'ya ulaştı. Birliklere hazırlık emri verildi.', yap: S => S.kuyruk.unshift('kibris_harekat') },
+    { ad: 'Pazarlığa dön', etki: { kay: -1, ord: -3 }, kosul: S => (S.ada?.tur ?? 0) < TUR_SINIRI, engel: 'Heyetler yoruldu, bu masada yeni teklif verilemez.', not: S => `Yeni bir teklif hazırlarsınız. Bu masada en çok ${TUR_SINIRI} teklif verilebilir, ${S.ada?.tur ?? 0} teklif verdiniz.`, sonuc: '', yap: konferansAc },
+    { ad: 'Yeter, bulunduğumuz hatta kalalım', etki: { ord: -7, huk: -.8, abd: 3, aet: 3 }, sonuc: S => `Anlaşma yok, ilerleme de yok. Ateşkes hattı adanın yaklaşık yüzde ${pay(S)} kadarını içeriyor.` }] },
+{ id: 'kibris_harekat', simge: 'ada', ust: 'İKİNCİ HAREKÂT', ad: 'Birlikler nerede dursun?',
+  metin: 'Genelkurmay üç hat çizdi. Daha geniş bir hat masada daha güçlü bir el demek, ama can kaybı, yerinden olanların sayısı ve dışarıdan gelecek tepki de onunla büyür. Karar bu gece verilmeli.',
+  iktidar: [
+    { ad: 'Yalnızca Lefkoşa-Mağusa yolunu aç', etki: { kibris: 'harekat2', huk: .8, ord: 3, abd: -9, aet: -6, yun: 8, dov: -90 }, not: 'Denetim adanın yaklaşık yüzde 20\'sine çıkar. Dış tepkinin en hafif olacağı hat.', sonuc: 'Sıkışan birliklere yol açıldı, Mağusa surlarındaki Türklere ulaşıldı. Ada yollarında iki yönlü bir göç başladı.', yap: S => { ilerle(S, 20); S.kuyruk.unshift('kibris_ateskes'); } },
+    { ad: 'Mağusa-Lefke hattına kadar ilerle', etki: { kibris: 'harekat2', huk: 2.5, ord: 10, abd: -16, aet: -10, yun: 14, dov: -160 }, not: 'Denetim adanın yaklaşık yüzde 36\'sına çıkar. Dış tepki sert olur.', sonuc: '14 Ağustos\'ta başlayan harekât iki günde Mağusa-Lefke hattına ulaştı. On binlerce kişi evini bıraktı. Dünya basını bu defa hayli sert.', yap: S => { ilerle(S, 36); S.kuyruk.unshift('kibris_ateskes'); } },
+    { ad: 'Hattı güneye, Larnaka yönüne taşı', etki: { kibris: 'harekat2', huk: 1.5, ord: 6, abd: -25, aet: -18, yun: 24, dov: -270, ger: 3 }, not: 'Denetim adanın yaklaşık yüzde 44\'üne çıkar. Dış tepki ve döviz kaybı en ağır burada.', sonuc: 'İlerleme İngiliz üslerinin yakınına kadar sürdü. Kayıplar arttı, Güvenlik Konseyi geceyi toplantıda geçirdi.', yap: S => { ilerle(S, 44); S.kuyruk.unshift('kibris_ateskes'); } }] },
+{ id: 'kibris_ateskes', simge: 'ada', ust: 'DÜNYA ATEŞKES İSTİYOR', ad: 'Silahlar susacak mı?',
+  metin: S => `Denetimdeki alan adanın yaklaşık yüzde ${pay(S) ?? 36} kadarı. Birleşmiş Milletler ateşkes çağrısını yineledi, Washington ve Londra telefonda. Sahada kazanılanı korumak, masaya taşımak ya da daha da ilerlemek mümkün.`,
+  iktidar: [
+    { ad: 'Yeter, ateşkes ilan et', etki: { abd: 3, yun: -3, ger: -1 }, sonuc: 'Saat 18.00\'de silahlar sustu. Hat, bundan sonra haritalarda ince bir çizgi olarak kalacak.' },
+    { ad: 'Ateşkes ilan et, masaya bu güçle dön', etki: { kay: -1, aet: 4, ord: -4 }, kosul: S => (S.ada?.tur ?? 0) < TUR_SINIRI, engel: 'Bu masada verilebilecek teklifler tükendi.', not: 'Yeni bir teklif hazırlarsınız.', sonuc: '', yap: konferansAc },
+    { ad: 'İlerlemeyi sürdür', goster: S => !S.ada?.ek && (S.ada?.elde ?? 0) < EN_COK, etki: { ord: 3, abd: -11, aet: -9, yun: 10, dov: -120, ger: 2 }, not: 'Denetim yaklaşık 6 puan artar. Yalnızca bir kez yapılabilir.', sonuc: 'Birlikler birkaç köy ve tepe daha aldı. Her kilometrenin bedeli bir öncekinden ağır oldu.', yap: S => { adaKur(S); S.ada.ek = true; ilerle(S, S.ada.elde + 6); S.kuyruk.unshift('kibris_ateskes'); } }] },
+{ id: 'kibris_esir', ay: 12, pencere: 1, simge: 'ada', kosul: S => S.kibris.startsWith('harekat'), ust: 'LEFKOŞA\'DA OTOBÜSLER BEKLİYOR', ad: 'Esirler değişilecek',
+  metin: 'İki tarafta da evine dönmeyi bekleyen esirler var. Denktaş ile Klerides, Birleşmiş Milletler gözetiminde değişim için anlaşmaya yakın. Yaralılar ve yaşlılar listenin başında.',
+  iktidar: [
+    { ad: 'Herkes aynı anda bırakılsın', etki: { aet: 4, yun: -5, ord: -3, oy: { memur: .6 } }, sonuc: 'Otobüsler iki yönden aynı saatte geçti. Aileler gece yarısına kadar listelerde isim aradı.' },
+    { ad: 'Aşama aşama, karşılıklı ilerlensin', etki: { ord: 2, aet: -1, kay: 1 }, sonuc: 'Değişim haftalara yayıldı. Listeler her gece yeniden sayıldı.' },
+    { ad: 'Güneyde kalan Türkler için güvence iste', etki: { kay: -1, oy: { koylu: .9, esnaf: .6 }, aet: -2 }, sonuc: 'Güneydeki köyler için gözetim sözü alındı, sözün tutulması izlenecek.' }],
+  gidis: { yun: -4, aet: 2 },
+  muhalefet: [
+    { ad: 'Dönenleri karşılamaya git', etki: { kay: -1, oy: { koylu: 1, esnaf: .6 } }, sonuc: 'Kalabalığın içinde siyaset konuşulmadı.' },
+    { ad: 'Kayıpların listesini iste', etki: { dem: 1, oy: { memur: .8 }, ord: -1 }, sonuc: 'Soru önergeniz uzun bir isim listesiyle verildi.' }] },
+{ id: 'kibris_viyana', ay: 22, pencere: 1, simge: 'ada', kosul: S => S.kibris === 'harekat2', ust: 'VİYANA\'DA GÖÇ KONUŞULUYOR', ad: 'Güneydeki Türkler kuzeye geçebilecek mi?',
+  metin: 'Denktaş ile Klerides üçüncü kez Viyana\'da. Güneyde kalan Türklerin kuzeye geçmesi, kuzeyde kalan Rumların ise kalma hakkı ve okul, doktor gibi ihtiyaçları masada.',
+  iktidar: [
+    { ad: 'Anlaşmayı destekle, geçişi düzenle', etki: { but: -.3, yun: -5, aet: 3, oy: { koylu: .7 } }, sonuc: 'Kafileler Birleşmiş Milletler gözetiminde kuzeye geçti. Boş evlerin anahtarları yeni sahiplerini bekliyordu.' },
+    { ad: 'Gelenler için konut ve tarla programı aç', etki: { but: -.9, oy: { koylu: 1.5, esnaf: .7 } }, yon: [-.3, .3], sonuc: 'Anadolu\'dan malzeme taşındı, köylere yeni okul açıldı.' },
+    { ad: 'Toprak konusu çözülmeden söz verme', etki: { yun: 4, ord: 4, aet: -3 }, yon: [0, .4], sonuc: 'Görüşme tutanağı kısa kaldı.' }],
+  gidis: { yun: -3, but: -.2 },
+  muhalefet: [
+    { ad: 'Göçmenler için yardım topla', etki: { kay: -1, oy: { koylu: 1, esnaf: .7 } }, sonuc: 'Battaniye ve tencere dolu kamyonlar Mersin\'e indi.' },
+    { ad: 'Kalıcı çözüm planını sor', etki: { oy: { memur: .8, genc: .6 }, huk: -.3 }, sonuc: 'Dışişleri Bakanı cevabı gelecek oturuma bıraktı.' }] },
 { id: 'zafer_secimi', ay: 11, pencere: 1, simge: 'sandik', kosul: S => iktidarda(S) && basbakanMi(S) && S.kibris.startsWith('harekat'), ust: 'RÜZGÂR ARKADAN ESİYOR', ad: 'Zafer sandığa taşınsın mı?',
   metin: 'Başbakanın posterleri kamyon camlarında, adı yeni doğan çocuklarda. Parti kurmayları "tam zamanı" diyor: istifa edip erken seçime gidilirse tek başına iktidar mümkün. Fakat Meclis seçim kararı vermezse ortada ne hükûmet kalır ne seçim.',
   secenek: [

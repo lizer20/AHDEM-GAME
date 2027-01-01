@@ -4,11 +4,12 @@ import { SIRA, OYNANIR } from './partiler.js';
 import { OLAY } from './olaylar.js';
 import { KART } from './kartlar.js';
 import { SONLAR } from './metinler.js';
+import { adaUygun } from './kibris.js';
 
 export const DOSYA_SINIRI = 300_000; // uzun bir oyunun kaydı 30 bin karakter kadardır
-const EKRANLAR = ['olay', 'sonuc', 'kart', 'masa', 'danisman', 'kurma', 'yasalar', 'oylama', 'oylamaSonuc', 'secim', 'son'];
+const EKRANLAR = ['olay', 'sonuc', 'kart', 'masa', 'danisman', 'kurma', 'konferans', 'yasalar', 'oylama', 'oylamaSonuc', 'secim', 'son'];
 const METIN = ['metin', 'aciklama', 'haber', 'neden', 'durum', 'baslik']; // tırnak yalnızca düz yazıda olabilir
-const SONRADAN = ['kapali', 'kopus', 'arasi', 'basarisiz', 'erkenRet', 'askida', 'ozet', 'secim']; // eski kayıtlarda bulunmayabilir
+const SONRADAN = ['kapali', 'kopus', 'arasi', 'basarisiz', 'erkenRet', 'askida', 'ozet', 'secim', 'ada']; // eski kayıtlarda bulunmayabilir
 const BOZUK = 'Dosya bozuk ya da bu oyunun kaydı değil.';
 
 const nesne = x => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -33,7 +34,7 @@ function yapiUygun(k) {
   const ornek = M.yeniOyun(k.parti, k.zorluk, 1);
   for (const a in ornek) if (k[a] === undefined ? !SONRADAN.includes(a) : a !== 'ekran' && !(a === 'gorev' && k[a] === null) && !turUyar(ornek[a], k[a])) return false;
   const parti = p => SIRA.includes(p);
-  return nesne(k.ekran) && EKRANLAR.includes(k.ekran.tur) && (k.ekran.tur !== 'olay' || !!OLAY[k.ekran.id]) && (k.ekran.tur !== 'kart' || !!KART[k.ekran.id])
+  return nesne(k.ekran) && EKRANLAR.includes(k.ekran.tur) && (k.ekran.tur !== 'olay' || !!OLAY[k.ekran.id]) && (k.ekran.tur !== 'kart' || !!KART[k.ekran.id]) && adaUygun(k.ada) && (k.ekran.tur !== 'konferans' || !!k.ada)
     && hepsi(k.kuyruk, id => !!OLAY[id]) && hepsi(k.el, id => !!KART[id]) && hepsi(k.hukumet.uyeler, parti)
     && hepsi(k.gunluk, g => nesne(g) && typeof g.metin === 'string' && typeof g.tur === 'string' && Number.isFinite(g.ay))
     && hepsi(k.bloklar, b => nesne(b) && parti(b.parti) && typeof b.id === 'string' && Number.isFinite(b.n) && Number.isFinite(b.sadakat))
