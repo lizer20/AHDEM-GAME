@@ -8,7 +8,6 @@ import { OLAY } from '../oyun/js/olaylar.js';
 import { KART } from '../oyun/js/kartlar.js';
 import * as K from '../oyun/js/kibris.js';
 import * as Y from '../oyun/js/yerel.js';
-import * as G from '../oyun/js/gorusme.js';
 import * as KY from '../oyun/js/kurultay.js';
 import * as GN from '../oyun/js/genel.js';
 import * as RD from '../oyun/js/radyo.js';
@@ -79,17 +78,12 @@ export function botOyna(parti, zorluk, tohum, usta = true, denetle, ihmalci = fa
     } else if (e.tur === 'radyo') {
       const sec = (a, l) => { let en = l[0], x = -99; if (!usta) return RD.parcaSec(S, a, l[Math.floor(r() * l.length)]); for (const v of l) { RD.parcaSec(S, a, v); const y = RD.beklenen(S); if (y > x) { x = y; en = v; } } RD.parcaSec(S, a, en); };
       sec('konu', Object.keys(GN.KONULAR)); sec('ton', Object.keys(RD.TONLAR)); sec('hedef', [null, ...RD.hedefler(S)]); sec('kapanis', Object.keys(RD.KAPANIS)); RD.yayinla(S); if (RD.radyoKapat(S) === 'masa') M.masayaDon(S);
-    } else if (e.tur === 'gorusme') {
-      if (!S.gorusme.konu) { const l = G.konular(S); G.konuSec(S, usta ? l.at(-1) : l[Math.floor(r() * l.length)]); }
-      while (!S.gorusme.sonuc) { const l = G.yontemler(S).filter(x => !x.engel); G.soyle(S, (usta ? [...l].sort((a, b) => a.tekrar - b.tekrar || (G.MIZAC[S.gorusme.p]?.[b.id] ?? .5) - (G.MIZAC[S.gorusme.p]?.[a.id] ?? .5))[0] : l[Math.floor(r() * l.length)]).id); }
-      G.gorusmeKapat(S);
     } else if (e.tur === 'kurultay') {
       while (S.kurultay.gece > 0) { const l = KY.hamleler(S).filter(x => !x.engel), b = S.kurultay; KY.hamleYap(S, (usta ? [...l].sort((a, c) => M.oyuncuHizipleri(S).reduce((t, h) => t + (c.d[h.id] - a.d[h.id]) * h.n, 0))[0] : l[Math.floor(r() * l.length)]).id); void b; }
       KY.delegeOyla(S); KY.kurultayKapat(S);
     } else if (e.tur === 'danisman') { S.ekran = { tur: 'masa' }; }
     else if (e.tur === 'masa') {
       for (const b of S.senato.bekleyen) if (usta && b.destek && S.kaynak > 2) kulisYap(S, b.id);
-      if (S.eylem > 0 && S.ay > 2 && r() < .25) { const p = G.gorusulebilir(S).filter(p => !G.gorusmeEngeli(S, p)).sort((a, b) => M.ortaklar(S).includes(b) - M.ortaklar(S).includes(a) || S.sandalye[b] - S.sandalye[a])[0]; if (p) { G.gorusmeAc(S, p); continue; } }
       if (S.eylem < 1) { M.ayBitir(S); continue; }
       if (!M.hukumetVar(S) && S.kaynak >= M.teklifBedeli(S) && (M.gorevBende(S) || !['CHP', 'AP'].includes(parti)) && (usta || r() < .3) && S.sonTeklif !== S.ay) { S.sonTeklif = S.ay; M.kurmaBaslat(S); continue; }
       const y = [...S.hukumet.protokol.filter(m => !m.durum).map(m => m.id), ...OYNANIR[parti].program].map(id => YASA[id]).find(y => !M.yasaDurumu(S, y).kapali);

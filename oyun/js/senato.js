@@ -3,7 +3,7 @@
 // Senato: Millet Meclisinden geçen metin bir ay sonra Senatoda oylanır. S.senato = { uye: { parti: n }, bekleyen: [{ id, sahibi, destek, madde, ay, kulis }] }
 import { YASA } from './yasalar.js';
 import { PARTILER, OYNANIR } from './partiler.js';
-import { rast, gurultu, haber, iktidarda, basbakanMi, hukumetVar, ortaklar, maddeSever, iliskiDegis, oylamaBaslat, oyOrani, yuzde } from './motor.js';
+import { rast, gurultu, haber, iktidarda, basbakanMi, hukumetVar, ortaklar, maddeSever, oylamaBaslat, oyOrani, yuzde } from './motor.js';
 import { hatirla, say } from './hafiza.js';
 
 export const AYARLAR = {
@@ -51,8 +51,6 @@ export function yururluge(S, b) {
     m.durum = 'yapildi'; if (iktidarda(S)) S.karne.protokol++;
     for (const p of ortaklar(S)) { const sever = maddeSever(p, y.id) > 0; S.hukumet.sadakat[p] = yuzde(S.hukumet.sadakat[p] + (sever ? (tam ? 14 : 6) : 3)); if (sever && tam) hatirla(S, p, 'soz'); }
   }
-  for (const s of S.sozum.filter(s => s.id === y.id)) { hatirla(S, s.p, 'soz'); iliskiDegis(S, S.parti, s.p, 6); }
-  S.sozum = S.sozum.filter(s => s.id !== y.id);
   haber(S, `${y.ad} Resmî Gazete'de yayımlandı.`, 'yasa');
 }
 

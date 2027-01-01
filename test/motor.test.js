@@ -653,17 +653,9 @@ test('Eski kayıt yeni alanlarla tamamlanır', () => {
   const S = JSON.parse(JSON.stringify(M.yeniOyun('AP', 'normal', 5))); for (const k of ['hafiza', 'sayac', 'iz', 'basarim']) delete S[k];
   M.kayitUyarla(S); assert.deepEqual([S.hafiza, S.sayac, S.iz, S.basarim], [[], {}, {}, []]);
 });
-import * as GR from '../oyun/js/gorusme.js';
 import * as KU from '../oyun/js/kurultay.js';
 import * as SE from '../oyun/js/senato.js';
 const masada = (p, z = 'normal', t = 7) => { const S = M.yeniOyun(p, z, t); S.kuyruk = []; S.ekran = { tur: 'masa' }; S.eylem = 3; S.kaynak = 9; return S; };
-test('Liderle görüşme üç turda biter, söz yasa çıkınca düşer, çıkmazsa hafızaya yazılır', () => {
-  const S = masada('CHP'); S.iliski.MSP = 90; assert.ok(GR.gorusmeAc(S, 'MSP')); const e = S.eylem;
-  assert.ok(GR.konuSec(S, 'baris')); assert.equal(S.eylem, e - 1); assert.ok(GR.soyle(S, 'taviz')); while (!S.gorusme.sonuc) GR.soyle(S, 'ikna');
-  assert.equal(S.gorusme.sonuc.ok, S.gorusme.hava >= S.gorusme.esik); assert.ok(GR.gorusmeKapat(S)); assert.ok(GR.gorusmeEngeli(S, 'MSP')); assert.equal(GR.gorusmeAc(S, 'MSP'), false);
-  S.sozum = [{ p: 'MSP', id: 'af', son: S.ay + 2 }]; SE.yururluge(S, { id: 'af', sahibi: 'oyuncu', destek: true, madde: {} }); assert.equal(S.sozum.length, 0); assert.equal(S.hafiza[0].tur, 'soz');
-  S.sozum = [{ p: 'AP', id: 'toprak', son: S.ay - 1 }]; GR.sozIslet(S); assert.equal(S.sozum.length, 0); assert.ok(S.hafiza.some(h => h.p === 'AP' && h.tur === 'bozuk'));
-});
 test('Dar metin karşı çıkanı yumuşatır ve yasanın etkisini azaltır', () => {
   for (const y of YASALAR) { assert.deepEqual(SE.metinEtkisi(y, {}), y.etki, y.id); const d = SE.metinEtkisi(y, { kapsam: -1 }); for (const q in y.etki.oy || {}) assert.ok(Math.abs(d.oy[q]) <= Math.abs(y.etki.oy[q]) + 1e-9); assert.ok(Math.abs(SE.metinYonu(y, { kapsam: -1 }).yon[0]) <= Math.abs(y.yon[0])); }
   const S = masada('CHP'); M.oylamaBaslat(S, { tur: 'yasa', id: 'toprak', sahibi: 'oyuncu' }); const ap = S.bloklar.find(b => b.parti === 'AP'), x = M.blokTahmini(S, ap).evet; assert.ok(SE.ayarDegis(S, 'kapsam', -1)); assert.ok(M.blokTahmini(S, ap).evet > x); assert.equal(SE.ayarDegis(S, 'kapsam', 3), false);
@@ -681,7 +673,11 @@ test('Darbeden önce mutlaka muhtıra gelir, görmezden gelinirse darbe olur', (
   const S = masada('CHP'); S.ay = 20; S.ord = 5; S.kom = 10; M.ayBitir(S); assert.ok(!S.bitti); assert.ok(S.ekran.id === 'muhtira' || S.kuyruk.includes('muhtira'));
   S.kuyruk = []; S.ekran = { tur: 'masa' }; S.ord = 5; M.ayBitir(S); assert.ok(S.bitti); assert.equal(S.son.id, 'darbe');
 });
-test('Eski kayıt Senato, söz ve kurultay alanlarını alır', () => { const S = JSON.parse(JSON.stringify(M.yeniOyun('DP', 'normal', 5))); for (const k of ['kom', 'senato', 'soz', 'sozum', 'gorusme', 'kurultay']) delete S[k]; M.kayitUyarla(S); assert.equal(S.kom, 48); assert.deepEqual(S.sozum, []); assert.ok(S.senato.uye.AP > 0); });
+test('Eski kayıt Senato alanlarını alır, kaldırılan görüşme ekranı masaya döner', () => {
+  const S = JSON.parse(JSON.stringify(M.yeniOyun('DP', 'normal', 5))); for (const k of ['kom', 'senato', 'kurultay']) delete S[k];
+  Object.assign(S, { soz: {}, sozum: [{ p: 'AP', id: 'af', son: 9 }], gorusme: { p: 'AP' }, ekran: { tur: 'gorusme' } }); S.bekle.g_AP = 3; M.kayitUyarla(S);
+  assert.equal(S.kom, 48); assert.ok(S.senato.uye.AP > 0); assert.equal(S.ekran.tur, 'masa'); assert.ok(!('gorusme' in S) && !('sozum' in S) && !('g_AP' in S.bekle));
+});
 import * as GN from '../oyun/js/genel.js';
 import * as RD from '../oyun/js/radyo.js';
 import { IL, ILLER } from '../oyun/js/iller.js';

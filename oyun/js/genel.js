@@ -65,7 +65,7 @@ export function ilEki(S, c, s) {
   if (Math.abs(fark(s, P)) < 4) x += g.butce.sandik * .3 * olcek;
   return x;
 }
-const RAKIP = { kolay: .5, normal: .9, zor: 1.2 }; // öteki liderler de meydanlarda
+const RAKIP = { kolay: 1, normal: 1.6, zor: 2.2 }; // öteki liderler de meydanlarda
 export function kampanyaUygula(S, iller) {
   const g = S.genel, P = S.parti;
   for (const c of ILLER) {
