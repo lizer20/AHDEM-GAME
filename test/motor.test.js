@@ -190,7 +190,7 @@ test('yeni tarihî olaylar üç partide, iktidarda ve muhalefette metin ve seçe
 });
 test('köprü açılışta, Taksim uyarısı seçimden hemen önce gelir', () => {
   const S = M.yeniOyun('CHP', 'normal', 3); assert.deepEqual([S.ekran.id, ...S.kuyruk], ['secim_sonucu', 'bogaz_koprusu', 'gorev_verildi']);
-  S.ay = M.SON_AY - 1; S.kuyruk = []; M.ayBitir(S); assert.deepEqual([S.ekran.id, ...S.kuyruk], ['ersun', 'taksim_mektup', 'genel_secim']); // 1 Haziran'daki emeklilik son aya eklendi
+  S.ay = M.SON_AY - 1; S.kuyruk = []; M.ayBitir(S); assert.deepEqual([S.ekran.id, ...S.kuyruk], ['genel_kampanya', 'ersun', 'taksim_mektup', 'genel_secim']); // 1 Haziran'daki emeklilik son aya eklendi
 });
 
 const ayGecir = (S, n, her) => { for (let i = 0; i < n; i++) { S.kuyruk = []; S.ekran = { tur: 'masa' }; her?.(S); M.ayBitir(S); } return S; };
@@ -682,3 +682,26 @@ test('Darbeden önce mutlaka muhtıra gelir, görmezden gelinirse darbe olur', (
   S.kuyruk = []; S.ekran = { tur: 'masa' }; S.ord = 5; M.ayBitir(S); assert.ok(S.bitti); assert.equal(S.son.id, 'darbe');
 });
 test('Eski kayıt Senato, söz ve kurultay alanlarını alır', () => { const S = JSON.parse(JSON.stringify(M.yeniOyun('DP', 'normal', 5))); for (const k of ['kom', 'senato', 'soz', 'sozum', 'gorusme', 'kurultay']) delete S[k]; M.kayitUyarla(S); assert.equal(S.kom, 48); assert.deepEqual(S.sozum, []); assert.ok(S.senato.uye.AP > 0); });
+import * as GN from '../oyun/js/genel.js';
+import * as RD from '../oyun/js/radyo.js';
+import { IL, ILLER } from '../oyun/js/iller.js';
+import { SINIR } from '../oyun/js/turkiye.js';
+test('67 ilin 1973 verisi gerçek sonuca eşittir, haritada hepsi vardır', () => {
+  assert.equal(ILLER.length, 67); assert.deepEqual(Object.keys(SINIR).sort(), Object.keys(IL).sort()); assert.equal(ILLER.reduce((a, c) => a + c.mv, 0), 450);
+  for (const p of ['CHP', 'AP', 'DP', 'MSP', 'CGP', 'MHP', 'TBP', 'BGS']) assert.equal(ILLER.reduce((a, c) => a + c.vekil[p], 0), PARTILER[p].sandalye, p);
+  for (const c of ILLER) assert.ok(c.konu.every(k => GN.KONULAR[k]), c.id);
+  const S = M.yeniOyun('AP', 'normal', 2), o = M.oyOrani(S), r = GN.ilDagit(o), u = GN.ulusal(r); for (const p of SIRA) assert.ok(Math.abs(u[p] - o[p]) < .05, p); assert.ok(ILLER.every(c => GN.onde(r[c.id]) === GN.kazanan73(c.id)));
+});
+test('Seçimde il vekilleri ülke toplamını ve ilin sayısını tutturur', () => {
+  for (const [p, t] of [['CHP', 1], ['MHP', 2], ['MSP', 3]]) { const S = M.yeniOyun(p, 'zor', t); S.ay = t === 1 ? 20 : 44; if (t > 1) { GN.genelAc(S, 'otobus'); S.iliski.AP = 80; GN.ortakSec(S, 'AP'); for (const c of ILLER.slice(0, 12)) GN.ortakIl(S, c.id); assert.equal(S.genel.iller.length, GN.LISTE_SINIRI); }
+    M.secimYap(S); assert.equal(top(S.sandalye), 450); for (const c of ILLER) assert.equal(top(S.sonSecim.il[c.id].vekil), c.mv, c.id); for (const q of SIRA) assert.equal(ILLER.reduce((a, c) => a + (S.sonSecim.il[c.id].vekil[q] || 0), 0), S.sandalye[q], q); }
+});
+test('Kampanya: hak biter, doğru konu daha çok getirir, çalışmayan kaybeder', () => {
+  const S = M.yeniOyun('CHP', 'normal', 4); GN.genelAc(S, 'merkez'); let n = 0; for (const c of ILLER) n += GN.mitingYap(S, c.id); assert.equal(n, GN.mitingHakki(S)); assert.equal(GN.kalanMiting(S), 0); assert.ok(GN.ekMiting(S)); assert.equal(GN.kalanMiting(S), 2);
+  const ek = k => { S.genel.gezi = k ? { istanbul: [k] } : {}; const r = GN.ilDagit(M.oyOrani(S)); return GN.ilEki(S, IL.istanbul, r.istanbul); }; assert.ok(ek('ekmek') > ek('maneviyat')); assert.ok(ek('maneviyat') > ek(null));
+  S.genel.gezi = {}; const o = M.oyOrani(S); assert.ok(GN.ulusal(GN.ilNabzi(S)).CHP < o.CHP);
+});
+test('Radyo konuşması parçalardan kurulur, bir kez yayımlanır', () => {
+  const S = M.yeniOyun('DP', 'normal', 4); RD.radyoAc(S); assert.equal(RD.yayinla(S), false); assert.ok(RD.parcaSec(S, 'konu', 'huzur')); assert.ok(RD.parcaSec(S, 'ton', 'sakin')); assert.ok(RD.parcaSec(S, 'hedef', 'AP')); assert.equal(RD.parcaSec(S, 'hedef', 'DP'), false); assert.ok(RD.parcaSec(S, 'kapanis', 'cagri')); assert.equal(RD.metinParcalari(S).length, 5);
+  const il = S.iliski.AP; assert.ok(RD.yayinla(S)); assert.ok(S.iliski.AP < il); assert.equal(RD.yayinla(S), false); assert.equal(RD.radyoKapat(S), 'masa');
+});

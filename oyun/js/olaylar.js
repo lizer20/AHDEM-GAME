@@ -7,6 +7,8 @@ import { kanatDerdi, ayril, altSinir } from './baski.js';
 import { iktidarda, basbakanMi, ortaklar, hukumetVar, iktidarSandalye, tarih, oyuncuHizipleri, partiTepkisi, ERKEN_SON } from './motor.js';
 import { DUZENLER, TUR_SINIRI, EN_COK, adaKur, konferansAc, karsiKabul, harekatYap, kaos, pay, savasAyi, gecHarekat, hatlar, ilerlenebilir } from './kibris.js';
 import { KOSK, PARTI_OLAYLARI } from './partiye.js';
+import { KAMPANYA_OLAYLARI } from './genel.js';
+import { RADYO_OLAYLARI } from './radyo.js';
 import { SENATO_OLAYLARI } from './senato.js';
 import { KURULTAY_OLAYLARI } from './kurultay.js';
 import { ORDU_OLAYLARI } from './ordu.js';
@@ -1066,6 +1068,6 @@ export const OLAYLAR = [
   metin: 'Son mitingler bitti, meydanlar süpürüldü. Milyonlarca seçmen sabahın erken saatinden itibaren sandık başında. Dört yılın hesabı bugün görülüyor.',
   secenek: [{ ad: 'Sandıkları aç', etki: {}, sonuc: '', yap: (S, A) => A.secimYap(S) }] },
 ...PARTI_OLAYLARI,
-...ZINCIR, ...SENATO_OLAYLARI, ...KURULTAY_OLAYLARI, ...ORDU_OLAYLARI,
+...ZINCIR, ...SENATO_OLAYLARI, ...KURULTAY_OLAYLARI, ...ORDU_OLAYLARI, ...KAMPANYA_OLAYLARI, ...RADYO_OLAYLARI,
 ];
 export const OLAY = Object.fromEntries(OLAYLAR.map(o => [o.id, o]));

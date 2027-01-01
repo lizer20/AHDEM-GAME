@@ -10,6 +10,7 @@ import { hedefSonuclari } from './hedefler.js';
 import { hafizaPuani, hatirla, say } from './hafiza.js';
 import { izBirak, zincirAdaylari } from './zincir.js';
 import { metinYonu, senatoKur, senatoyaGonder, senatoIslet, senatoda, yururluge, yururlukEtkisi, yururlukYonu } from './senato.js';
+import { sandigiSay } from './genel.js';
 import { sozVar, sozIslet } from './gorusme.js';
 import { yarisVar } from './kurultay.js';
 import { orduIslet, orduOlaylari, DARBE } from './ordu.js';
@@ -190,7 +191,7 @@ export function yeniOyun(parti, zorluk = 'normal', tohum = Math.floor(Math.rando
     kuyruk: [], ekran: null, gunluk: [], gecmis: [], karne: { protokol: 0, bozulan: 0, iktidarAy: 0, basbakanAy: 0, guvenoyu: 0 },
     secim: 0, ozet: null, akis: akisKur(tohum),
     hafiza: [], sayac: {}, iz: {}, basarim: [],
-    kom: { kolay: 55, normal: 48, zor: 42 }[zorluk], senato: senatoKur(), soz: {}, sozum: [], gorusme: null, kurultay: null, // liderlerin aklında kalanlar, başarım sayaçları, sonucu beklenen kararlar, bu oyunda kazanılan başarımlar
+    kom: { kolay: 55, normal: 48, zor: 42 }[zorluk], senato: senatoKur(), soz: {}, sozum: [], gorusme: null, kurultay: null, genel: null, radyo: null, // liderlerin aklında kalanlar, başarım sayaçları, sonucu beklenen kararlar, bu oyunda kazanılan başarımlar
   };
   for (const p of SIRA) if (p !== parti) S.iliski[p] = ILISKILER[cift(parti, p)] ?? 50;
   S.arasi = { ...ILISKILER };
@@ -505,7 +506,7 @@ export function gorevIade(S) { if (!gorevBende(S)) return false; gorevDevret(S);
 // Eski kayıtları yeni kurallara taşır
 export function kayitUyarla(S) {
   S.hafiza ??= []; S.sayac ??= {}; S.iz ??= {}; S.basarim ??= [];
-  S.kom ??= 48; S.senato ??= senatoKur(); S.soz ??= {}; S.sozum ??= []; S.gorusme ??= null; S.kurultay ??= null;
+  S.kom ??= 48; S.senato ??= senatoKur(); S.soz ??= {}; S.sozum ??= []; S.gorusme ??= null; S.kurultay ??= null; S.genel ??= null; S.radyo ??= null;
   S.ada ??= null; S.yerel ??= null; S.akis ??= { atla: [], gec: [] };
   S.kaynak = Math.min(12, S.kaynak); S.arasi = { ...ILISKILER, ...S.arasi };
   S.kapali ??= Object.fromEntries(KURULACAK.map(p => [p, 1])); S.kopus ??= {};
@@ -723,7 +724,7 @@ export function ayBitir(S) {
   ekonomiIslet(S); toplumIslet(S); siyasetIslet(S); sozIslet(S); orduIslet(S); const hareket = dolasimIslet(S); baskiIslet(S); gecmisYaz(S);
   ozetYaz(S, once); if (S.ord < 20) S.sayac.ucurum = 1;
   if (S.ord <= DARBE) { if (S.sayac.muhtira) return bitir(S, 'darbe'); S.ord = DARBE + 1; } // tanklardan önce bir kez muhtıra gelir
-  if (S.ay >= SON_AY) { S.kuyruk = ['ersun', 'taksim_mektup', 'genel_secim']; return siradaki(S); }
+  if (S.ay >= SON_AY) { S.kuyruk = ['genel_kampanya', 'ersun', 'taksim_mektup', 'genel_secim']; return siradaki(S); }
   S.kuyruk = []; const q = olaylariTopla(S); if (hareket) q.unshift(hareket.hedef === S.parti ? 'vekil_katildi' : 'meclis_hareketi'); baskiOlaylari(S, q); senatoIslet(S, q); orduOlaylari(S, q); S.kuyruk = [...new Set([...S.kuyruk, ...q])];
   siradaki(S);
 }
@@ -883,9 +884,9 @@ export function secimYap(S) {
   const o = oyOrani(S), c = {}; let t = 0;
   for (const p of SIRA) { c[p] = S.kapali[p] ? 0 : Math.max(.1, o[p] * (1 + gurultu(S, .05))); t += c[p]; }
   for (const p of SIRA) c[p] = c[p] / t * 100;
-  const eski = { ...S.sandalye };
-  S.sandalye = sandalyeDagit(c, !!S.yasalar.secim); S.secim++; S.basarisiz = 0; S.erkenRet = 0; S.askida = null;
-  S.sonSecim = { oy: c, sandalye: { ...S.sandalye }, eski, ay: S.ay, final: S.ay >= SON_AY };
+  const eski = { ...S.sandalye }, son = sandigiSay(S, c, S.ay >= SON_AY);
+  S.sandalye = son.sandalye; S.secim++; S.basarisiz = 0; S.erkenRet = 0; S.askida = null;
+  S.sonSecim = { oy: son.oy, il: son.il, sandalye: { ...S.sandalye }, eski, ay: S.ay, final: S.ay >= SON_AY };
   bloklariKur(S);
   const bir = SIRA.reduce((a, p) => S.sandalye[p] > S.sandalye[a] ? p : a);
   haber(S, `Seçim yapıldı. ${PARTILER[bir].kisa} ${S.sandalye[bir]} vekille birinci.`, 'hukumet');

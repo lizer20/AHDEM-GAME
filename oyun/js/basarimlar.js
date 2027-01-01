@@ -1,4 +1,5 @@
 // Başarımlar. Koşullar yalnızca oyun durumundan (S) okunur; DOM bilmez. Kazanılanlar bu cihazda oyunlar arasında birikir.
+import { kazanan73, onde } from './genel.js';
 import { iktidarda, basbakanMi, ortaklar, hukumetVar, partiBirligi, oyOrani } from './motor.js';
 import { OYNANIR, PARTILER, BAKANLIKLAR } from './partiler.js';
 import { sizinki } from './yerel.js';
@@ -11,6 +12,7 @@ const kabinede = (S, ...l) => hukumetVar(S) && iktidarda(S) && l.every(p => S.hu
 const cikardigi = S => Object.values(S.yasalar).filter(y => y.sahibi === S.parti).length;
 const grupla = S => Object.values(S.grup || {});
 const son = (S, ...l) => S.bitti && l.includes(S.son?.id);
+const ilAldi = S => Object.keys(S.sonSecim?.il || {}).filter(i => onde(S.sonSecim.il[i].oy) === S.parti);
 const oyu = S => S.sonSecim?.oy[S.parti] ?? 0;
 const program = S => OYNANIR[S.parti].program.filter(id => S.yasalar[id]).length;
 
@@ -77,6 +79,16 @@ export const BASARIMLAR = [
   b('sandik', 'yerel1', 1, 'Belediye bizim', 'Yerel seçimde en az bir büyük şehri kazanın', S => sizinki(S).length >= 1),
   b('sandik', 'yerel6', 2, 'Yarısı bizim', 'On iki şehrin altısını kazanın', S => sizinki(S).length >= 6),
   b('sandik', 'yerel_uc', 3, 'Üç büyük kent', 'İstanbul, Ankara ve İzmir\'i birlikte kazanın', S => BUYUK.every(id => sizinki(S).some(c => c.id === id))),
+  b('sandik', 'il1', 1, 'Haritada bir leke', 'Bir genel seçimde en az bir ilde birinci olun', S => ilAldi(S).length >= 1),
+  b('sandik', 'il10', 1, 'On ilin birincisi', 'Bir genel seçimde 10 ilde birinci olun', S => ilAldi(S).length >= 10),
+  b('sandik', 'il34', 2, 'Haritanın yarısı', 'Bir genel seçimde 34 ilde birinci olun', S => ilAldi(S).length >= 34),
+  b('sandik', 'il50', 3, 'Haritayı boyadık', 'Bir genel seçimde 50 ilde birinci olun', S => ilAldi(S).length >= 50),
+  b('sandik', 'il_cevir', 2, 'Kale düştü', '1973\'te başkasının birinci olduğu 8 ili alın', S => ilAldi(S).filter(i => kazanan73(i) !== S.parti).length >= 8),
+  b('sandik', 'il_istanbul', 2, 'Boğaz\'ın iki yakası', 'Genel seçimde İstanbul\'da birinci olun', S => ilAldi(S).includes('istanbul')),
+  b('sandik', 'miting12', 1, 'Otobüsün lastiği eridi', '1977 kampanyasında 12 ilde miting yapın', S => s(S, 'miting') >= 12),
+  b('sandik', 'ortakliste', 2, 'Aynı pusulada', 'Bir partiyle ortak liste kurun', S => s(S, 'ortakliste') > 0),
+  b('kursu', 'radyo', 1, 'Radyoda hepsi sustu', 'Çok konuşulan bir radyo konuşması yapın', S => s(S, 'radyo') > 0),
+
   b('sandik', 'erken', 1, 'Sandık erken geldi', 'Bir erken seçim yaşayın', S => !!S.sonSecim && (S.secim > 1 || !S.sonSecim.final)),
   b('sandik', 'sec_birinci', 2, 'Birinci parti', 'Bir genel seçimden birinci çıkın', S => !!S.sonSecim && Object.keys(S.sonSecim.sandalye).every(p => p === S.parti || S.sonSecim.sandalye[p] < S.sonSecim.sandalye[S.parti])),
   b('sandik', 'sec_kat', 3, 'Herkesi şaşırttı', 'Bir genel seçimde 1973 oyunuzu ikiye katlayın', S => oyu(S) >= PARTILER[S.parti].oy * 2),

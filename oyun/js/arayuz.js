@@ -18,6 +18,10 @@ import { skorOku, skorKaydet } from './skorlar.js';
 import { bagla, kisiMaddesi, MADDELER, MADDE, TURLER } from './ansiklopedi.js';
 import { BASARIMLAR, BASARIM, BOLUMLER, basarimTara, kasaOku, kasaYaz } from './basarimlar.js';
 import { anilar, hafizaPuani, ANILAR } from './hafiza.js';
+import * as GN from './genel.js';
+import * as RD from './radyo.js';
+import { IL, ILLER } from './iller.js';
+import { KUTU, SINIR, ORTA } from './turkiye.js';
 import * as G from './gorusme.js';
 import * as KU from './kurultay.js';
 import { AYARLAR, ayarDegis, metinEtkisi, metinYonu, senatoTahmini, kulisYap, KULIS_SINIRI } from './senato.js';
@@ -28,6 +32,7 @@ const KAYIT = 'ahdem-guvenoyu-yuva-', ESKI = 'ahdem-guvenoyu-1', YUVALAR = Array
 const $ = (s, k = document) => k.querySelector(s);
 const kok = $('#uygulama'), pencere = $('#pencere');
 let S = null, yuva = null, sekme = 'durum', secim = { parti: null }, mobil = false, sonOdak = null;
+let ilSecili = null, haritaMod = 'simdi', gece = null; // gece: seçim gecesi açılışının zamanlayıcısı
 
 const yaz = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const f = (x, n = 0) => Number(x).toLocaleString('tr-TR', { minimumFractionDigits: n, maximumFractionDigits: n });
@@ -383,10 +388,74 @@ function eOylamaSonuc() {
   <table><thead><tr><th>Grup</th><th>Kabul</th><th>Ret</th><th>Çekimser</th><th>Yok</th></tr></thead><tbody>${r.dokum.map(d => `<tr><td><i style="background:${P(d.parti).renk}"></i>${P(d.parti).kisa}${d.ad === P(d.parti).ad ? '' : ` <small>${yaz(d.ad)}</small>`}</td><td>${d.evet}</td><td>${d.hayir}</td><td>${d.cekimser}</td><td>${d.yok}</td></tr>`).join('')}</tbody></table>
   <div class="alt-d">${dugme('devamEt', 'Devam')}</div></div>`;
 }
+/* ---------- Türkiye haritası ---------- */
+const ac = (renk, x) => `color-mix(in srgb, ${renk} ${Math.round(x)}%, #fff)`;
+// renk(id) → dolgu, e → tıklama adı; isaret(id) → ilin üstündeki küçük yazı
+function harita(renk, e, { isaret, baslik = id => IL[id].ad, sinif = '', vurgu = () => false } = {}) {
+  const yol = id => `<path d="${SINIR[id]}" fill="${renk(id)}" data-e="${e}" data-d="${id}" class="${vurgu(id) ? 'vurgu' : ''}${ilSecili === id ? ' secili' : ''}"><title>${baslik(id)}</title></path>`;
+  const l = [...ILLER].sort((a, b) => (a.id === ilSecili) - (b.id === ilSecili));
+  return `<div class="harita ${sinif}"><svg viewBox="${KUTU}" role="group" aria-label="Türkiye haritası, 67 il">${l.map(c => yol(c.id)).join('')}${isaret ? ILLER.map(c => { const t = isaret(c.id); return t ? `<text x="${ORTA[c.id][0]}" y="${ORTA[c.id][1] + 3.5}">${t}</text>` : ''; }).join('') : ''}</svg></div>`;
+}
+const ilSecici = e => `<label class="il-sec">İl seçin <select data-deg="${e}"><option value="">Listeden</option>${ILLER.map(c => `<option value="${c.id}"${ilSecili === c.id ? ' selected' : ''}>${c.ad}</option>`).join('')}</select></label>`;
+const kazananRengi = oy => { const k = GN.onde(oy), l = Object.values(oy).sort((a, b) => b - a), ara = l[0] - (l[1] || 0); return ac(P(k).renk, Math.min(100, 48 + ara * 2.6)); };
+const aciklama = l => `<div class="lejant">${l.map(p => `<span><i style="background:${P(p).renk}"></i>${p === 'BGS' ? 'Bağımsız' : P(p).kisa}</span>`).join('')}<small>Koyu renk açık farkı gösterir.</small></div>`;
+const modlar = l => `<div class="modlar" role="group" aria-label="Harita görünümü">${l.map(([id, ad]) => `<button type="button" data-e="hMod" data-d="${id}" aria-pressed="${haritaMod === id}">${ad}</button>`).join('')}</div>`;
+const ilTablosu = (oy, oy73, vekil, vekil73) => { const l = Object.keys({ ...oy, ...(oy73 || {}) }).filter(p => (oy[p] || 0) >= 1 || (oy73?.[p] || 0) >= 1).sort((a, b) => (oy[b] || 0) - (oy[a] || 0)); return `<table class="il-t"><thead><tr><th>Parti</th><th>Oy</th><th>1973</th>${vekil ? '<th>Vekil <small>(1973)</small></th>' : ''}</tr></thead><tbody>${l.map(p => `<tr${p === S.parti ? ' class="ben"' : ''}><td><i style="background:${P(p).renk}"></i>${P(p).kisa}</td><td>%${f(oy[p] || 0, 1)}</td><td>${oy73?.[p] ? '%' + f(oy73[p], 1) : '-'}</td>${vekil ? `<td>${vekil[p] || 0}${vekil73 ? ` <small>(${vekil73[p] || 0})</small>` : ''}</td>` : ''}</tr>`).join('')}</tbody></table>`; };
+function eKampanya() {
+  const g = S.genel, kalan = GN.kalanMiting(S), bt = GN.kalanButce(S), n = GN.ilNabzi(S), u = GN.ulusal(n), ben = S.parti, c = IL[ilSecili] || null, aday = GN.ortakAdaylari(S);
+  const yakin = ILLER.filter(x => Math.abs(GN.fark(n[x.id], ben)) < 5).sort((a, b) => b.mv - a.mv).slice(0, 10), onde = ILLER.filter(x => GN.onde(n[x.id]) === ben).length;
+  const m = haritaMod, renk = id => m === '1973' ? kazananRengi(IL[id].oy) : m === 'konu' ? (IL[id].konu[0] === g.konu ? 'var(--turkuaz,#0E7C86)' : IL[id].konu[1] === g.konu ? '#8CC3C7' : '#E4DFD3') : m === 'biz' ? ac(P(ben).renk, Math.min(100, n[id][ben] / Math.max(6, u[ben] * 1.7) * 90 + 6)) : kazananRengi(n[id]);
+  const il = c ? (() => { const l = g.gezi[c.id] || [], fk = GN.fark(n[c.id], ben); return `<div class="il-kart"><div><h4>${c.ad} <small>${c.mv} vekil</small></h4><p>Meydan en çok şunu bekliyor: <b>${GN.KONULAR[c.konu[0]].ad}</b>, sonra ${GN.KONULAR[c.konu[1]].ad.toLocaleLowerCase('tr')}.</p><p>${fk >= 0 ? `Öndesiniz, fark ${f(fk, 1)} puan.` : `${P(GN.onde(n[c.id])).kisa} önde, ${f(-fk, 1)} puan gerideniz.`}${l.length ? ` Yapılan miting: ${l.map(k => GN.KONULAR[k].ad).join(', ')}.` : ''}</p><div class="alt-d">${dugme('kMiting', l.length >= GN.EN_COK ? 'Buraya iki kez geldiniz' : `Miting yap`, { d: c.id, kapali: kalan < 1 || l.length >= GN.EN_COK })}${l.length ? dugme('kGeri', 'Son mitingi sil', { s: 'dugme ince', d: c.id }) : ''}${g.ortak ? dugme('kOrtakIl', g.iller.includes(c.id) ? 'Ortak listeden çıkar' : 'Ortak listeye al', { s: 'dugme ince', d: c.id, kapali: !g.iller.includes(c.id) && g.iller.length >= GN.LISTE_SINIRI }) : ''}</div></div>${ilTablosu(n[c.id], c.oy)}</div>`; })() : '<p class="kucuk">Haritadan ya da listeden bir il seçin.</p>';
+  return `<div class="kutu"><h2 tabindex="-1">1977 seçim kampanyası</h2><p>67 il, sayılı gün. Önce kürsüde ne söyleyeceğinizi seçin, sonra ilin üstüne dokunup miting yapın. Oranlar nabız yoklamasıdır, sandıkta oynar. Öteki liderler de meydanlarda.</p>
+    <h3>1. Kürsü konusu <small>Bir konuyu altı ilden fazla anlatırsanız eskir.</small></h3><div class="maddeler">${Object.entries(GN.KONULAR).map(([id, k]) => { const x = GN.konuUyumu(S, id), say = Object.values(g.gezi).flat().filter(y => y === id).length; return `<button type="button" class="madde${g.konu === id ? ' secili' : ''}" data-e="kKonu" data-d="${id}" aria-pressed="${g.konu === id}"><b>${k.ad}${say ? ` (${say})` : ''}</b><span>${x > .6 ? 'Ağzınıza çok yakışıyor' : x > 0 ? 'İnandırıcı' : x > -.5 ? 'Sizden pek beklenmiyor' : 'Sizin ağzınızda ters tepebilir'}</span></button>`; }).join('')}</div></div>
+  <div class="kutu harita-k"><h3>2. İl il gezi <small>Kalan miting: ${kalan}</small></h3>${modlar([['simdi', 'Şimdi'], ['1973', '1973'], ['biz', 'Bizim oyumuz'], ['konu', 'Konunun tuttuğu iller']])}
+    ${harita(renk, 'hIl', { sinif: 'kaydir', isaret: id => '●'.repeat(g.gezi[id]?.length || 0), vurgu: id => g.iller.includes(id), baslik: id => `${IL[id].ad}: ${P(GN.onde(m === '1973' ? IL[id].oy : n[id])).kisa} önde` })}${m === 'simdi' || m === '1973' ? aciklama([...new Set(ILLER.map(x => GN.onde(m === '1973' ? x.oy : n[x.id])))]) : ''}
+    ${ilSecici('hIl')}${il}
+    ${yakin.length ? `<h4 class="ara-b">Kıl payı iller</h4><div class="yakin">${yakin.map(x => { const k = GN.fark(n[x.id], ben); return `<button type="button" data-e="hIl" data-d="${x.id}" aria-pressed="${ilSecili === x.id}">${x.ad} <b class="${k >= 0 ? 'iyi' : 'kotu'}">${k >= 0 ? '+' : '−'}${f(Math.abs(k), 1)}</b></button>`; }).join('')}</div>` : ''}</div>
+  <div class="kutu"><h3>3. Kampanya kasası <small>Kalan: ${bt} birim</small></h3><div class="sehirler">${Object.entries(GN.BUTCE).map(([id, b]) => `<div class="sehir"><i style="background:var(--gold)"></i><div><b>${b.ad}</b><small>${b.aciklama}</small></div><div class="ikna"><button type="button" class="yuv" data-e="kButce" data-d="${id}|-1" aria-label="${b.ad}: azalt"${g.butce[id] ? '' : ' disabled'}>−</button><b>${g.butce[id]}</b><button type="button" class="yuv" data-e="kButce" data-d="${id}|1" aria-label="${b.ad}: artır"${bt && g.butce[id] < GN.BUTCE_UST ? '' : ' disabled'}>+</button></div></div>`).join('')}</div>
+    <h3>4. Ortak liste <small>Seçtiğiniz illerde zayıf olan çekilir, oylarının çoğu güçlü ortağa gider. Her üç ilde bir vekil ona ayrılır. Parti birliği düşer.</small></h3>${aday.length || g.ortak ? `<div class="cipler">${[...new Set([...aday, ...(g.ortak ? [g.ortak] : [])])].map(p => `<button type="button" class="cip${g.ortak === p ? ' secili' : ''}" style="--pr:${P(p).renk}" data-e="kOrtak" data-d="${p}" aria-pressed="${g.ortak === p}">${yuz(p)}<span>${P(p).kisa}<small>ilişki ${Math.round(S.iliski[p])}</small></span></button>`).join('')}</div>` : '<p>Sizinle aynı pusulaya girecek parti yok. İlişkinin en az 52 olması gerekir, CHP ile AP birbirine ortak olmaz.</p>'}
+    ${g.ortak ? `<p>${g.iller.length ? `Ortak iller: <b>${g.iller.map(i => IL[i].ad).join(', ')}</b>. Ayrılan vekil: ${GN.kontenjan(S)}.` : 'Haritadan bir il seçip "Ortak listeye al" düğmesine basın.'} (${g.iller.length}/${GN.LISTE_SINIRI})</p>` : ''}
+    <h3>5. Radyo konuşması</h3>${g.radyo ? '<p>Konuşmanız yayımlandı.</p>' : `<p>Seçimden önce bir kez TRT mikrofonuna geçebilirsiniz.</p>${dugme('kRadyo', 'Mikrofona geç', { s: 'dugme ince' })}`}</div>
+  <div class="kutu cevaplar"><h3>Sandığa doğru</h3><p>Nabza göre <b>%${f(u[ben], 1)}</b> oy, <b>${onde}</b> ilde birinci. Kalan miting: <b>${kalan}</b>.</p><div class="alt-d">${dugme('kBitir', 'Kampanyayı bitir')}${dugme('kEk', '+2 miting (1 güç)', { s: 'dugme ince', kapali: g.ek >= GN.EK_SINIRI || S.kaynak < 1 })}</div></div>`;
+}
+function eRadyo() {
+  const r = S.radyo, l = RD.metinParcalari(S), sec = (a, o, bos) => `<div class="maddeler">${bos ? `<button type="button" class="madde${r[a] === null ? ' secili' : ''}" data-e="rSec" data-d="${a}|" aria-pressed="${r[a] === null}"><b>${bos}</b></button>` : ''}${o.map(([id, ad, not]) => `<button type="button" class="madde${r[a] === id ? ' secili' : ''}" data-e="rSec" data-d="${a}|${id}" aria-pressed="${r[a] === id}"><b>${ad}</b>${not ? `<span>${not}</span>` : ''}</button>`).join('')}</div>`;
+  const metin = `<div class="kutu radyo"><h2 tabindex="-1">${r.sonuc ? ['Konuşma tutmadı', 'Konuşma dinlendi', 'Herkes bu konuşmayı konuşuyor'][r.sonuc.derece] : 'Radyo konuşması'}</h2><blockquote>${l.map(x => `<p>${yaz(x)}</p>`).join('')}</blockquote>${r.sonuc ? `<p>${['Kahvede biri düğmeyi çevirdi, müzik açtı.', 'Dinleyen dinledi, ertesi gün iki gazete kısa haber yaptı.', 'Gazeteler tam metin yayımladı, sokakta cümleleriniz tekrarlanıyor.'][r.sonuc.derece]}</p>${etkiRozet(r.sonuc.etki)}<div class="alt-d">${dugme('rKapat', r.donus === 'kampanya' ? 'Kampanyaya dön' : 'Devam')}</div>` : RD.hazir(S) ? `<p class="kucuk"><b>Danışmanınız:</b> ${RD.danismanNotu(S)}</p>` : '<p class="kucuk">Parçaları seçtikçe metin burada oluşur.</p>'}</div>`;
+  if (r.sonuc) return metin;
+  return `${metin}<div class="kutu"><h3>1. Konu</h3>${sec('konu', Object.entries(GN.KONULAR).map(([id, k]) => [id, k.ad]))}<h3>2. Ton</h3>${sec('ton', Object.entries(RD.TONLAR).map(([id, k]) => [id, k.ad, k.aciklama]))}<h3>3. Kime karşı? <small>Adını andığınız liderle aranız soğur.</small></h3>${sec('hedef', RD.hedefler(S).map(p => [p, P(p).lider, P(p).kisa]), 'Kimseye değil')}<h3>4. Kapanış</h3>${sec('kapanis', Object.entries(RD.KAPANIS).map(([id, k]) => [id, k.ad]))}</div>
+  <div class="kutu cevaplar"><p>${RD.hazir(S) ? 'Kırmızı ışık yanmak üzere.' : 'Konu, ton ve kapanışı seçin.'}</p><div class="alt-d">${dugme('rYayin', 'Yayına gir', { kapali: !RD.hazir(S) })}${r.donus === 'kampanya' ? dugme('rVazgec', 'Vazgeç', { s: 'dugme ince' }) : ''}</div></div>`;
+}
+// Seçim gecesi: iller küçükten büyüğe açılır, sayaç büyür; bittiğinde harita 1973 ile karşılaştırılabilir
+const geceAnahtar = s => `${S.tohum ?? ''}|${s.ay}|${s.oy[S.parti]}`; let geceBitti = '';
+function geceKutusu(s) {
+  const bitti = geceBitti === geceAnahtar(s), m = ['simdi', '1973', 'degisen'].includes(haritaMod) ? haritaMod : 'simdi', yil = M.tarihYaz(s.ay).split(' ')[1], on = id => GN.onde(s.il[id].oy), degisen = ILLER.filter(c => on(c.id) !== GN.kazanan73(c.id));
+  const renk = id => !bitti ? '#E4DFD3' : m === '1973' ? kazananRengi(IL[id].oy) : m === 'degisen' ? (on(id) === GN.kazanan73(id) ? '#E4DFD3' : P(on(id)).renk) : kazananRengi(s.il[id].oy);
+  const c = bitti && IL[ilSecili], aldi = ILLER.filter(x => on(x.id) === S.parti), v = {}; for (const x of ILLER) { const k = m === '1973' ? GN.kazanan73(x.id) : on(x.id); v[k] = (v[k] || 0) + 1; }
+  return `<div class="kutu gece"><h2 tabindex="-1">Seçim gecesi, ${M.tarihYaz(s.ay)}</h2><p class="gece-durum" aria-live="polite">${bitti ? `Bütün sandıklar açıldı. ${P(S.parti).kisa} ${aldi.length} ilde birinci${degisen.length ? `, ${degisen.length} il 1973'e göre el değiştirdi` : ''}.` : 'Ajans ilk sonuçları geçiyor.'}</p>${bitti ? modlar([['simdi', yil], ['1973', '1973'], ['degisen', 'El değiştirenler']]) : ''}
+  ${harita(renk, 'hIl', { baslik: id => bitti ? `${IL[id].ad}: ${P(m === '1973' ? GN.kazanan73(id) : on(id)).kisa}` : IL[id].ad })}
+  <div class="tahta">${SIRA.filter(p => s.sandalye[p]).sort((a, b) => s.sandalye[b] - s.sandalye[a]).map(p => `<span style="--pr:${P(p).renk}"><b data-tahta="${p}">${bitti ? s.sandalye[p] : 0}</b>${p === 'BGS' ? 'Bağımsız' : P(p).kisa}</span>`).join('')}</div>
+  ${bitti ? `<p class="kucuk">${m === 'degisen' ? `El değiştiren iller: ${degisen.map(x => `${x.ad} (${P(GN.kazanan73(x.id)).kisa} → ${P(on(x.id)).kisa})`).join(', ') || 'yok'}.` : `Birinci olunan il: ${Object.entries(v).sort((a, b) => b[1] - a[1]).map(([p, n]) => `${P(p).kisa} ${n}`).join(', ')}.`}</p>${ilSecici('hIl')}${c ? `<div class="il-kart"><div><h4>${c.ad} <small>${c.mv} vekil</small></h4><p>${on(c.id) === GN.kazanan73(c.id) ? `${P(on(c.id)).kisa} 1973'teki birinciliğini korudu.` : `1973'te ${P(GN.kazanan73(c.id)).kisa} birinciydi, şimdi ${P(on(c.id)).kisa} önde.`}</p></div>${ilTablosu(s.il[c.id].oy, c.oy, s.il[c.id].vekil, c.vekil)}</div>` : ''}` : `<div class="alt-d">${dugme('geceAtla', 'Hepsini aç', { s: 'dugme ince' })}</div>`}</div>`;
+}
+function geceOynat() {
+  clearInterval(gece); gece = null; const s = S?.ekran.tur === 'secim' && S.sonSecim; if (!s?.il || geceBitti === geceAnahtar(s)) return;
+  const bitir = () => { clearInterval(gece); gece = null; geceBitti = geceAnahtar(s); haritaMod = 'simdi'; if (S?.ekran.tur === 'secim') { basarimKontrol(); kaydet(); ciz(false); } };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return bitir();
+  const l = [...ILLER].sort((a, b) => a.mv * 7 + a.id.charCodeAt(1) % 23 - b.mv * 7 - b.id.charCodeAt(1) % 23), say = {}; let i = 0;
+  gece = setInterval(() => {
+    const c = l[i++]; if (!c || S?.ekran.tur !== 'secim') return bitir();
+    const y = document.querySelector(`.gece path[data-d="${c.id}"]`); if (y) { y.setAttribute('fill', kazananRengi(s.il[c.id].oy)); y.classList.add('acildi'); }
+    for (const [p, n] of Object.entries(s.il[c.id].vekil)) { say[p] = (say[p] || 0) + n; const b = document.querySelector(`[data-tahta="${p}"]`); if (b) b.textContent = say[p]; }
+    const d = document.querySelector('.gece-durum'); if (d && i % 6 === 1) d.textContent = `${i} il açıldı. Son gelen: ${c.ad}, ${P(GN.onde(s.il[c.id].oy)).kisa} önde.`;
+  }, 110);
+}
 function eSecim() {
+  const s = S.sonSecim; if (s.il && geceBitti !== geceAnahtar(s)) return geceKutusu(s);
+  return secimSonucu();
+}
+function secimSonucu() {
   const s = S.sonSecim, l = SIRA.filter(p => s.sandalye[p] || s.eski[p] || s.oy[p] > .3).sort((a, b) => s.sandalye[b] - s.sandalye[a] || s.oy[b] - s.oy[a]), bir = l[0];
   return gazete('SEÇİMİN KESİN SONUCU', `${P(bir).kisa} ${s.sandalye[bir]} vekille birinci`, `<p>${s.sandalye[bir] >= 226 ? 'Sandıktan tek başına iktidar çıktı.' : 'Yine kimse tek başına çoğunluğu bulamadı.'} Partiniz %${f(s.oy[S.parti], 1)} oy ve ${s.sandalye[S.parti]} vekil aldı.</p>`, 'sandik', P(bir).lider && FOTO[P(bir).lider] ? P(bir).lider : null)
-    + `<div class="kutu oy-sonuc">${meclis(SIRA.map(p => ({ n: s.sandalye[p], renk: P(p).renk, ad: P(p).ad })), '450', M.tarihYaz(s.ay) + ' Meclisi')}<table><thead><tr><th>Parti</th><th>Oy</th><th>Vekil</th><th>Fark</th></tr></thead><tbody>${l.map(p => { const d = s.sandalye[p] - s.eski[p]; return `<tr${p === S.parti ? ' class="ben"' : ''}><td><i style="background:${P(p).renk}"></i>${P(p).ad}</td><td>%${f(s.oy[p], 1)}</td><td>${s.sandalye[p]}</td><td class="${d > 0 ? 'iyi' : d < 0 ? 'kotu' : ''}">${d > 0 ? '+' : ''}${d}</td></tr>`; }).join('')}</tbody></table><div class="alt-d">${dugme('secimDevam', s.final ? 'Dönemin karnesini gör' : 'Devam')}</div></div>`;
+    + (s.il ? geceKutusu(s) : '') + `<div class="kutu oy-sonuc">${meclis(SIRA.map(p => ({ n: s.sandalye[p], renk: P(p).renk, ad: P(p).ad })), '450', M.tarihYaz(s.ay) + ' Meclisi')}<table><thead><tr><th>Parti</th><th>Oy</th><th>Vekil</th><th>Fark</th></tr></thead><tbody>${l.map(p => { const d = s.sandalye[p] - s.eski[p]; return `<tr${p === S.parti ? ' class="ben"' : ''}><td><i style="background:${P(p).renk}"></i>${P(p).ad}</td><td>%${f(s.oy[p], 1)}</td><td>${s.sandalye[p]}</td><td class="${d > 0 ? 'iyi' : d < 0 ? 'kotu' : ''}">${d > 0 ? '+' : ''}${d}</td></tr>`; }).join('')}</tbody></table><div class="alt-d">${dugme('secimDevam', s.final ? 'Dönemin karnesini gör' : 'Devam')}</div></div>`;
 }
 function eSon() {
   const s = S.son, m = SONLAR[s.id], ad = { secim: 'Sandık', program: 'Parti programı', ekonomi: 'Ekonomi', huzur: 'Huzur ve özgürlük', dis: 'Dış ilişkiler', yonetim: 'Hükûmet etme' };
@@ -413,13 +482,16 @@ function rehberKutusu() {
 /* ---------- çizim ---------- */
 function ciz(kaydir = true) {
   if (!S) return giris();
-  const e = S.ekran.tur, orta = { olay: eOlay, sonuc: eSonuc, kart: eKart, masa: eMasa, danisman: eDanisman, gorusme: eGorusme, kurultay: eKurultay, kurma: eKurma, konferans: eKonferans, yerel: eYerel, yerelSonuc: eYerelSonuc, yasalar: eYasalar, oylama: eOylama, oylamaSonuc: eOylamaSonuc, secim: eSecim, son: eSon }[e]();
+  const e = S.ekran.tur, orta = { olay: eOlay, sonuc: eSonuc, kart: eKart, masa: eMasa, danisman: eDanisman, kampanya: eKampanya, radyo: eRadyo, gorusme: eGorusme, kurultay: eKurultay, kurma: eKurma, konferans: eKonferans, yerel: eYerel, yerelSonuc: eYerelSonuc, yasalar: eYasalar, oylama: eOylama, oylamaSonuc: eOylamaSonuc, secim: eSecim, son: eSon }[e]();
   if (e === 'son') { try { skorKaydet(localStorage, S, Date.now()); } catch { /* depo kapalı */ } }
   const o = M.oyOrani(S)[S.parti];
+  const kay = $('.harita.kaydir')?.scrollLeft; // telefonda haritanın kaydığı yer korunur
   kok.innerHTML = `<header class="ust oyunda"><div class="ust-in"><a class="marka" href="https://ahdem.online/"><img src="img/logo.png" alt="AHDEM"></a><div class="tarih">${M.tarihYaz(S.ay)}</div>
     <div class="gosterge"><span style="--pr:${P(S.parti).renk}" class="g-parti">${P(S.parti).kisa}</span><span title="Bu ay oynayabileceğiniz hamle">Hamle <b>${S.eylem}</b></span><span title="Pazarlık ve ikna için harcanır">Siyasi güç <b>${S.kaynak}</b></span><span title="Bugün seçim olsa">Oy <b>%${f(o, 1)}</b></span>${sesDugmesi()}</div>
     <div class="ust-sag">${S.bitti ? '' : dugme('ayBitir', 'Ayı bitir', { s: 'dugme ay-d', kapali: e !== 'masa' })}${dugme('pencere', 'Yardım', { s: 'bag yardim', d: 'nasil' })}${dugme('pencere', 'Menü', { s: 'bag', d: 'menu' })}${dugme('panel', mobil ? 'Kapat' : 'Durum', { s: 'bag panel-ac' })}</div></div></header>
   <div class="oyun">${panel()}<main class="orta">${rehberKutusu()}${orta}</main></div>`;
+  if (kay && $('.harita.kaydir')) $('.harita.kaydir').scrollLeft = kay;
+  geceOynat();
   if (kaydir) { window.scrollTo(0, 0); $('.orta h2')?.focus({ preventScroll: true }); }
 }
 function skorListesi() {
@@ -436,7 +508,7 @@ function basarimPenceresi() {
   return `<h2>Başarımlar</h2><p><b>${n}</b> / ${BASARIMLAR.length} kazanıldı. Bütün oyunlarınızda birikir, yalnızca bu cihazda tutulur.</p>${cubuk('İlerleme', n / BASARIMLAR.length * 100, 'var(--gold)', '%' + f(n / BASARIMLAR.length * 100))}${Object.entries(BOLUMLER).map(([b, ad]) => { const l = BASARIMLAR.filter(x => x.bolum === b); return `<h3>${ad} <small>${l.filter(x => k[x.id]).length}/${l.length}</small></h3><div class="rozetlik">${l.map(x => madalya(x, k[x.id], k[x.id]?.zaman ? `${P(k[x.id].parti)?.kisa || ''}, ${new Date(k[x.id].zaman).toLocaleDateString('tr-TR')}` : '')).join('')}</div>`; }).join('')}`;
 }
 function basarimKontrol() {
-  if (!S) return; const yeni = basarimTara(S, kasa()); if (!yeni.length) return;
+  if (!S || (S.ekran.tur === 'secim' && S.sonSecim?.il && geceBitti !== geceAnahtar(S.sonSecim))) return; const yeni = basarimTara(S, kasa()); if (!yeni.length) return;
   let ilk = yeni; try { ilk = kasaYaz(localStorage, S, yeni, Date.now()); } catch { /* depo kapalı */ }
   if (!ilk.length) return;
   document.querySelector('.kupa')?.remove();
@@ -463,7 +535,7 @@ function pencereAc(tur, veri) {
   pencere.innerHTML = `<div class="perde" data-e="perde"><div class="pen" role="dialog" aria-modal="true" tabindex="-1">${dugme('kapat', '×', { s: 'kapat', ek: ' aria-label="Kapat"' })}${ic}</div></div>`;
   $('.pen').focus();
 }
-const kaynaklar = () => `<h3>Fotoğraflar</h3><p>${FOTO_ALBUM.join(', ')}: <a href="https://acikerisim.tbmm.gov.tr/items/030acf9a-7173-4b67-9c92-7c9547ebfd1f/full" target="_blank" rel="noopener">TBMM Albümü 1920-2010, 2. cilt</a>, çoğu 1973-1977 dönemi. Hakları ilgili kurumlara aittir.</p><p>Ötekiler aşağıda. Fotoğraflar küçültüldü ve siyah beyaza çevrildi.</p><ul class="kaynak">${FOTO_KAYNAK.map(k => `<li><b>${k.ad}</b>: ${yaz(k.yapan)}, ${k.yil}. <a href="${k.url}" target="_blank" rel="noopener">${k.lisans}</a></li>`).join('')}</ul><h4>Olay fotoğrafları</h4><ul class="kaynak">${Object.values(OLAY_FOTO).map(o => `<li><a href="${yaz(o.url)}" target="_blank" rel="noopener">${yaz(o.ne)}</a>: ${yaz(o.yapan)}, ${yaz(o.lisans)}</li>`).join('')}</ul>`;
+const kaynaklar = () => `<h3>Harita ve seçim verisi</h3><p>İl sınırları © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap katkıcıları</a> (ODbL), bugünkü 81 il 1973'ün 67 iline birleştirilip sadeleştirildi. 1973'ün il sonuçları: YSK'nin 1950-1977 tabloları (<a href="https://tr.wikipedia.org/wiki/1973_T%C3%BCrkiye_genel_se%C3%A7imleri" target="_blank" rel="noopener">Vikipedi</a>) ve <a href="https://www.yenisafak.com/secim-1973/secim-sonuclari" target="_blank" rel="noopener">Yeni Şafak seçim arşivi</a>.</p><h3>Fotoğraflar</h3><p>${FOTO_ALBUM.join(', ')}: <a href="https://acikerisim.tbmm.gov.tr/items/030acf9a-7173-4b67-9c92-7c9547ebfd1f/full" target="_blank" rel="noopener">TBMM Albümü 1920-2010, 2. cilt</a>, çoğu 1973-1977 dönemi. Hakları ilgili kurumlara aittir.</p><p>Ötekiler aşağıda. Fotoğraflar küçültüldü ve siyah beyaza çevrildi.</p><ul class="kaynak">${FOTO_KAYNAK.map(k => `<li><b>${k.ad}</b>: ${yaz(k.yapan)}, ${k.yil}. <a href="${k.url}" target="_blank" rel="noopener">${k.lisans}</a></li>`).join('')}</ul><h4>Olay fotoğrafları</h4><ul class="kaynak">${Object.values(OLAY_FOTO).map(o => `<li><a href="${yaz(o.url)}" target="_blank" rel="noopener">${yaz(o.ne)}</a>: ${yaz(o.yapan)}, ${yaz(o.lisans)}</li>`).join('')}</ul>`;
 function pencereKapat() { pencere.innerHTML = ''; sonOdak?.focus?.(); }
 function bildir(m) { const d = document.createElement('div'); d.className = 'bildir'; d.setAttribute('role', 'status'); d.textContent = m; document.body.append(d); setTimeout(() => d.remove(), 2600); }
 
@@ -494,6 +566,11 @@ const E = {
   devamEt: () => { M.masayaDon(S); }, ayBitir: () => { mobil = false; M.ayBitir(S); },
   kurma: () => { M.kurmaBaslat(S); }, kUye: d => { M.kurmaUye(S, d); return 'yerinde'; }, kBas: d => { M.kurmaBasbakan(S, d); return 'yerinde'; },
   kBak: d => { M.bakanlikCevir(S, d); return 'yerinde'; }, kMad: d => { M.maddeCevir(S, d); return 'yerinde'; },
+  hMod: d => { haritaMod = d; return 'yerinde'; }, hIl: d => { if (!IL[d] || (S.ekran.tur === 'secim' && geceBitti !== geceAnahtar(S.sonSecim))) return 'sus'; ilSecili = d; return 'yerinde'; }, geceAtla: () => { geceBitti = geceAnahtar(S.sonSecim); haritaMod = 'simdi'; ilSecili = null; },
+  kKonu: d => { if (GN.KONULAR[d]) S.genel.konu = d; return 'yerinde'; }, kMiting: d => { GN.mitingYap(S, d); return 'yerinde'; }, kGeri: d => { GN.mitingGeri(S, d); return 'yerinde'; }, kEk: () => { GN.ekMiting(S); return 'yerinde'; },
+  kButce: d => { const [k, v] = d.split('|'); GN.butceDegis(S, k, +v); return 'yerinde'; }, kOrtak: d => { GN.ortakSec(S, d); return 'yerinde'; }, kOrtakIl: d => { GN.ortakIl(S, d); return 'yerinde'; },
+  kRadyo: () => { if (!S.genel.radyo) RD.radyoAc(S, 'kampanya'); }, kBitir: () => { if (GN.kampanyaBitir(S)) { ilSecili = null; haritaMod = 'simdi'; M.masayaDon(S); } },
+  rSec: d => { const [a, v] = d.split('|'); RD.parcaSec(S, a, v || null); return 'yerinde'; }, rYayin: () => { RD.yayinla(S); }, rKapat: () => { if (RD.radyoKapat(S) === 'masa') M.masayaDon(S); }, rVazgec: () => { if (S.radyo.donus === 'kampanya') { S.radyo = null; S.ekran = { tur: 'kampanya' }; } },
   gorus: d => { G.gorusmeAc(S, d); }, gKonu: d => { G.konuSec(S, d); return 'yerinde'; }, gSoyle: d => { G.soyle(S, d); return 'yerinde'; }, gorusKapat: () => { G.gorusmeKapat(S); },
   kuHamle: d => { KU.hamleYap(S, d); return 'yerinde'; }, kuOyla: () => { KU.delegeOyla(S); }, kuKapat: () => { if (KU.kurultayKapat(S) === 'devam') M.masayaDon(S); },
   kulis: d => { kulisYap(S, d); return 'yerinde'; }, ayar: d => { const [a, v] = d.split('|'); ayarDegis(S, a, +v); return 'yerinde'; },
@@ -511,6 +588,7 @@ const E = {
   istifaOnay: () => { pencereKapat(); M.haber(S, `${S.hukumet.ad} istifa etti.`, 'kotu'); for (const p of M.ortaklar(S)) M.iliskiDegis(S, S.parti, p, -6); M.hukumetDussun(S, 'istifa'); M.masayaDon(S); },
   kopyala: () => { const t = `Güvenoyu 1973-1977: ${P(S.parti).kisa} ile "${SONLAR[S.son.id].ad}" sonuna ulaştım. Dönem karnem ${S.son.puan}/100. ${location.origin + location.pathname}`; navigator.clipboard?.writeText(t).then(() => bildir('Sonuç panoya kopyalandı.'), () => bildir('Kopyalanamadı.')); return 'sus'; },
 };
+document.addEventListener('change', ev => { const d = ev.target.dataset?.deg; if (!S || !d || !E[d] || !ev.target.value) return; const o = E[d](ev.target.value); if (o !== 'sus') { ciz(false); $('.il-sec select')?.focus({ preventScroll: true }); } });
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-e]'); if (!b || b.disabled) return;
   const { e, d } = b.dataset;

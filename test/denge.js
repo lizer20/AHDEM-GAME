@@ -10,6 +10,9 @@ import * as K from '../oyun/js/kibris.js';
 import * as Y from '../oyun/js/yerel.js';
 import * as G from '../oyun/js/gorusme.js';
 import * as KY from '../oyun/js/kurultay.js';
+import * as GN from '../oyun/js/genel.js';
+import * as RD from '../oyun/js/radyo.js';
+import { ILLER } from '../oyun/js/iller.js';
 import { ayarDegis, kulisYap } from '../oyun/js/senato.js';
 import { fileURLToPath } from 'node:url';
 
@@ -66,6 +69,16 @@ export function botOyna(parti, zorluk, tohum, usta = true, denetle, ihmalci = fa
     } else if (e.tur === 'konferans') {
       S.ada.oran = usta ? 18 : K.EN_AZ + Math.floor(r() * 46); S.ada.duzen = usta ? 'kanton' : Object.keys(K.DUZENLER)[Math.floor(r() * 3)];
       S.ada.taviz = usta ? ['donus'] : r() < .5 ? [] : ['asker']; K.teklifEt(S, M.API);
+    } else if (e.tur === 'kampanya') {
+      if (!S.genel.radyo && r() < .8) { RD.radyoAc(S, 'kampanya'); continue; }
+      const a = GN.ortakAdaylari(S)[0]; if (a && r() < .4) { GN.ortakSec(S, a); for (const c of ILLER.slice(0, 9)) GN.ortakIl(S, c.id); }
+      while (GN.kalanButce(S) > 0) GN.butceDegis(S, usta ? (S.genel.butce.afis < 3 ? 'afis' : 'ekip') : Object.keys(GN.BUTCE)[Math.floor(r() * 3)], 1);
+      const l = usta ? [...ILLER].sort((a, b) => b.agirlik - a.agirlik) : ILLER;
+      for (let i = 0; GN.kalanMiting(S) > 0 && i < 400; i++) { const c = usta ? l[i % l.length] : l[Math.floor(r() * l.length)]; S.genel.konu = usta ? [...c.konu].sort((x, y) => GN.konuUyumu(S, y) - GN.konuUyumu(S, x))[0] : Object.keys(GN.KONULAR)[Math.floor(r() * 6)]; GN.mitingYap(S, c.id); }
+      GN.kampanyaBitir(S); M.masayaDon(S);
+    } else if (e.tur === 'radyo') {
+      const sec = (a, l) => { let en = l[0], x = -99; if (!usta) return RD.parcaSec(S, a, l[Math.floor(r() * l.length)]); for (const v of l) { RD.parcaSec(S, a, v); const y = RD.beklenen(S); if (y > x) { x = y; en = v; } } RD.parcaSec(S, a, en); };
+      sec('konu', Object.keys(GN.KONULAR)); sec('ton', Object.keys(RD.TONLAR)); sec('hedef', [null, ...RD.hedefler(S)]); sec('kapanis', Object.keys(RD.KAPANIS)); RD.yayinla(S); if (RD.radyoKapat(S) === 'masa') M.masayaDon(S);
     } else if (e.tur === 'gorusme') {
       if (!S.gorusme.konu) { const l = G.konular(S); G.konuSec(S, usta ? l.at(-1) : l[Math.floor(r() * l.length)]); }
       while (!S.gorusme.sonuc) { const l = G.yontemler(S).filter(x => !x.engel); G.soyle(S, (usta ? [...l].sort((a, b) => a.tekrar - b.tekrar || (G.MIZAC[S.gorusme.p]?.[b.id] ?? .5) - (G.MIZAC[S.gorusme.p]?.[a.id] ?? .5))[0] : l[Math.floor(r() * l.length)]).id); }
