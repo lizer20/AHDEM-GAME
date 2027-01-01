@@ -84,7 +84,7 @@ export const OZEL = {
     MHP: s('Milliyetçi işçi sendikasını destekle', { oy: { isci: .8 }, ger: 3, grup: { disk: -8, turkis: -4 } }, 'Fabrika kapısında artık üç ayrı pankart var.', [.3, .8]) },
   trt: {
     CHP: s('Özerk yayın için imza topla', { kay: -1, dem: 1, oy: { genc: .9, memur: .6 } }, 'İlk imzayı bir spiker attı.', [-.4, -.8]),
-    AP: s('"Ekran solun elinde" de', { oy: { esnaf: .9, koylu: .6, memur: -.7 }, dem: -1 }, 'Aynı akşam haberlerde sizin sözünüz okundu.', [.3, .6]),
+    AP: s('"Ekran solun elinde" de', { oy: { esnaf: 1.1, memur: -.7 }, il: { CHP: -4 } }, 'Aynı akşam haberlerde sizin sözünüz okundu.', [.3, .6]),
     MSP: s('Dinî yayın saati iste', { oy: { koylu: 1.2, memur: -.8 } }, 'Mektup çuvalları TRT kapısına yığıldı.', [0, 1.3]),
     DP: s('Köy saatinin uzatılmasını iste', { oy: { koylu: 1 }, kay: -1 }, 'Hava durumu ve ekin fiyatı on dakika daha fazla okunacak.', [0, .2]),
     CGP: s('Yayın kurulu için tarafsız isim öner', { dem: 1, oy: { memur: .9 }, il: { CHP: 2, AP: 2 } }, 'Listede kimsenin itiraz edemediği üç isim vardı.', [0, -.3]),
@@ -117,6 +117,13 @@ export const OZEL = {
     DP: s('Kalanları ilk sıraya yaz', { mer: 8, oy: { genc: -.9 } }, 'Partide kalmanın karşılığı listede göründü.'),
     CGP: s('Listeyi akademisyenlerle doldur', { oy: { memur: 1.7, koylu: -.8 } }, 'Listenin unvanları isimlerinden uzundu.', [0, -.6]),
     MHP: s('Her ilde aday göster', { kay: -2, oy: { koylu: .9, esnaf: .9 }, mer: 2 }, 'Altmış yedi ilin altmış yedisinde de artık bir isminiz var.', [0, .5]) },
+  cezaevi: {
+    CHP: s('Cezaevi reformu taslağı hazırlat', { kay: -2, dem: 2, oy: { memur: 1, genc: .5 } }, 'İlk madde doktor, ikinci madde pencereydi.', [-.5, -.6]),
+    AP: s('"Yeni ve büyük cezaevleri yapalım" de', { kay: -1, oy: { esnaf: .8, tuccar: .6 } }, 'Çözüm yine bir temel atma töreniyle başladı.', [.5, .2]),
+    MSP: s('Koğuşlara vaiz ve meslek kursu öner', { ger: -2, kay: -1, oy: { koylu: 1 } }, 'Marangozhane açıldı, kitaplığa yeni raflar yapıldı.', [0, 1]),
+    DP: s('Savcı ve hekimden ortak rapor iste', { kay: -1, oy: { memur: .9 } }, 'Rapor iki tarafı da tam memnun etmedi.', [.1, 0]),
+    CGP: s('İnfaz kanununu baştan yazalım de', { kay: -1, oy: { memur: 1.2 }, ord: 1 }, 'Hem disiplin hem hak bölümü vardı, ikisi de dipnotluydu.', [.2, -.3]),
+    MHP: s('Elebaşlarının ayrılmasını ve gardiyanların korunmasını iste', { kay: -1, ord: 4, ger: 1, oy: { memur: .9, esnaf: .8, isci: -.7 }, mer: 2 }, 'Gardiyan aileleri partiye teşekkür ziyaretine geldi. İsyancıların yakınları ise kapınızda tepki gösterdi.', [.4, .9]) },
   '@miting': {
     CHP: s('Halk ozanlarıyla türkülü miting', { kay: -2, oy: { genc: 1.3, isci: 1.2 } }, 'Son türküde bütün meydan ayaktaydı.', [-.6, -.3]),
     AP: s('Baraj şantiyesinde miting', { kay: -2, oy: { koylu: 1.3, tuccar: 1 } }, 'Kamyon kasası kürsü, baret mikrofon oldu.', [.5, .1]),
@@ -270,3 +277,46 @@ export const PARTI_OLAYLARI = [
     s('Yerel esnafı öne çıkar', { oy: { esnaf: 1.4, koylu: .8 }, kay: -1 }, 'Afişler çarşıdaki dükkânlara ilk günden asıldı.', [.1, .6])),
 ];
 export const KOSK = { CHP: 'birinci partinin genel merkezinde', AP: 'eski iktidar partisinin vereceği kararda', MSP: 'anahtar partinin kapısında', DP: 'AP\'den kopanların kimden yana duracağında', CGP: 'aradaki birkaç oyu elinde tutan küçük partilerde', MHP: 'sağda kurulacak ortaklıklarda' };
+
+// Muhafazakâr, milliyetçi ya da düzenden yana ses: hangi partiyle oynanırsa oynansın seçilebilir. yer: 'i' yalnız iktidarda, 'm' yalnız muhalefette.
+const ik = x => ({ ...x, yer: 'i' }), mu = x => ({ ...x, yer: 'm' });
+export const SAG = {
+  radyo_sarki: [
+    s('Yasağı savun: "Her plak radyoda çalınmaz"', { oy: { koylu: .9, memur: .7, isci: -1, genc: -.8 }, dem: -2 }, 'Denetim kurulu teşekkür etti. Minibüsçüler o gün sesi biraz daha açtı.', [.1, 1.2]),
+    s('Plağın satışının da durdurulmasını iste', { oy: { esnaf: -.9, genc: -1.1, koylu: 1.1 }, dem: -4, mer: 3 }, 'Muhafazakâr gazeteler alkışladı. Plak tezgâhın altına indi, fiyatı ikiye katlandı.', [.1, 1.6])],
+  sansur: [s('Sansür kurulunun arkasında dur', { dem: -3, oy: { koylu: 1, esnaf: .6, genc: -1.2, memur: -.6 }, ord: 2 }, '"Her şey perdeye çıkmaz" dediniz. Kurul üyeleri kararı oy birliğiyle yeniledi.', [.2, 1.4])],
+  radyo_oyunu: [s('"Mizah olur, saygısızlık olmaz" de', { oy: { koylu: .8, esnaf: .6, genc: -.7 } }, 'Bir sahne çıkarıldı, yerine daha uzun bir sessizlik kondu.', [.1, .8])],
+  eurovision: [s('"Kendi türkümüzle gidelim" de', { oy: { koylu: .9, esnaf: .5, genc: -.5 } }, 'Batı özentisi tartışması akşam programlarına taşındı.', [0, .9])],
+  hababam: [s('Filmin okullara kötü örnek olduğunu söyle', { oy: { koylu: .9, genc: -1.1 }, dem: -1, mer: 2 }, 'Bazı veliler hak verdi. Çocukları o hafta sonu ikinci kez gitti.', [.1, 1.2])],
+  kadin_yili: [s('"Medeni Kanun\'a dokunulmasın" de', { oy: { koylu: 1, genc: -.8 }, mer: 3, dem: -1 }, 'Gelenekçi vekiller sıraya vurdu, kadın dernekleri siyah çelenk bıraktı.', [.1, 1.5])],
+  trt: [s('Ekranda millî ve manevi yayın iste', { oy: { koylu: 1, esnaf: .7, memur: -.9 }, dem: -1 }, 'Mehter, mevlit ve köy programı: istek listesi üç maddeydi.', [.1, 1.3])],
+  bogaz_koprusu: [s('"Özel teşebbüs de köprü yapabilsin" de', { oy: { tuccar: 1.4, isci: -.5 } }, 'Ertesi gün iki müteahhit randevu istedi.', [1.2, 0])],
+  hemsehri: [s('"Devlet arazisi işgal edilemez" de', { oy: { tuccar: .8, memur: .8, isci: -1.3 }, ord: 2, ger: 1 }, 'Kanun sizden yanaydı, mahalle değildi.', [.9, .4])],
+  sendika_kavga: [s('Siyasi sendikacılığa sınır iste', { oy: { tuccar: 1.3, esnaf: .7, isci: -1.5 }, dem: -2, ord: 2 }, 'İşveren derneği sözünüzü bastırıp dağıttı.', [1.3, .7])],
+  dolmuscu: [s('Dolmuşçuya serbest tarife iste', { oy: { esnaf: 1.4, isci: -.9 } }, 'Tarife levhaları indi, pazarlık kaldırımda başladı.', [1.1, .1])],
+  cay_kuyrugu: [s('Özel fabrikalara da alım izni iste', { oy: { tuccar: 1.1, koylu: .6, memur: -.5 } }, 'Üretici ilk kez iki kapı arasında seçim yapacağını duydu.', [1.3, .1])],
+  cezaevi: [s('"Devlet isyanla pazarlık etmez" de', { oy: { esnaf: 1.1, koylu: .8, genc: -1.1 }, ord: 3, dem: -2 }, 'İsyan bastırılmadan görüşme olmayacağını söylediniz. Kapıdaki aileler sessizce dinledi.', [.5, 1.1])],
+  kan_davasi: [s('Köyün imamını ve büyüklerini araya koy', { ger: -2, oy: { koylu: 1.1, memur: -.4 } }, 'Barış duayla başladı, kuzuyla bitti.', [0, 1])],
+  basin: [s('Basın için daha sıkı yasa iste', { dem: -4, oy: { esnaf: .7, memur: -1 }, mer: 3, ord: 1 }, 'Grubunuz ayakta alkışladı. Ertesi gün altı gazete aynı başlıkla çıktı.', [.5, .8])],
+  yumruk: [s('Meclis İçtüzüğünün sertleştirilmesini iste', { ord: 2, dem: -1, oy: { memur: .7, esnaf: .5 } }, 'Kavga yerine disiplin konuşuldu. Bir günlüğüne.', [.3, .5])],
+  saldiri: [s('"Devlet artık elini göstersin" de', { oy: { esnaf: 1.1, koylu: .6, genc: -.8 }, ger: 2, ord: 3 }, 'Sözünüz karakollarda da duyuldu.', [.5, .9])],
+  cocuk_mektubu: [s('Okula bayrak ve tarih kitabı da yolla', { kay: -1, oy: { koylu: .8, esnaf: .6 } }, 'Kitaplar okundu, bayrak bahçeye dikildi, soba yine tüttü.', [0, .8])],
+  irmak: [s('"Devletin başı boş kalmaz, destek olalım" de', { ord: 4, oy: { memur: .8, genc: -.5 }, mer: -2 }, 'Köşkten ince bir teşekkür geldi.', [.5, .2])],
+  almanya_isci: [mu(s('Gurbetçiye din görevlisi ve Türkçe öğretmeni iste', { kay: -1, oy: { koylu: 1.1, esnaf: .6, genc: -.4 } }, 'Köln\'den gelen mektupta bir cami derneğinin kaşesi vardı.', [0, 1.2]))],
+  ogrenci: [s('"Kampüse polis girsin, dersler sürsün" de', { oy: { esnaf: 1.1, koylu: .7, genc: -1.5 }, dem: -2, ord: 3 }, 'Veliler telefon etti, öğrenciler pankart yazdı.', [.6, .8])],
+  odtu_rektor: [mu(s('Rektörün yanında dur', { oy: { esnaf: .9, koylu: .5, genc: -1.5 }, ger: 2, dem: -1 }, '"Üniversite devletindir" sözünüz kampüs duvarında cevabını buldu.', [.5, .9]))],
+  sokak_catisma: [mu(s('Sıkıyönetim çağrısı yap', { oy: { esnaf: 1.3, genc: -1.1, isci: -.6 }, dem: -3, ord: 4 }, 'Esnaf "sonunda" dedi, hukukçular "yine mi" dedi.', [.7, .8]))],
+  metal_grevi: [mu(s('Grevin ertelenmesini iste', { oy: { tuccar: 1.4, isci: -1.5 } }, 'İşverenler adınızı deftere yazdı. İşçiler de.', [1.3, .2]))],
+  bir_mayis_77: [mu(s('Toplantı ve yürüyüşlere sıkı düzen iste', { oy: { esnaf: 1, isci: -1.2, genc: -.6 }, ord: 3, dem: -2 }, 'Önerge hazırlandı, yas sürerken okunması tepki çekti.', [.6, .7]))],
+  mc_guvenoyu: [mu(s('"Sağın birliği hayırlıdır" de', { oy: { esnaf: .9, koylu: .6, isci: -.9 }, il: { AP: 6, MHP: 5, CHP: -6 } }, 'Cephe kulisinde size de bir sandalye çekildi.', [.5, 1]))],
+  ambargo: [mu(s('"Kendi silahımızı kendimiz yapalım" de', { oy: { esnaf: .9, genc: .7 }, ord: 3, abd: -3 }, 'Kırıkkale\'den gelen ustabaşı ön sırada oturdu.', [.1, 1]))],
+  hora: [s('"Ege\'de geri adım yok" mitingi yap', { kay: -1, oy: { genc: .9, koylu: .8 }, yun: -7, ord: 2 }, 'Meydanda bayrak satan çocuk öğlene kadar stoğu bitirdi.', [.2, 1.1])],
+  helsinki: [s('"Ahlakımızı Helsinki belirlemez" de', { aet: -5, oy: { koylu: .8, esnaf: .5, memur: -.9 } }, 'Metni okuyan azdı, sözünüzü duyan çoktu.', [0, 1.2])],
+  kiev: [s('Komünizm tehlikesine dikkat çek', { ssc: -6, abd: 3, oy: { esnaf: .8, genc: -.5 }, ger: 1 }, 'Gemi Boğaz\'dan geçti, konuşmanız bir hafta gündemde kaldı.', [.4, 1])],
+  yumurtalik: [s('"Sanatçı da olsa kanun aynıdır" de', { oy: { koylu: .8, esnaf: .7, genc: -1 }, ord: 1 }, 'Davaya dair tek söz etmediniz, yalnızca kanunu hatırlattınız.', [.3, .7])],
+  trabzonspor: [s('"Anadolu\'nun inancı kazandı" de', { oy: { koylu: .9, esnaf: .7, memur: -.3 } }, 'Cümle forma altı atletlere basıldı.', [0, .8])],
+  yokluk: [mu(s('Fiyat denetiminin kaldırılmasını iste', { oy: { tuccar: 1.5, esnaf: .7, isci: -1.2 } }, '"Mal serbest kalınca tezgâha döner" dediniz. Kuyruk inanmak istedi.', [1.4, .1]))],
+  zamlar: [mu(s('Zarar eden KİT\'lerin satılmasını iste', { oy: { tuccar: 1.5, isci: -1.1 } }, 'Sanayiciler notlarınızı istedi, sendikalar adresinizi.', [1.5, .1]))],
+  memur_zammi: [mu(s('"Önce devlet küçülsün" de', { oy: { tuccar: 1.2, esnaf: .7, memur: -1.5 } }, 'Çarşı başını salladı, daireler çayı kesti.', [1.3, .2]))],
+  lockheed: [s('"Ordumuza söz ettirmem" de', { ord: 4, oy: { esnaf: .6, genc: -.6 }, dem: -1 }, 'Karargâhtan teşekkür geldi, gazeteciler ise belgeleri sormayı sürdürdü.', [.4, .8])],
+};
