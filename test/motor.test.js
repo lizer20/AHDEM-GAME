@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as M from '../oyun/js/motor.js';
+import { CIZGILER, OZEL, PARTI_OLAYLARI } from '../oyun/js/partiye.js';
 import { SIRA, HIZIPLER, PARTILER, OYNANIR, ISTEK, BAKANLIKLAR } from '../oyun/js/partiler.js';
 import { YASALAR, YASA } from '../oyun/js/yasalar.js';
 import { OLAYLAR } from '../oyun/js/olaylar.js';
@@ -182,7 +183,7 @@ test('yeni tarihî olaylar üç partide, iktidarda ve muhalefette metin ve seçe
     for (const id of YENI) {
       const o = OLAYLAR.find(x => x.id === id), yaz = x => typeof x === 'function' ? x(S) : x, yer = `${id} ${p} ${u}`;
       for (const m of [yaz(o.ad), yaz(o.metin)]) assert.ok(m && !/undefined|null|\[object/.test(m), `${yer}: ${m}`);
-      const l = M.secenekler(S, o); assert.ok(l.length >= 2 && l.length <= 3, yer); assert.ok(l.every(x => x.ad && x.sonuc), yer);
+      const l = M.secenekler(S, o); assert.ok(l.length >= 2 && l.length <= 4, yer); assert.ok(l.every(x => x.ad && x.sonuc), yer);
       for (let i = 0; i < l.length; i++) { const K = structuredClone(S); K.ekran = { tur: 'olay', id }; K.kaynak = 5; assert.ok(M.olaySec(K, i), yer); }
     }
   }
@@ -348,7 +349,7 @@ test('kalan dokuz tarihî olay üç partide, iktidarda ve muhalefette metin ve s
     for (const id of KALAN) {
       const o = OLAY[id], yaz = x => typeof x === 'function' ? x(S) : x, yer = `${id} ${p} ${u}`;
       for (const m of [yaz(o.ad), yaz(o.metin), yaz(o.ust)]) assert.ok(m && !/undefined|null|\[object|\u2014/.test(m), `${yer}: ${m}`);
-      const l = M.secenekler(S, o); assert.ok(l.length >= 2 && l.length <= 3, yer); assert.ok(l.every(x => x.ad && x.sonuc), yer);
+      const l = M.secenekler(S, o); assert.ok(l.length >= 2 && l.length <= 4, yer); assert.ok(l.every(x => x.ad && x.sonuc), yer);
       for (let i = 0; i < l.length; i++) { const K = structuredClone(S); K.ekran = { tur: 'olay', id }; K.kaynak = 5; assert.ok(M.olaySec(K, i), yer); }
     }
   }
@@ -586,7 +587,7 @@ test('Ekonomi hükûmet partilerinden oy götürür: yüksek enflasyon ve ortakl
 
 test('Yan olaylar oyundan oyuna değişir, ana olaylar hep gelir', () => {
   const ANA = ['petrol_krizi', 'yerel_secim', 'inonu', 'kibris_darbe', 'lice', 'bir_mayis_77', 'hashas', 'secim_karari']; const a = new Set();
-  for (let i = 0; i < 40; i++) { const S = M.yeniOyun('CHP', 'normal', i * 97 + 1); assert.deepEqual(M.yeniOyun('CHP', 'normal', i * 97 + 1).akis, S.akis); for (const id of [...S.akis.atla, ...S.akis.gec]) assert.ok(OLAY[id] && !ANA.includes(id), id); assert.ok(S.akis.atla.length < 20); a.add(S.akis.atla.join()); }
+  for (let i = 0; i < 40; i++) { const S = M.yeniOyun('CHP', 'normal', i * 97 + 1); assert.deepEqual(M.yeniOyun('CHP', 'normal', i * 97 + 1).akis, S.akis); for (const id of [...S.akis.atla, ...S.akis.gec]) assert.ok(OLAY[id] && !ANA.includes(id), id); assert.ok(S.akis.atla.length < 40); a.add(S.akis.atla.join()); }
   assert.ok(a.size > 35);
   const E = M.yeniOyun('AP', 'normal', 1); delete E.akis; M.kayitUyarla(E); assert.deepEqual(E.akis, { atla: [], gec: [] });
 });
@@ -599,4 +600,18 @@ test('Vekiller oyuncunun partisine gelince kutlama olayı çıkar, telgraf çeki
 });
 test('DP, CGP ve MHP baştan sona oynanır', () => {
   for (const p of ['DP', 'CGP', 'MHP']) { const S = M.yeniOyun(p, 'normal', 9); assert.ok(M.danismanlar(S).length >= 4); for (const d of M.danismanlar(S)) assert.ok(FOTO[d.ad], d.ad); assert.ok(M.oyuncuHizipleri(S).every(b => b.n > 0)); let ik = 0; for (let i = 0; i < 12; i++) { const B = botOyna(p, 'normal', i * 31 + 2); assert.ok(B.sandalye[p] >= 1); ik += B.karne.iktidarAy; } assert.ok(ik > 24, p + ik); }
+});
+
+test('Partiye özel içerik bütün partilerde tamdır ve karşılıksız değildir', () => {
+  const DEVLET = ['but', 'dov', 'dovA', 'enf', 'buy', 'isz', 'ambargo', 'kitlik', 'kibris', 'petrol', 'ortak'], P = Object.keys(OYNANIR), hepsi = [];
+  for (const p of P) {
+    const S = M.yeniOyun(p, 'normal', 3); S.kaynak = 9; assert.ok(!/undefined/.test(OLAY.secim_sonucu.metin(S)), p);
+    assert.ok(M.secenekler(S, KARTLAR.find(k => k.id === 'ideoloji')).length >= 5, p); hepsi.push(...CIZGILER[p]);
+    for (const id in OZEL) { const t = id[0] === '@' ? KARTLAR.find(k => k.id === id.slice(1)) : OLAY[id]; assert.ok(t, id); const l = M.secenekler(S, t); assert.ok(OZEL[id][p], `${id} ${p}`); assert.equal(l.at(-1).ad, OZEL[id][p].ad); assert.equal(l.at(-1).ozel, p); hepsi.push(OZEL[id][p]); }
+    assert.ok(PARTI_OLAYLARI.filter(o => o.p[0] === p).length >= 5);
+  }
+  for (const o of PARTI_OLAYLARI) hepsi.push(...o.secenek);
+  for (const x of hepsi) { assert.ok(x.ad && x.sonuc && !/—/.test(x.ad + x.sonuc)); for (const e of DEVLET) assert.ok(!(e in x.etki), `${x.ad}: ${e}`); }
+  const gor = {}; for (const p of P) for (let i = 0; i < 8; i++) botOyna(p, 'normal', i * 53 + 2, true, S => { const o = S.ekran.tur === 'olay' && OLAY[S.ekran.id]; if (o?.p) { assert.equal(o.p[0], p); (gor[p] ??= new Set()).add(o.id); } });
+  for (const p of P) assert.ok(gor[p].size >= 4, p + gor[p].size);
 });

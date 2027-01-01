@@ -2,6 +2,7 @@
 import { ortaklar, hukumetVar, oyuncuHizipleri, iktidarSandalye } from './motor.js';
 import { PARTILER, GRUPLAR } from './partiler.js';
 import { adaKur, konferansAc, pay, ilerlenebilir, TUR_SINIRI } from './kibris.js';
+import { CIZGILER } from './partiye.js';
 import { sizinki } from './yerel.js';
 const kisa = p => PARTILER[p].kisa;
 // En kırgın ve en uzun süredir aranmayan gruplar
@@ -27,14 +28,7 @@ export const KARTLAR = [
   { ad: 'İş adamlarından bağış iste', etki: { kay: 4, dem: -1, oy: { isci: -.8 } }, yon: [.7, 0], sonuc: 'Çekler geldi. Kartvizitler de.' },
   { ad: 'Halktan küçük bağış topla', etki: { kay: 2, mer: 1 }, sonuc: 'Makbuzlar beşer onar lirayla doldu.' },
   { ad: 'Sendika ve derneklerden destek al', etki: { kay: 3, oy: { tuccar: -1 } }, yon: [-.7, 0], sonuc: 'Dayanışma geceleri düzenlendi.' }] },
-{ id: 'ideoloji', deste: 'parti', ad: 'Parti çizgisi', simge: 'kitap', bekle: 12, metin: 'Programın yenilenmesi isteniyor. Seçilecek dil, hem grubunuzu hem seçmeninizi etkileyecek.', secenek: [
-  { ad: 'Demokratik sol ve halkçılık', p: ['CHP'], etki: { oy: { isci: 1.6, genc: 1.2, tuccar: -1.2 } }, yon: [-1.4, -.4], sonuc: '"Toprak işleyenin, su kullananın" sözü yeniden duvarlarda.' },
-  { ad: 'Devletin ve düzenin partisi', p: ['CHP'], etki: { oy: { memur: 1.6 }, ord: 3 }, yon: [.6, -.3], sonuc: 'Eski kuşak gülümsedi.' },
-  { ad: 'Büyük Türkiye ve kalkınma', p: ['AP'], etki: { oy: { koylu: 1, tuccar: 1.6 } }, yon: [.9, .1], sonuc: 'Baraj, yol, elektrik: tek nefeste sayıldı.' },
-  { ad: 'Milliyetçi muhafazakâr birlik', p: ['AP'], etki: { oy: { esnaf: 1.3, koylu: .8, memur: -.8 }, ger: 2, il: { MSP: 4, MHP: 6 } }, yon: [.4, 1.2], sonuc: 'Sağdaki komşular kulak kabarttı.' },
-  { ad: 'Millî Görüş ve maneviyat', p: ['MSP'], etki: { oy: { koylu: 1.4, esnaf: 1, memur: -1.2 }, ord: -3 }, yon: [0, 1.4], sonuc: 'Salonda tekbir sesleri yükseldi.' },
-  { ad: 'Ağır sanayi, adil bölüşüm', p: ['MSP'], etki: { oy: { isci: 1.4, esnaf: 1.2 } }, yon: [-.4, .7], sonuc: '"Montaj değil, motor" sözü tuttu.' },
-  { ad: 'Çizgi aynı kalsın', etki: { mer: 3 }, sonuc: 'Kitapçığın yalnızca kapağı değişti.' }] },
+{ id: 'ideoloji', deste: 'parti', ad: 'Parti çizgisi', simge: 'kitap', bekle: 12, metin: 'Programın yenilenmesi isteniyor. Seçilecek dil, hem grubunuzu hem seçmeninizi etkileyecek.', secenek: S => [...CIZGILER[S.parti], { ad: 'Çizgi aynı kalsın', etki: { mer: 3 }, sonuc: 'Kitapçığın yalnızca kapağı değişti.' }] },
 { id: 'yayin', deste: 'parti', ad: 'Parti yayını', simge: 'gazete', bekle: 8, metin: 'Kendi sesinizi duyurmak için bir gazete, bir plak ya da bir bülten çıkarabilirsiniz.', secenek: [
   { ad: 'Günlük gazeteye ortak ol', etki: { kay: -3, oy: { memur: 1.4, esnaf: 1, isci: 1 } }, sonuc: 'İlk sayı öğlene kadar tükendi.' },
   { ad: 'Seçim plağı bastır', etki: { kay: -1, oy: { genc: 1.2, koylu: .7 } }, sonuc: 'Minibüslerde artık sizin şarkınız çalıyor.' },
@@ -154,7 +148,7 @@ export const KARTLAR = [
   secenek: S => catiAday(S).slice(0, 4).map(p => ({ ad: `${PARTILER[p].kisa} ile birleş (${S.sandalye[p]} vekil, ilişki ${Math.round(S.iliski[p])})`, etki: { kay: -4 }, sonuc: '', yap: (S, A) => {
     const ok = A.rast(S) < (S.iliski[p] - 45) / 50, n = S.sandalye[p]; if (ok) A.birles(S, p, S.parti); else A.iliskiDegis(S, S.parti, p, -3);
     S.ekran = { tur: 'sonuc', baslik: ok ? 'Tek çatı altında' : 'Teklif geri çevrildi', metin: ok ? `${n} vekil grubunuza katıldı. Artık ${S.sandalye[S.parti]} vekilsiniz.` : `${PARTILER[p].ad} tabelasını indirmeye razı olmadı.`, etki: { kay: -4 } };
-  } })).concat([{ ad: 'Çağrıyı ertele', etki: { mer: 1 }, sonuc: 'Dosya rafa kalktı.' }]) },
+  } })).concat([...catiAday(S).slice(0, 1).map(p => ({ ad: `${kisa(p)} ile yalnızca seçim iş birliği konuş`, not: 'İki partinin ilişkisi güçlenir, kimse tabelasını indirmez.', etki: { kay: -1 }, yap: (S, A) => A.iliskiDegis(S, S.parti, p, 6), sonuc: 'Birkaç ilde birbirinizin adayına dokunmamaya söz verdiniz.' })), { ad: 'Çağrıyı ertele', etki: { mer: 1 }, sonuc: 'Dosya rafa kalktı.' }]) },
 { id: 'arabulucu', deste: 'parti', ad: 'Arabuluculuk', simge: 'el', bekle: 5, metin: 'Ortak olmasını istediğiniz iki parti birbirine küsse kabine kurulmaz. Hangi iki lideri aynı sofraya oturtacaksınız?',
   secenek: S => Object.entries(S.arasi).map(([c, v]) => [c.split('|'), v]).filter(([c]) => !c.includes(S.parti) && !c.includes('TBP') && c.every(p => S.sandalye[p])).sort((a, b) => a[1] - b[1]).slice(0, 4)
     .map(([[a, b], v]) => ({ ad: `${PARTILER[a].kisa} ile ${PARTILER[b].kisa} arasını bul (şimdi ${Math.round(v)})`, etki: { kay: -1 }, yap: (S, A) => A.iliskiDegis(S, a, b, 12), sonuc: `${PARTILER[a].lider} ile ${PARTILER[b].lider} aynı masada çay içti. Aradaki buz biraz çözüldü.` }))

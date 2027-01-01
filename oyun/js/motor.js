@@ -1,5 +1,6 @@
 // Oyun kuralları. Arayüzden tamamen bağımsızdır; Node ile test edilir.
 import { suruyor as adaSuruyor } from './kibris.js';
+import { OZEL, PARTI_OLAYLARI } from './partiye.js';
 import { PARTILER, SIRA, HIZIPLER, AI_BLOKLARI, OYNANIR, KESIMLER, YAKINLIK, BAKANLIKLAR, ISTEK, ILISKILER, DANISMANLAR, KURULACAK } from './partiler.js';
 import { YASALAR, YASA } from './yasalar.js';
 import { OLAYLAR, OLAY } from './olaylar.js';
@@ -164,7 +165,7 @@ function dolasimIslet(S) {
 const YAN = ['almanya_isci', 'dc10', 'keban', 'kurultay74', 'eurovision', 'dcm', 'trt', 'helsinki', 'diplomatlar', 'hayali_ihracat', 'kosigin', 'lockheed', 'trabzonspor', 'hora', 'hababam', 'abd_savunma', 'islam_konf', 'kiev', 'isparta', 'boru_hatti', 'kadin_yili', 'yumurtalik', 'aselsan', 'niksar', 'cigli', 'metal_grevi', 'odtu_rektor', 'belediye_grev', 'belediye_hazine', 'kibris_esir', 'kibris_viyana'];
 function akisKur(tohum) {
   const Z = { tohum: tohum ^ 0x5bd1e995 }, a = { atla: [], gec: [] }; // oyunun kendi rastgelelik sırası bozulmasın
-  for (const id of YAN) { if (rast(Z) < .33) a.atla.push(id); else if (rast(Z) < .5) a.gec.push(id); }
+  for (const id of [...YAN, ...PARTI_OLAYLARI.map(o => o.id)]) { if (rast(Z) < .33) a.atla.push(id); else if (rast(Z) < .5) a.gec.push(id); }
   return a;
 }
 export function yeniOyun(parti, zorluk = 'normal', tohum = Math.floor(Math.random() * 2 ** 31)) {
@@ -714,7 +715,7 @@ export function ayBitir(S) {
 }
 function olaylariTopla(S) {
   const q = [];
-  const uygun = OLAYLAR.filter(o => !S.gorulen[o.id] && o.ay !== undefined && !S.akis.atla.includes(o.id) && S.ay >= o.ay + (o.pencere !== 0 && S.akis.gec.includes(o.id) ? 1 : 0) && S.ay <= o.ay + (o.pencere ?? 1) && (!o.kosul || o.kosul(S))).sort((a, b) => a.ay + (a.pencere ?? 1) - b.ay - (b.pencere ?? 1)); // süresi dolacak olan önce
+  const uygun = OLAYLAR.filter(o => !S.gorulen[o.id] && o.ay !== undefined && (!o.p || o.p.includes(S.parti)) && !S.akis.atla.includes(o.id) && S.ay >= o.ay + (o.pencere !== 0 && S.akis.gec.includes(o.id) ? 1 : 0) && S.ay <= o.ay + (o.pencere ?? 1) && (!o.kosul || o.kosul(S))).sort((a, b) => a.ay + (a.pencere ?? 1) - b.ay - (b.pencere ?? 1)); // süresi dolacak olan önce
   q.push(...uygun.slice(0, S.ay === SON_AY - 1 ? 3 : 2).map(o => o.id)); // seçim öncesi son ay yoğundur
   if (tarih(S.ay).ay === 1 && hukumetVar(S)) q.push('butce');
   // siyasi zorunlu gelişmeler
@@ -778,6 +779,7 @@ const cagir = (f, S) => typeof f === 'function' ? f(S) : f;
 export function secenekler(S, tanim) {
   let l = cagir(tanim.secenek, S);
   if (!l) l = cagir(iktidarda(S) ? tanim.iktidar : tanim.muhalefet, S);
+  const ozel = OZEL[(tanim.deste ? '@' : '') + tanim.id]?.[S.parti]; if (ozel) l = [...l, { ...ozel, ozel: S.parti }];
   return l.filter(x => (!x.p || x.p.includes(S.parti)) && (!x.goster || x.goster(S))).map(x => ({ ...x, not: cagir(x.not, S), engel: (x.kosul && !x.kosul(S) ? x.engel || 'Koşullar uygun değil.' : null) || (x.etki?.kay < 0 && S.kaynak < -x.etki.kay ? `En az ${-x.etki.kay} siyasi güç gerekir.` : null) }));
 }
 function secenekUygula(S, x, tanim, kaynakTur) {
