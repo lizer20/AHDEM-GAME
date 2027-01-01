@@ -1,7 +1,7 @@
 // Kartlar. deste: parti | hukumet ve dis (yalnızca iktidar) | muhalefet ve dismuh (yalnızca muhalefet). bekle: yeniden çıkana kadar geçecek ay.
 import { ortaklar, hukumetVar, oyuncuHizipleri, iktidarSandalye } from './motor.js';
 import { PARTILER, GRUPLAR } from './partiler.js';
-import { adaKur, konferansAc, pay, TUR_SINIRI } from './kibris.js';
+import { adaKur, konferansAc, pay, ilerlenebilir, TUR_SINIRI } from './kibris.js';
 import { sizinki } from './yerel.js';
 const kisa = p => PARTILER[p].kisa;
 // En kırgın ve en uzun süredir aranmayan gruplar
@@ -228,6 +228,7 @@ export const KARTLAR = [
   { ad: 'Donanmayı göster', etki: { yun: 10, ord: 5, huk: .7, aet: -3 }, sonuc: 'Tatbikat radyodan canlı anlatıldı.' }] },
 { id: 'kibris', deste: 'dis', ad: 'Kıbrıs masası', simge: 'ada', bekle: 9, kosul: S => ['harekat1', 'harekat2', 'kanton'].includes(S.kibris) && S.ay > 11, metin: S => `Adanın yaklaşık yüzde ${pay(S) ?? 30} kadarı Türk yönetiminde. ${S.kibris === 'kanton' ? 'Anlaşma kâğıt üzerinde, uygulaması sizden para ve sabır istiyor.' : 'Kalıcı bir anlaşma yok, Lefkoşa\'dan her hafta yeni bir ihtiyaç listesi geliyor.'}`, secenek: [
   { ad: 'Yeniden masaya otur, teklif ver', goster: S => S.kibris.startsWith('harekat'), etki: { kay: -2, ord: -2 }, not: 'Yeni bir teklif hazırlarsınız. Kabul edilirse kalıcı anlaşma imzalanır.', sonuc: '', yap: S => { adaKur(S); S.ada.tur = TUR_SINIRI - 1; S.ada.karsi = null; konferansAc(S); } },
+  { ad: 'Harekâtı yeniden başlat', goster: S => S.kibris.startsWith('harekat') && ilerlenebilir(S), etki: { kay: -1, aet: -3, yun: 4 }, not: 'Sonraki adımda birliklerin nerede duracağını seçersiniz. Bedeli 1974 yazındakinden ağırdır.', sonuc: 'Genelkurmay haritaları yeniden açtı. Çıkarma gemileri Mersin\'de toplanıyor.', yap: S => { adaKur(S); S.kuyruk.unshift('kibris_harekat'); } },
   { ad: 'Kuzeye su, yol ve kredi götür', etki: { but: -.6, ord: 3, huk: .5, aet: -2 }, sonuc: 'İlk boru hattı Mersin\'den gemiyle geldi.' },
   { ad: 'Birliklerin bir bölümünü çek', etki: { ord: -7, abd: 5, aet: 4, yun: -6 }, yon: [-.1, -.4], sonuc: 'Çıkarma gemileri bu defa dönüş için yanaştı.' },
   { ad: 'Lefkoşa\'yı ziyaret et', etki: { kay: -1, yun: 4, oy: { koylu: .9, esnaf: .9 } }, yon: [0, .3], sonuc: 'Yol boyunca bayraklar asıldı. Atina bir nota gönderdi.' }] },

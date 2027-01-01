@@ -22,7 +22,24 @@ const yuvarla = x => Math.round(x * 10) / 10;
 export const pay = S => S.ada?.elde ?? ILK[S.kibris] ?? null;
 export function adaKur(S) { return S.ada ??= { elde: pay(S) ?? 7, oran: 30, duzen: 'federasyon', taviz: [], tur: 0, karsi: null, itiraz: null, ek: false }; }
 export const suruyor = S => !!S.ada && iktidarda(S) && ['harekat1', 'harekat2'].includes(S.kibris);
-export const savasAyi = S => S.ay <= 11; // harekât seçeneği yalnızca 1974 yazında
+export const savasAyi = S => S.ay <= 11;
+export const ilerlenebilir = S => (pay(S) ?? 0) < EN_COK;
+// 1974 yazından sonra ya da ikinci harekâtın üstüne: bedel artar, içerideki kazanç azalır
+export const gecHarekat = S => !savasAyi(S) || S.kibris === 'harekat2';
+const HATLAR = [
+  { oran: 20, ad: 'Yalnızca Lefkoşa-Mağusa yolunu aç', etki: { huk: .8, ord: 3, abd: -9, aet: -6, yun: 8, dov: -90 }, not: 'Dış tepkinin en hafif olacağı hat.', sonuc: 'Sıkışan birliklere yol açıldı, Mağusa surlarındaki Türklere ulaşıldı. Ada yollarında iki yönlü bir göç başladı.' },
+  { oran: 36, ad: 'Mağusa-Lefke hattına kadar ilerle', etki: { huk: 2.5, ord: 10, abd: -16, aet: -10, yun: 14, dov: -160 }, not: 'Dış tepki sert olur.', sonuc: '14 Ağustos\'ta başlayan harekât iki günde Mağusa-Lefke hattına ulaştı. On binlerce kişi evini bıraktı. Dünya basını bu defa hayli sert.', gec: 'Birlikler Mağusa-Lefke hattına ulaştı. On binlerce kişi evini bıraktı. Dünya basını bu defa hayli sert.' },
+  { oran: 44, ad: 'Hattı güneye, Larnaka yönüne taşı', etki: { huk: 1.5, ord: 6, abd: -25, aet: -18, yun: 24, dov: -270, ger: 3 }, not: 'Dış tepki ve döviz kaybı en ağır burada.', sonuc: 'İlerleme İngiliz üslerinin yakınına kadar sürdü. Kayıplar arttı, Güvenlik Konseyi geceyi toplantıda geçirdi.' },
+  { oran: EN_COK, ad: 'Adanın yarısına kadar ilerle', etki: { huk: .8, ord: 4, abd: -28, aet: -22, yun: 27, dov: -330, ger: 5 }, not: 'Bundan ötesi yok, bedeli de en ağır olanı bu.', sonuc: 'Hat adayı ikiye böldü. Başkentlerde büyükelçiler geri çağrıldı, limanlarda yük boşaltılmadı.', sonra: true },
+];
+export function hatlar(S) {
+  const elde = pay(S) ?? 7, gec = gecHarekat(S);
+  return HATLAR.filter(h => h.oran > elde && (!h.sonra || elde >= 36)).map(h => {
+    const e = { kibris: 'harekat2' };
+    for (const k in h.etki) e[k] = gec ? yuvarla(h.etki[k] * (k === 'huk' || k === 'ord' ? .4 : 1.25)) : h.etki[k];
+    return { ...h, etki: e, sonuc: gec && h.gec || h.sonuc };
+  });
+}
 
 export function konferansAc(S) { adaKur(S); S.ekran = { tur: 'konferans' }; }
 export function oranDegis(S, d) { S.ada.oran = sinirla(Math.round(S.ada.oran + d) || EN_AZ, EN_AZ, EN_COK); }

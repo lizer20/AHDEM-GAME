@@ -554,3 +554,12 @@ test('Yerel seçim: kampanya, sonuç, etkiler ve kayıt', () => {
   const E = M.yeniOyun('AP', 'normal', 2); delete E.yerel; assert.equal(M.kayitUyarla(E).yerel, null); assert.ok(dosyaOku(JSON.stringify(E)).S);
   E.ekran = { tur: 'yerelSonuc' }; assert.ok(dosyaOku(JSON.stringify(E)).hata);
 });
+
+test('Kıbrıs: teklif hakkı bitse de, yıllar sonra da harekâta devam edilebilir', () => {
+  const S = adaOyun(3, 'harekat2'); S.ay = 24; S.ekran = { tur: 'kart', id: 'kibris' }; S.el = ['kibris']; K.adaKur(S); S.ada.tur = K.TUR_SINIRI; S.ekran = { tur: 'olay', id: 'kibris_red' };
+  assert.ok(M.secenekler(S, OLAY.kibris_red).find(x => x.ad.startsWith('Pazarlığa')).engel);
+  sec(S, 'kibris_red', 'Harekâta'); M.masayaDon(S); assert.deepEqual(K.hatlar(S).map(h => h.oran), [44, 50]); sec(S, 'kibris_harekat', 'Hattı güneye'); assert.equal(K.pay(S), 44); M.masayaDon(S);
+  sec(S, 'kibris_ateskes', 'İlerlemeyi'); assert.equal(K.pay(S), 50); assert.ok(!K.ilerlenebilir(S)); M.masayaDon(S); sec(S, 'kibris_ateskes', 'Yeter'); M.masayaDon(S); assert.equal(S.ekran.tur, 'masa');
+  const erken = adaOyun(3), gec = adaOyun(3); gec.ay = 24; const [a, b] = [K.hatlar(erken), K.hatlar(gec)].map(l => l.find(h => h.oran === 36).etki); assert.ok(b.huk < a.huk && b.abd < a.abd && b.dov < a.dov);
+  const C = adaOyun(4, 'harekat2'); C.ay = 24; C.eylem = 2; C.el = ['kibris']; M.kartAc(C, 'kibris'); M.kartSec(C, M.secenekler(C, KARTLAR.find(k => k.id === 'kibris')).findIndex(x => x.ad.startsWith('Harekâtı yeniden'))); M.masayaDon(C); assert.equal(C.ekran.id, 'kibris_harekat');
+});
