@@ -479,3 +479,18 @@ test('Kayıt dosyası: bozuk, büyük ya da yabancı dosya Türkçe uyarıyla re
   const eksik = structuredClone(S); delete eksik.ozet; delete eksik.kopus; assert.ok(dosyaOku(JSON.stringify(eksik)).S, 'eski kayıt da yüklenir');
   assert.equal(({}).a, undefined);
 });
+
+test('Yayın kopyasında bütün kod ve stil adresleri aynı sürümü taşır, dosyalar yerindedir', async () => {
+  const fs = await import('node:fs'), os = await import('node:os'), yol = await import('node:path'), { surumle } = await import('../araclar/surum.mjs');
+  const kok = new URL('../oyun/', import.meta.url).pathname, d = fs.mkdtempSync(yol.join(os.tmpdir(), 'oyun-'));
+  try {
+    for (const a of ['index.html', 'oyun.css', 'js']) fs.cpSync(kok + a, yol.join(d, a), { recursive: true });
+    const v = surumle(d), html = fs.readFileSync(yol.join(d, 'index.html'), 'utf8'), js = fs.readdirSync(yol.join(d, 'js'));
+    for (const f of js) assert.ok(html.includes(`rel="modulepreload" href="js/${f}?v=${v}"`), f);
+    assert.ok(html.includes(`src="js/arayuz.js?v=${v}"`) && html.includes(`oyun.css?v=${v}`));
+    for (const f of js) { const s = fs.readFileSync(yol.join(d, 'js', f), 'utf8'); assert.ok(!/from '\.\/[\w-]+\.js'/.test(s), f); for (const [, h] of s.matchAll(/from '\.\/([\w-]+\.js)\?v=/g)) assert.ok(js.includes(h), h); }
+    const { FOTO } = await import('../oyun/js/metinler.js'), { OLAY_FOTO } = await import('../oyun/js/olayfoto.js');
+    for (const f of Object.values(FOTO)) assert.ok(fs.existsSync(kok + 'img/' + f), f); for (const o of Object.values(OLAY_FOTO)) assert.ok(fs.existsSync(kok + 'img/olay/' + o.dosya), o.dosya);
+    for (const [, u] of fs.readFileSync(kok + 'oyun.css', 'utf8').matchAll(/url\((font\/[^)]+)\)/g)) assert.ok(fs.existsSync(kok + u), u);
+  } finally { fs.rmSync(d, { recursive: true }); }
+});
