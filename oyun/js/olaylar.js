@@ -6,6 +6,7 @@ import { YASA } from './yasalar.js';
 import { kanatDerdi, ayril, ALT_SINIR } from './baski.js';
 import { iktidarda, basbakanMi, ortaklar, hukumetVar, iktidarSandalye, tarih, oyuncuHizipleri, partiTepkisi, ERKEN_SON } from './motor.js';
 import { DUZENLER, TUR_SINIRI, EN_COK, adaKur, konferansAc, karsiKabul, ilerle, pay, savasAyi } from './kibris.js';
+import { yerelKur, yerelAc, sandikAc, sizinki } from './yerel.js';
 const kisa = p => PARTILER[p].kisa;
 function kanatKop(S, A, pay) {
   const b = S.bloklar.find(x => x.id === S.bayrak.kanat); if (!b) return;
@@ -48,6 +49,12 @@ export const OLAYLAR = [
     { ad: 'Tasarrufa destek ver', etki: { huk: .3, oy: { memur: .8, esnaf: -.3 } }, sonuc: 'Parti binasında da ışıklar erken söndü. Çağrınız ciddi bulundu.' },
     { ad: 'Petrol üreticileriyle dostluğu savun', etki: { abd: -2, il: { MSP: 2 }, oy: { esnaf: .4 } }, yon: [-.2, .5], sonuc: 'Bağdat ve Trablus elçiliklerinden sıcak mesajlar geldi.' },
     { ad: 'Fiyatlar halka yansımasın de', etki: { huk: -.3, oy: { koylu: 1, isci: .7, esnaf: 1.2 } }, sonuc: 'Meydan alkışladı. Hesabı kimin ödeyeceğini kimse sormadı.' }] },
+{ id: 'yerel_hazirlik', ay: 1, pencere: 0, simge: 'kabine', ust: 'GÖZLER BELEDİYELERDE', ad: 'Adayları kim belirleyecek?',
+  metin: 'Yerel seçim 9 Aralık\'ta. İl başkanları adaylarını sıraya dizdi, genel merkezin elinde başka bir liste var. Seçeceğiniz yol, gelecek ay sandığa hangi isimlerle gidileceğini belirleyecek.',
+  secenek: [
+    { ad: 'Önseçim yap, teşkilat seçsin', etki: { mer: 4, dem: 1 }, not: 'Yerel seçimde her şehirde az bir katkı sağlar.', sonuc: 'Sandıklar parti binalarına kuruldu. Kaybeden adayların çoğu kazananı kutladı.', yap: S => { yerelKur(S).yontem = 'onsecim'; } },
+    { ad: 'Listeyi genel merkezde yaz', etki: { mer: -3, kay: 1 }, not: 'Yerel seçimde İstanbul, Ankara ve İzmir\'de güç katar.', sonuc: 'Üç büyük kentin adayları bir gecede belli oldu. Bazı il başkanları haberi gazeteden öğrendi.', yap: S => { yerelKur(S).yontem = 'merkez'; } },
+    { ad: 'Tanınmış isimleri ikna et', etki: { kay: -2, oy: { memur: .7 } }, not: 'Yerel seçimde bütün şehirlerde güç katar.', sonuc: 'Bir mimar, bir doktor, bir de eski futbolcu aday oldu.', yap: S => { yerelKur(S).yontem = 'isim'; } }] },
 { id: 'almanya_isci', ay: 1, pencere: 2, simge: 'bavul', ust: 'GURBET KAPISI KAPANDI', ad: 'Almanya işçi alımını durdurdu',
   metin: 'Batı Almanya yabancı işçi alımını durdurduğunu açıkladı. Sırada bekleyen yüz binlerce kişi evine döndü. İşçi dövizleriyle ayakta duran ekonomi için tatsız bir haber.',
   iktidar: [
@@ -58,12 +65,11 @@ export const OLAYLAR = [
   muhalefet: [
     { ad: 'Dönen işçiye iş iste', etki: { huk: -.3, oy: { isci: 1.3 } }, yon: [-.6, .1], sonuc: 'İş ve İşçi Bulma Kurumu önündeki kalabalık sizi umutla dinledi.' },
     { ad: 'Gurbetçi derneklerini ziyaret et', etki: { kay: -1, oy: { isci: .9, koylu: .7 } }, sonuc: 'Köln\'de salon doldu. Herkesin elinde bir dilekçe vardı.' }] },
-{ id: 'yerel_secim', ay: 2, pencere: 0, simge: 'sandik', ust: 'BELEDİYELER EL DEĞİŞTİRİYOR', ad: 'Yerel seçim günü',
-  metin: '9 Aralık\'ta belediye başkanları seçiliyor. Ankara ve İstanbul\'da yarış çok çekişmeli. Bütün partiler sandığa ikinci tur gözüyle bakıyor.',
+{ id: 'yerel_secim', ay: 2, pencere: 0, simge: 'sandik', ust: 'BELEDİYELER İÇİN GERİ SAYIM', ad: 'Yerel seçime günler kaldı',
+  metin: '9 Aralık\'ta belediye başkanları ve il genel meclisleri seçiliyor. Genel seçimden yalnızca sekiz hafta sonra herkes yeniden meydanda. Büyük kentlerde yarış çekişmeli, Anadolu\'da küçük partiler ve bağımsızlar sürpriz peşinde.',
   secenek: [
-    { ad: 'Büyük şehirlere yüklen', etki: { kay: -1, oy: { isci: 1.6, memur: 1, genc: 1 } }, sonuc: 'Gecekondu mahallelerinde hoparlörler gece yarısına kadar susmadı.' },
-    { ad: 'Anadolu kasabalarını dolaş', etki: { kay: -1, oy: { koylu: 1.3, esnaf: 1.4 } }, sonuc: 'Kasaba meydanlarında aynı konuşmayı otuz kez yaptınız. Otuzunda da alkış vardı.' },
-    { ad: 'Gücü hükûmet pazarlığına sakla', etki: { kay: 1, mer: -2 }, sonuc: 'İl başkanları genel merkeze sitem etti.' }] },
+    { ad: 'Kampanyayı kendin yönet', etki: {}, not: 'Şehirleri, söylemi ve ittifakı siz seçersiniz. Beklenenden iyi sonuç kazandırır, kötü sonuç kaybettirir.', sonuc: '', yap: yerelAc },
+    { ad: 'İl başkanlarına bırak', etki: { kay: 1, mer: -3 }, not: 'Kampanya yapmadan sandığa gidilir.', sonuc: '', yap: (S, A) => sandikAc(S, A, false) }] },
 { id: 'inonu', ay: 2, pencere: 0, simge: 'kurdele', ust: 'İSMET PAŞA\'YI KAYBETTİK', ad: 'İnönü toprağa verildi',
   metin: 'Kurtuluş Savaşı komutanı, ikinci Cumhurbaşkanı ve CHP\'nin eski genel başkanı İsmet İnönü 25 Aralık\'ta hayata veda etti. Devlet töreniyle Anıtkabir\'e defnedildi. Dost düşman herkes tabutunun arkasında yürüdü.',
   secenek: [
@@ -165,6 +171,22 @@ export const OLAYLAR = [
   muhalefet: [
     { ad: 'Dönenleri karşılamaya git', etki: { kay: -1, oy: { koylu: 1, esnaf: .6 } }, sonuc: 'Kalabalığın içinde siyaset konuşulmadı.' },
     { ad: 'Kayıpların listesini iste', etki: { dem: 1, oy: { memur: .8 }, ord: -1 }, sonuc: 'Soru önergeniz uzun bir isim listesiyle verildi.' }] },
+{ id: 'belediye_hazine', ay: 19, pencere: 2, simge: 'para', kosul: S => sizinki(S).length > 0, ust: 'BELEDİYE KASASINDA FARELER GEZİYOR', ad: 'Başkanlarınız maaş ödeyemiyor',
+  metin: S => `${sizinki(S).slice(0, 3).map(c => c.ad).join(', ') || 'Şehir'} belediyesinde işçi aylıkları gecikti. Başkanlar Hazine payının eksik ve geç geldiğini söylüyor. ${iktidarda(S) ? 'Hazine artık sizin elinizde, gözler size çevrildi.' : 'Hükûmet ise "ayağınızı yorganınıza göre uzatın" diyor.'}`,
+  iktidar: [
+    { ad: 'Bütün belediyelerin payını öde', etki: { but: -.8, dem: 2, oy: { isci: 1, memur: .8 } }, sonuc: 'Parti ayrımı yapılmadı. Rakip belediye başkanları teşekkür telgrafı çekti.' },
+    { ad: 'Yalnızca kendi başkanlarını kolla', etki: { but: -.3, dem: -3, mer: 4 }, sonuc: 'Aylıklar ödendi, öteki belediyeler kapınıza dayandı.' },
+    { ad: 'Kendi yağlarıyla kavrulsunlar', etki: { but: .2, mer: -5, oy: { isci: -.9 } }, sonuc: 'Çöp kamyonları yakıtsız kaldı.' }],
+  muhalefet: [
+    { ad: 'Hükûmeti Meclis\'te sıkıştır', etki: { huk: -.6, oy: { isci: .8, memur: .5 } }, sonuc: 'Ödeme tablolarını kürsüden okudunuz. Gecikme hep aynı belediyelerdeydi.' },
+    { ad: 'Parti kasasından destek çık', etki: { kay: -2, mer: 4, oy: { isci: 1.3 } }, sonuc: 'Aylıkların yarısı ödendi, öbür yarısı için söz verildi.' },
+    { ad: 'Tasarruf iste', etki: { mer: -4, oy: { tuccar: .9, isci: -.6 } }, sonuc: 'Makam arabaları satıldı. Başkanlar memnun değil.' }] },
+{ id: 'belediye_grev', ay: 30, pencere: 3, simge: 'yumruk', kosul: S => sizinki(S).length > 0, ust: 'ÇÖPLER SOKAKTA KALDI', ad: 'Temizlik işçileri greve çıktı',
+  metin: S => `Partinizin yönettiği ${sizinki(S)[0]?.ad || 'bir şehir'} belediyesinde toplu sözleşme tıkandı. Kaldırımlarda çöp dağları var. İşçi de sizden bekliyor, mahalleli de.`,
+  secenek: [
+    { ad: 'İşçinin istediğini ver', etki: { kay: -2, oy: { isci: 1.5, esnaf: -.4 }, grup: { disk: 9 } }, yon: [-.6, 0], sonuc: 'Kamyonlar o gece çalıştı, belediye borcu biraz daha uzadı.' },
+    { ad: 'Arabulucu ol', etki: { kay: -1, ger: -1, oy: { memur: .7 } }, sonuc: 'Üçüncü gecenin sonunda ortada bir rakam bulundu.' },
+    { ad: 'Çöpü mahalleliyle topla', etki: { ger: 2, oy: { esnaf: 1.2, isci: -1.4 }, grup: { disk: -10 } }, yon: [.6, .2], sonuc: 'Esnaf küreğini alıp geldi. İşçi çadırından ıslık sesi yükseldi.' }] },
 { id: 'kibris_viyana', ay: 22, pencere: 1, simge: 'ada', kosul: S => S.kibris === 'harekat2', ust: 'VİYANA\'DA GÖÇ KONUŞULUYOR', ad: 'Güneydeki Türkler kuzeye geçebilecek mi?',
   metin: 'Denktaş ile Klerides üçüncü kez Viyana\'da. Güneyde kalan Türklerin kuzeye geçmesi, kuzeyde kalan Rumların ise kalma hakkı ve okul, doktor gibi ihtiyaçları masada.',
   iktidar: [

@@ -2,6 +2,7 @@
 import { ortaklar, hukumetVar, oyuncuHizipleri, iktidarSandalye } from './motor.js';
 import { PARTILER, GRUPLAR } from './partiler.js';
 import { adaKur, konferansAc, pay, TUR_SINIRI } from './kibris.js';
+import { sizinki } from './yerel.js';
 const kisa = p => PARTILER[p].kisa;
 // En kırgın ve en uzun süredir aranmayan gruplar
 const ihmal = S => Object.keys(GRUPLAR).sort((a, b) => (S.grup[a] - (S.ay - S.grupIlgi[a]) * 2) - (S.grup[b] - (S.ay - S.grupIlgi[b]) * 2));
@@ -67,7 +68,7 @@ export const KARTLAR = [
   { ad: 'Yol ve elektrik sözü ver', etki: { dem: -1, oy: { koylu: 1.7 } }, sonuc: 'Muhtar sözü deftere yazdı, tarihini de ekledi.' },
   { ad: 'Söz verme, dert dinle', etki: { kay: -1, oy: { koylu: .9 }, grup: { ziraat: 9 } }, sonuc: 'Tutulan notlar üç sayfa etti. "Bu da ötekilere benzemiyor" dediler.' },
   { ad: 'İki küs aileyi barıştır', etki: { kay: 1, mer: 2, ger: -1 }, sonuc: 'Kahveler içildi, iki ailenin oyu da tartışmalı kaldı.' }] },
-{ id: 'belediye', deste: 'parti', ad: 'Belediye başkanları', simge: 'ev', bekle: 8, kosul: S => S.ay >= 3, metin: 'Yeni seçilen belediye başkanlarınız ellerinde faturalarla geldi. Çöp, su, otobüs, hepsi para istiyor.', secenek: [
+{ id: 'belediye', deste: 'parti', ad: 'Belediye başkanları', simge: 'ev', bekle: 8, kosul: S => S.ay >= 3 && (!S.yerel?.sonuc || sizinki(S).length > 0), metin: 'Yeni seçilen belediye başkanlarınız ellerinde faturalarla geldi. Çöp, su, otobüs, hepsi para istiyor.', secenek: [
   { ad: 'Ucuz ekmek fabrikasını destekle', etki: { kay: -2, oy: { isci: 1.6, memur: 1.1 }, grup: { esnafk: -6 } }, yon: [-.5, 0], sonuc: 'İlk ekmekler sıcak çıktı, fırıncılar odası soğuk karşıladı.' },
   { ad: 'Dolmuş ve pazar yerini düzene koy', etki: { kay: -1, oy: { esnaf: 1.4 }, grup: { esnafk: 8 } }, sonuc: 'Pazarcıya tezgâh, dolmuşçuya durak bulundu.' },
   { ad: 'Borcu borçla kapatsınlar', etki: { kay: 1, dem: -1, mer: -2 }, sonuc: 'Başkanlar boş dosyayla geldi, boş dosyayla döndü.' }] },

@@ -8,6 +8,7 @@ import { OLAY_FOTO } from './olayfoto.js';
 import { KART } from './kartlar.js';
 import { simge } from './simgeler.js';
 import * as K from './kibris.js';
+import * as Y from './yerel.js';
 import { adaHaritasi } from './harita.js';
 import { muzikBaslat, sesDugmesi } from './ses.js';
 import { hedefSonuclari } from './hedefler.js';
@@ -214,7 +215,7 @@ function gruplar() {
 }
 function pUlke() {
   return `<h3>Ekonomi</h3><dl class="sayilar"><div><dt>Enflasyon</dt><dd>%${f(S.enf, 1)}</dd></div><div><dt>Büyüme</dt><dd>%${f(S.buy, 1)}</dd></div><div><dt>İşsizlik</dt><dd>%${f(S.isz, 1)}</dd></div><div><dt>Bütçe dengesi</dt><dd>${S.but < 0 ? '-' : ''}%${f(Math.abs(S.but), 1)}</dd></div><div><dt>Döviz rezervi</dt><dd class="${S.kitlik ? 'alarm' : ''}">${f(S.dov)} milyon $</dd></div></dl>
-  ${cizgi()}<h3>Toplum</h3>${cubuk('Sokak gerilimi', S.ger, iyiKotu(S.ger, 1))}${cubuk('Ordunun sabrı', S.ord, iyiKotu(S.ord))}${cubuk('Demokrasi', S.dem, iyiKotu(S.dem))}
+  ${cizgi()}${Y.sizinki(S).length ? `<h3>Belediyeleriniz</h3><p class="kucuk">${Y.sizinki(S).map(c => c.ad).join(', ')}</p>` : ''}<h3>Toplum</h3>${cubuk('Sokak gerilimi', S.ger, iyiKotu(S.ger, 1))}${cubuk('Ordunun sabrı', S.ord, iyiKotu(S.ord))}${cubuk('Demokrasi', S.dem, iyiKotu(S.dem))}
   <h3>Dış ilişkiler</h3>${cubuk('ABD', S.abd, iyiKotu(S.abd))}${cubuk('SSCB', S.ssc, iyiKotu(S.ssc))}${cubuk('AET', S.aet, iyiKotu(S.aet))}${cubuk('Ege gerginliği', S.yun, iyiKotu(S.yun, 1))}<p class="kucuk">Kıbrıs: ${K.durumYazisi(S)}.${S.ambargo ? ' Silah ambargosu sürüyor.' : ''} Haşhaş: ${S.hashas}.</p>`;
 }
 function cizgi() {
@@ -274,6 +275,23 @@ function eDanisman() {
   const d = M.danismanlar(S).find(d => d.id === S.ekran.id);
   return `<div class="kutu"><div class="kart-bas">${foto(d.ad, d.simge, 'dan-foto')}<div><h2 tabindex="-1">${d.ad}</h2><p class="buyuk">${d.gorev}</p><p>Hangi görevi verelim? Görev verdikten sonra danışmanlar dört ay boyunca yeni iş alamaz.</p></div></div></div>
   <div class="secenekler">${d.eylemler.map((x, i) => { const yok = x.etki.kay < 0 && S.kaynak < -x.etki.kay; return `<button type="button" class="secenek" data-e="danismanSec" data-d="${d.id}|${i}"${yok ? ' disabled' : ''}><b>${x.ad}</b>${etkiRozet(x.etki, x.yon)}${yok ? `<small>En az ${-x.etki.kay} siyasi güç gerekir.</small>` : ''}</button>`; }).join('')}</div><div class="alt-d">${dugme('vazgec', 'Masaya dön', { s: 'dugme ince' })}</div>`;
+}
+function eYerel() {
+  const y = S.yerel, kalan = Y.kalanHafta(S), aday = Y.ittifakAdaylari(S), ad = p => p === 'BGS' ? 'bağımsız aday' : P(p).kisa;
+  const satir = c => { const s = Y.nabiz(S, c.id), b = Y.birinci(s), n = y.hafta[c.id] || 0, ikinci = Object.keys(s).filter(p => p !== b).sort((x, z) => s[z] - s[x])[0], ben = b === S.parti;
+    return `<div class="sehir"><i style="background:${P(b).renk}"></i><div><b>${c.ad}${c.buyuk ? ' <small>büyük kent</small>' : ''}</b><small>${c.dert}</small><span class="${ben ? 'iyi' : ''}">${ben ? `Öndesiniz %${f(s[b])}, ${ad(ikinci)} %${f(s[ikinci])}` : `Önde ${ad(b)} %${f(s[b])}, siz %${f(s[S.parti])}`}</span></div><div class="ikna"><button type="button" class="yuv" data-e="yGeri" data-d="${c.id}" aria-label="${c.ad}: bir hafta azalt"${n ? '' : ' disabled'}>−</button><b aria-label="${n} hafta">${n}</b><button type="button" class="yuv" data-e="yHafta" data-d="${c.id}" aria-label="${c.ad}: bir hafta ekle"${n < Y.SEHIR_SINIRI && kalan ? '' : ' disabled'}>+</button></div></div>`; };
+  return `<div class="kutu"><h2 tabindex="-1">Yerel seçim kampanyası</h2><p>On iki şehir, az zaman. Gücünüzü çekişmeli yerlere verin. Oranlar nabız yoklamasıdır, sandıkta birkaç puan oynar.</p>${y.yontem ? `<p class="kucuk">Aday yöntemi: ${Y.YONTEMLER[y.yontem].ad}.</p>` : ''}
+    <h3>1. Meydanlarda ne söyleyeceksiniz?</h3><div class="maddeler">${Object.entries(Y.SOYLEMLER).map(([id, t]) => `<button type="button" class="madde${y.soylem === id ? ' secili' : ''}" data-e="ySoylem" data-d="${id}" aria-pressed="${y.soylem === id}"><b>${t.ad}</b><span>${t.aciklama}</span></button>`).join('')}</div>
+    <h3>2. Bir partiyle anlaşacak mısınız? <small>Zayıf olan, güçlü olanın adayını destekler. Parti birliği biraz düşer, ilişki ısınır.</small></h3>${aday.length ? `<div class="cipler">${aday.map(p => `<button type="button" class="cip${y.ittifak === p ? ' secili' : ''}" style="--pr:${P(p).renk}" data-e="yIttifak" data-d="${p}" aria-pressed="${y.ittifak === p}">${yuz(p)}<span>${P(p).kisa}<small>ilişki ${Math.round(S.iliski[p])}</small></span></button>`).join('')}</div>` : '<p>Sizinle anlaşmaya yanaşan parti yok. İlişkinin en az 45 olması gerekir.</p>'}</div>
+  <div class="kutu"><h3>3. Haftaları paylaştırın <small>Bir şehre en çok ${Y.SEHIR_SINIRI} hafta. İlk hafta en çok işe yarayandır.</small></h3><div class="sehirler">${Y.SEHIRLER.map(satir).join('')}</div></div>
+  <div class="kutu cevaplar"><h3>Seçim günü</h3><p>Kalan hafta: <b>${kalan}</b>. Nabza göre <b>${Y.SEHIRLER.filter(c => Y.birinci(Y.nabiz(S, c.id)) === S.parti).length}</b> şehirde öndesiniz.</p><div class="alt-d">${dugme('ySandik', 'Sandığa git')}${dugme('yEk', '+1 hafta (1 güç)', { s: 'dugme ince', kapali: y.ek >= Y.EK_SINIR || S.kaynak < 1 })}</div></div>`;
+}
+function eYerelSonuc() {
+  const r = S.yerel.sonuc, sizin = Y.sizinki(S), ad = p => p === 'BGS' ? 'Bağımsız' : P(p).kisa, say = {}; for (const c of Y.SEHIRLER) say[r.sehir[c.id].kazanan] = (say[r.sehir[c.id].kazanan] || 0) + 1;
+  const uc = Y.SEHIRLER.filter(c => c.buyuk && r.sehir[c.id].kazanan === S.parti).map(c => c.ad), yorum = r.fark >= 2 ? 'Beklenenin üstünde bir sonuç. Genel merkezde ışıklar sabaha kadar yandı.' : r.fark > 0 ? 'Beklenenden biraz iyi bir gece.' : r.fark === 0 ? 'Sonuç beklendiği gibi, ne sevinç ne yas.' : r.fark > -2 ? 'Beklenenin biraz altında kaldınız.' : 'Beklenen belediyeler elden gitti. İl başkanları hesap soruyor.';
+  return gazete('SANDIKLAR AÇILDI', sizin.length ? `${P(S.parti).kisa} ${sizin.length} büyük şehri aldı` : `${P(S.parti).kisa} büyük şehir kazanamadı`, `<p>${uc.length ? `${uc.join(', ')} artık sizin belediyeniz. ` : ''}${yorum}</p>`, 'sandik')
+    + `<div class="kutu"><div class="karne-sat">${Object.entries(say).sort((a, b) => b[1] - a[1]).map(([p, n]) => `<span style="--pr:${P(p).renk}"><b>${n}</b>${ad(p)}</span>`).join('')}</div><table class="yerel-t"><thead><tr><th>Şehir</th><th>Kazanan</th><th>Oy</th><th>Siz</th></tr></thead><tbody>${Y.SEHIRLER.map(c => { const s = r.sehir[c.id], b = s.kazanan; return `<tr${b === S.parti ? ' class="ben"' : ''}><td><i style="background:${P(b).renk}"></i>${c.ad}</td><td>${ad(b)}</td><td>%${f(s.oy[b], 1)}</td><td>${b === S.parti ? 'kazandınız' : '%' + f(s.oy[S.parti], 1)}</td></tr>`; }).join('')}</tbody></table>
+    <h3>İl genel meclisi oyları</h3><p class="kucuk">${Object.entries(r.meclis).sort((a, b) => b[1] - a[1]).map(([p, v]) => `${P(p).kisa} %${f(v, 1)}`).join(', ')}</p><h3>Sonucun etkisi</h3>${etkiRozet(r.etki) || '<p class="kucuk">Dengeler değişmedi.</p>'}<p class="kucuk">Kazandığınız belediyeler ileriki yıllarda karşınıza yeni işler çıkarır.</p><div class="alt-d">${dugme('devamEt', 'Devam')}</div></div>`;
 }
 function eKonferans() {
   const a = S.ada, e = K.anlasmaEtkisi(S), pahali = a.taviz.includes('sure') && S.kaynak < 1, adim = (d, m, ad) => `<button type="button" class="yuv" data-e="adaOran" data-d="${d}" aria-label="${ad}"${a.oran + d < K.EN_AZ - 4 || d < 0 && a.oran <= K.EN_AZ || d > 0 && a.oran >= K.EN_COK ? ' disabled' : ''}>${m}</button>`;
@@ -350,7 +368,7 @@ function rehberKutusu() {
 /* ---------- çizim ---------- */
 function ciz(kaydir = true) {
   if (!S) return giris();
-  const e = S.ekran.tur, orta = { olay: eOlay, sonuc: eSonuc, kart: eKart, masa: eMasa, danisman: eDanisman, kurma: eKurma, konferans: eKonferans, yasalar: eYasalar, oylama: eOylama, oylamaSonuc: eOylamaSonuc, secim: eSecim, son: eSon }[e]();
+  const e = S.ekran.tur, orta = { olay: eOlay, sonuc: eSonuc, kart: eKart, masa: eMasa, danisman: eDanisman, kurma: eKurma, konferans: eKonferans, yerel: eYerel, yerelSonuc: eYerelSonuc, yasalar: eYasalar, oylama: eOylama, oylamaSonuc: eOylamaSonuc, secim: eSecim, son: eSon }[e]();
   if (e === 'son') { try { skorKaydet(localStorage, S, Date.now()); } catch { /* depo kapalı */ } }
   const o = M.oyOrani(S)[S.parti];
   kok.innerHTML = `<header class="ust oyunda"><div class="ust-in"><a class="marka" href="https://ahdem.online/"><img src="img/logo.png" alt="AHDEM"></a><div class="tarih">${M.tarihYaz(S.ay)}</div>
@@ -411,6 +429,8 @@ const E = {
   kurma: () => { M.kurmaBaslat(S); }, kUye: d => { M.kurmaUye(S, d); return 'yerinde'; }, kBas: d => { M.kurmaBasbakan(S, d); return 'yerinde'; },
   kBak: d => { M.bakanlikCevir(S, d); return 'yerinde'; }, kMad: d => { M.maddeCevir(S, d); return 'yerinde'; },
   adaOran: d => { K.oranDegis(S, +d); return 'yerinde'; }, adaDuzen: d => { K.duzenSec(S, d); return 'yerinde'; }, adaTaviz: d => { K.tavizCevir(S, d); return 'yerinde'; },
+  yHafta: d => { Y.haftaDegis(S, d, 1); return 'yerinde'; }, yGeri: d => { Y.haftaDegis(S, d, -1); return 'yerinde'; }, yEk: () => { Y.ekHafta(S); return 'yerinde'; },
+  ySoylem: d => { Y.soylemSec(S, d); return 'yerinde'; }, yIttifak: d => { Y.ittifakSec(S, d); return 'yerinde'; }, ySandik: () => { Y.sandikAc(S, M.API); },
   adaTeklif: () => { K.teklifEt(S, M.API); },
   kTeklif: () => { const r = M.kurmaTeklif(S); if (!r.kabul) { bildir(`${r.red.map(p => P(p).kisa).join(' ve ')} teklifi reddetti.`); if (S.eylem < 1) { S.kurma = null; M.masayaDon(S); } else return 'yerinde'; } },
   vazgec: () => { S.kurma = null; M.masayaDon(S); }, yasalar: () => { S.ekran = { tur: 'yasalar' }; }, teklif: d => { M.yasaTeklif(S, d); },

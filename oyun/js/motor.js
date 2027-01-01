@@ -169,7 +169,7 @@ export function yeniOyun(parti, zorluk = 'normal', tohum = Math.floor(Math.rando
     basarisiz: 0, erkenRet: 0, askida: null, // üst üste boşa çıkan görevlendirme, reddedilen erken seçim önergesi, oylama beklerken askıdaki görev
     enf: 15.4, buy: 5.4, isz: 8.1, dov: 2000, dovA: 0, but: -1.5,
     ger: 28, ord: 62, dem: 55, abd: 58, ssc: 38, aet: 50, yun: 42,
-    petrol: 0, ambargo: 0, kibris: 'gergin', ada: null, hashas: 'yasak', kitlik: 0,
+    petrol: 0, ambargo: 0, kibris: 'gergin', ada: null, yerel: null, hashas: 'yasak', kitlik: 0,
     yasalar: {}, reddedilen: {}, gorulen: {}, bekle: {}, danisman: 0, el: [], bayrak: {},
     kuyruk: [], ekran: null, gunluk: [], gecmis: [], karne: { protokol: 0, bozulan: 0, iktidarAy: 0, basbakanAy: 0, guvenoyu: 0 },
     secim: 0, ozet: null,
@@ -484,7 +484,7 @@ export const gorevBende = S => S.gorev?.parti === S.parti;
 export function gorevIade(S) { if (!gorevBende(S)) return false; gorevDevret(S); siradaki(S); return true; }
 // Eski kayıtları yeni kurallara taşır
 export function kayitUyarla(S) {
-  S.ada ??= null;
+  S.ada ??= null; S.yerel ??= null;
   S.kaynak = Math.min(12, S.kaynak); S.arasi = { ...ILISKILER, ...S.arasi };
   S.kapali ??= Object.fromEntries(KURULACAK.map(p => [p, 1])); S.kopus ??= {};
   baskiKur(S);

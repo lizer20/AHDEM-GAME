@@ -7,6 +7,7 @@ import { YASALAR, YASA } from '../oyun/js/yasalar.js';
 import { OLAY } from '../oyun/js/olaylar.js';
 import { KART } from '../oyun/js/kartlar.js';
 import * as K from '../oyun/js/kibris.js';
+import * as Y from '../oyun/js/yerel.js';
 import { fileURLToPath } from 'node:url';
 
 const pay = { isci: .2, koylu: .4, esnaf: .14, memur: .11, tuccar: .04, genc: .11 };
@@ -37,7 +38,7 @@ export function botOyna(parti, zorluk, tohum, usta = true, denetle, ihmalci = fa
     else if (e.tur === 'olay' && e.id === 'ortaklik_teklifi') { S.davetSay = (S.davetSay || 0) + 1; M.olaySec(S, (usta ? M.partiTepkisi(S, S.bayrak.ortaklik) > -13 : r() < .5) ? 0 : 2); }
     else if (e.tur === 'olay') { const l = M.secenekler(S, OLAY[e.id]); M.olaySec(S, usta && !ihmalci && e.id === 'kanat_kopuyor' && !l[0].engel ? 0 : en(l)); }
     else if (e.tur === 'kart') { const l = M.secenekler(S, KART[e.id]); if (l.every(x => x.engel)) { M.kartKapat(S); M.kartAt(S, e.id); } else M.kartSec(S, en(l)); }
-    else if (e.tur === 'sonuc' || e.tur === 'oylamaSonuc') M.masayaDon(S);
+    else if (e.tur === 'sonuc' || e.tur === 'yerelSonuc' || e.tur === 'oylamaSonuc') M.masayaDon(S);
     else if (e.tur === 'secim') M.secimSonrasi(S);
     else if (e.tur === 'oylama') {
       if (usta) for (let i = 0; i < 4; i++) { const o = S.oylama, b = [...S.bloklar].filter(b => (o.ikna[b.id] || 0) < 2 && Math.abs(M.blokTahmini(S, b).evet - .5) < .42).sort((a, b) => b.n - a.n)[0]; if (b) M.iknaEt(S, b.id); }
@@ -52,6 +53,13 @@ export function botOyna(parti, zorluk, tohum, usta = true, denetle, ihmalci = fa
       if (usta) for (const p of k.uyeler) if (p !== parti) for (const b of ISTEK[p] || []) if (!M.kabulPuani(S, k, p).kabul) k.bakanlik[b] = p;
       if (usta && k.uyeler.some(p => p !== parti && !M.kabulPuani(S, k, p).kabul)) { S.kurma = null; S.ekran = { tur: 'masa' }; continue; }
       if (!M.kurmaTeklif(S).kabul) { S.kurma = null; S.ekran = { tur: 'masa' }; }
+    } else if (e.tur === 'yerel') {
+      if (usta) Y.soylemSec(S, parti === 'MSP' ? 'maneviyat' : 'hizmet');
+      while (Y.kalanHafta(S) > 0) {
+        const l = Y.SEHIRLER.filter(c => (S.yerel.hafta[c.id] || 0) < Y.SEHIR_SINIRI).map(c => { const s = Y.nabiz(S, c.id), en = Math.max(...Object.keys(s).filter(p => p !== parti).map(p => s[p])); return [usta ? Math.abs(s[parti] - en) - (c.buyuk ? 2 : 0) : r(), c.id]; }).sort((a, b) => a[0] - b[0]);
+        Y.haftaDegis(S, l[0][1], 1);
+      }
+      Y.sandikAc(S, M.API);
     } else if (e.tur === 'konferans') {
       S.ada.oran = usta ? 18 : K.EN_AZ + Math.floor(r() * 46); S.ada.duzen = usta ? 'kanton' : Object.keys(K.DUZENLER)[Math.floor(r() * 3)];
       S.ada.taviz = usta ? ['donus'] : r() < .5 ? [] : ['asker']; K.teklifEt(S, M.API);

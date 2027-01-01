@@ -10,6 +10,7 @@ import { OLAY_FOTO } from '../oyun/js/olayfoto.js';
 import { existsSync } from 'node:fs';
 import { botOyna } from './denge.js';
 import * as K from '../oyun/js/kibris.js';
+import * as Y from '../oyun/js/yerel.js';
 import * as B from '../oyun/js/baski.js';
 import { OLAY } from '../oyun/js/olaylar.js';
 import { GRUPLAR } from '../oyun/js/partiler.js';
@@ -368,6 +369,7 @@ test('dokuz olay doğru ayda uygun olur ve bir aya üçten fazla tarihî olay y�
       else if (S.ekran.tur === 'oylama') M.oyla(S);
       else if (S.ekran.tur === 'secim') M.secimSonrasi(S);
       else if (S.ekran.tur === 'konferans') K.teklifEt(S, M.API);
+      else if (S.ekran.tur === 'yerel') Y.sandikAc(S, M.API);
       else if (S.ekran.tur === 'masa') M.ayBitir(S);
       else M.masayaDon(S);
     }
@@ -529,4 +531,26 @@ test('Kıbrıs: güçlü el ve taviz işe yarar, teklif hakkı sınırlıdır, e
 });
 test('yalnız iktidara ait adımlar muhalefette açılmaz', () => {
   for (const id of OLAYLAR.filter(o => !o.secenek && !o.muhalefet).map(o => o.id)) { const S = adaOyun(2); K.adaKur(S); S.hukumet.uyeler = ['AP']; S.hukumet.basbakan = 'AP'; S.kuyruk = [id]; M.siradaki(S); assert.equal(S.ekran.tur, 'masa', id); }
+});
+
+test('Yerel seçim: kampanya, sonuç, etkiler ve kayıt', () => {
+  const kur = (p, t) => { const S = M.yeniOyun(p, 'normal', t); S.kuyruk = ['yerel_hazirlik', 'yerel_secim']; S.ay = 2; M.siradaki(S); return S; };
+  const ilk = kur('CHP', 1); Y.yerelKur(ilk); const gercek = { istanbul: 'CHP', ankara: 'CHP', izmir: 'CHP', bursa: 'AP', konya: 'DP', samsun: 'BGS', tokat: 'MSP', trabzon: 'CHP' };
+  for (const id in gercek) assert.equal(Y.birinci(Y.nabiz(ilk, id, false)), gercek[id], id);
+  for (const p of ['CHP', 'AP', 'MSP']) {
+    let fark = 0, bos = 0;
+    for (let t = 0; t < 40; t++) {
+      const S = kur(p, t); M.olaySec(S, 2); assert.equal(S.yerel.yontem, 'isim'); M.masayaDon(S); M.olaySec(S, 0); assert.equal(S.ekran.tur, 'yerel'); if (p === 'MSP') Y.soylemSec(S, 'maneviyat'); assert.ok(dosyaOku(JSON.stringify(S)).S);
+      const h = Y.haftaHakki(S), once = Y.nabiz(S, 'bursa')[p]; assert.ok(Y.haftaDegis(S, 'bursa', 1)); assert.ok(Y.nabiz(S, 'bursa')[p] > once); Y.haftaDegis(S, 'bursa', 1); Y.haftaDegis(S, 'bursa', 1); assert.ok(!Y.haftaDegis(S, 'bursa', 1)); assert.equal(Y.kalanHafta(S), h - 3);
+      for (const id of p === 'MSP' ? ['erzurum', 'konya', 'kayseri'] : ['konya', 'samsun', 'trabzon']) Y.haftaDegis(S, id, 1);
+      assert.equal(Y.kalanHafta(S), 0); assert.ok(!Y.haftaDegis(S, 'adana', 1)); const g = S.kaynak; assert.equal(Y.ekHafta(S), g >= 1);
+      const r = Y.sandikAc(S, M.API); fark += r.fark; assert.equal(S.ekran.tur, 'yerelSonuc'); assert.equal(Y.sandikAc(S, M.API), null); assert.ok(dosyaOku(JSON.stringify(S)).S);
+      for (const c of Y.SEHIRLER) assert.ok(Math.abs(top(r.sehir[c.id].oy) - 100) < .6);
+      M.masayaDon(S); assert.equal(S.ekran.tur, 'masa');
+      const B2 = kur(p, t); M.olaySec(B2, 0); M.masayaDon(B2); M.olaySec(B2, 1); assert.equal(B2.ekran.tur, 'yerelSonuc'); bos += B2.yerel.sonuc.fark;
+    }
+    assert.ok(fark > bos, `${p} ${fark} ${bos}`); console.log('yerel', p, 'kampanyalı', fark / 40, 'kampanyasız', bos / 40);
+  }
+  const E = M.yeniOyun('AP', 'normal', 2); delete E.yerel; assert.equal(M.kayitUyarla(E).yerel, null); assert.ok(dosyaOku(JSON.stringify(E)).S);
+  E.ekran = { tur: 'yerelSonuc' }; assert.ok(dosyaOku(JSON.stringify(E)).hata);
 });
