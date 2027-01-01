@@ -5,7 +5,8 @@ import { API, rast, haber, oyOrani, oyKaydir, oyAktar, iktidarda, oyuncuHizipler
 const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
 // kayip: düşüşlerin çarpanı, kazanc: ilginin çarpanı, huzur: huzursuzluğun çarpanı
 const AYAR = { kolay: { kayip: .72, kazanc: 1.15, huzur: .9 }, normal: { kayip: 1, kazanc: 1, huzur: 1 }, zor: { kayip: 1.18, kazanc: .9, huzur: 1.1 } };
-export const KIRGIN = 35, KOPUK = 20, ALT_SINIR = 10; // partiden ne kadar giden olursa olsun en az bu kadar vekil kalır
+export const KIRGIN = 35, KOPUK = 20; // partiden ne kadar giden olursa olsun en az bu kadar vekil kalır
+export const altSinir = S => Math.min(10, PARTILER[S.parti].sandalye);
 
 const baslangic = (parti, g) => Math.round(sinirla(68 - 11 * Math.hypot(PARTILER[parti].konum[0] - GRUPLAR[g].konum[0], PARTILER[parti].konum[1] - GRUPLAR[g].konum[1]), 40, 68));
 export function baskiKur(S) {
@@ -106,7 +107,7 @@ export function baskiIslet(S) {
   if (h >= 55 && S.ay > 3 && rast(S) < Math.min(.85, (h - 48) / 40) * z.huzur) istifaEt(S, 1 + Math.floor(rast(S) * (h >= 70 && S.sandalye[S.parti] > 80 ? 3 : 2))); // küçük partide ayrılanlar tek tük
 }
 export function ayril(S, n, hedef) {
-  const P = S.parti; n = Math.min(n, S.sandalye[P] - ALT_SINIR); if (n < 1) return 0;
+  const P = S.parti; n = Math.min(n, S.sandalye[P] - altSinir(S)); if (n < 1) return 0;
   const oran = n / S.sandalye[P]; n = API.vekilTasi(S, P, hedef, n);
   if (hedef !== 'BGS') oyAktar(S, P, hedef, oran * .4); else oyAktar(S, P, 'BGS', oran * .25);
   S.ayrilik.istifa ??= S.ay;

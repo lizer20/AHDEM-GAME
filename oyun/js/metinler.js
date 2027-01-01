@@ -15,6 +15,20 @@ export const FOTO = {
   'Sadettin Bilgiç': 'bilgic.webp',
   'Nahit Menteşe': 'mentese.webp',
   'Oğuzhan Asiltürk': 'asilturk.webp',
+  'Nizamettin Erkmen': 'erkmen.webp',
+  'Mehmet Turgut': 'turgut.webp',
+  'Faruk Sükan': 'sukan.webp',
+  'Nilüfer Gürsoy': 'gursoy.webp',
+  'Hasan Korkmazcan': 'korkmazcan.webp',
+  'Ferit Melen': 'melen.webp',
+  'Kemal Satır': 'satir.webp',
+  'Vefa Tanır': 'tanir.webp',
+  'Kemal Demir': 'kdemir.webp',
+  'Orhan Öztrak': 'oztrak.webp',
+  'Mustafa Kemal Erkovan': 'erkovan.webp',
+  'Ali Fuat Eyüboğlu': 'afeyuboglu.webp',
+  'Sadi Somuncuoğlu': 'somuncuoglu.webp',
+  'Nevzat Kösoğlu': 'kosoglu.webp',
   'Korkut Özal': 'ozal.webp',
   'Süleyman Arif Emre': 'emre.webp',
   'Şevket Kazan': 'kazan.webp',
@@ -25,8 +39,8 @@ export const FOTO = {
   'Rauf Denktaş': 'denktas.webp',
   'Teşkilat müfettişleri': 'ap-teskilat.webp',
 };
-// TBMM Albümü 1920-2010, 2. cilt (1950-1980), XV. dönem vesikalıkları. Kullanım izni henüz alınmadı
-export const FOTO_ALBUM = ['Bülent Ecevit', 'Süleyman Demirel', 'Necmettin Erbakan', 'Alparslan Türkeş', 'Ferruh Bozbeyli', 'Turhan Feyzioğlu', 'Mustafa Timisi', 'Turan Güneş', 'Deniz Baykal', 'Orhan Eyüboğlu', 'Ali Topuz', 'Yılmaz Ergenekon', 'Sadettin Bilgiç', 'Nahit Menteşe', 'Oğuzhan Asiltürk', 'Korkut Özal', 'Süleyman Arif Emre', 'Şevket Kazan', 'Fehim Adak'];
+// TBMM Albümü 1920-2010, 2. cilt (1950-1980), çoğu XV. dönem vesikalıkları. Kullanım izni henüz alınmadı
+export const FOTO_ALBUM = ['Bülent Ecevit', 'Süleyman Demirel', 'Necmettin Erbakan', 'Alparslan Türkeş', 'Ferruh Bozbeyli', 'Turhan Feyzioğlu', 'Mustafa Timisi', 'Turan Güneş', 'Deniz Baykal', 'Orhan Eyüboğlu', 'Ali Topuz', 'Yılmaz Ergenekon', 'Sadettin Bilgiç', 'Nahit Menteşe', 'Oğuzhan Asiltürk', 'Korkut Özal', 'Süleyman Arif Emre', 'Şevket Kazan', 'Fehim Adak', 'Nizamettin Erkmen', 'Mehmet Turgut', 'Faruk Sükan', 'Nilüfer Gürsoy', 'Hasan Korkmazcan', 'Ferit Melen', 'Kemal Satır', 'Vefa Tanır', 'Kemal Demir', 'Orhan Öztrak', 'Mustafa Kemal Erkovan', 'Ali Fuat Eyüboğlu', 'Sadi Somuncuoğlu', 'Nevzat Kösoğlu'];
 const C = 'https://commons.wikimedia.org/wiki/File:';
 export const FOTO_KAYNAK = [
   { ad: 'Teşkilat müfettişleri (Demirel partililerle)', yapan: 'Ekspres gazetesi, 8 Temmuz; M. Akdağ\'ın ÇTTAD 35 (2017) makalesinden', yil: 1979, lisans: 'telif durumu netleşmedi', url: 'https://dergipark.org.tr/tr/download/article-file/474443' },

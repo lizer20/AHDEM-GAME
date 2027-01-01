@@ -102,7 +102,7 @@ test('İçerik tutarlı', () => {
   for (const u of Object.values(FOTO)) assert.ok(existsSync(new URL('../oyun/img/' + u, import.meta.url)));
 });
 test('Her olayda parasız kalınca da seçilebilir bir seçenek vardır', () => {
-  for (const p of ['CHP', 'AP', 'MSP']) for (const ik of [true, false]) {
+  for (const p of Object.keys(OYNANIR)) for (const ik of [true, false]) {
     const S = M.yeniOyun(p, 'normal', 3); S.kaynak = 0; const u = ik ? [p, 'CGP'] : ['DP', 'CGP'];
     S.hukumet = { ...S.hukumet, tur: 'kurulu', basbakan: u[0], uyeler: u, sadakat: { CGP: 50, DP: 50 } }; S.bayrak = { hareket: { tur: 'yeni', ana: 'AP', hedef: 'YUP', n: 9 }, kanat: S.bloklar.find(b => b.parti === p).id, kacan: 'CGP', tasari: 'af', aday: S.hukumet, ortaklik: { uyeler: ['DP', p], basbakan: 'DP', bakanlik: {}, protokol: [] } };
     for (const o of OLAYLAR.filter(o => ik || o.secenek || o.muhalefet)) assert.ok(M.secenekler(S, o).some(x => !x.engel), `${o.id} ${p} ${ik}`);
@@ -118,7 +118,7 @@ test('180 oyun boyunca durum bozulmaz ve oyun biter', () => {
     for (const k of ['enf', 'buy', 'dov', 'ger', 'ord', 'dem', 'kaynak']) assert.ok(Number.isFinite(S[k]), k);
     assert.ok(S.kaynak >= 0 && S.eylem >= 0); assert.ok(Math.abs(top(M.oyOrani(S)) - 100) < .01);
   };
-  for (const p of ['CHP', 'AP', 'MSP']) for (const z of ['kolay', 'normal', 'zor']) for (let i = 0; i < 20; i++) { const S = botOyna(p, z, i * 101 + 1, i % 2 === 0, denetle); assert.ok(SONLAR[S.son.id]); assert.ok(S.son.puan >= 0 && S.son.puan <= 100); }
+  for (const p of Object.keys(OYNANIR)) for (const z of ['kolay', 'normal', 'zor']) for (let i = 0; i < 12; i++) { const S = botOyna(p, z, i * 101 + 1, i % 2 === 0, denetle); assert.ok(SONLAR[S.son.id]); assert.ok(S.son.puan >= 0 && S.son.puan <= 100); }
 });
 
 test('muhalefet devlet yetkisi kullanamaz', () => {
@@ -237,7 +237,7 @@ test('Kanada istediği verilince bedeli görünür ve uygulanır', () => {
 test('Dayanılmaz huzursuzlukta siyasi güç gelmez, parti 10 vekilin altına inmez', () => {
   const S = M.yeniOyun('MSP', 'zor', 4); S.kaynak = 5; S.huzursuz = 95; for (const g in S.grup) S.grup[g] = 0;
   ayGecir(S, 1); assert.equal(S.kaynak, 5);
-  ayGecir(S, 30, S => { S.huzursuz = 100; }); assert.ok(S.sandalye.MSP >= B.ALT_SINIR, 'MSP ' + S.sandalye.MSP); sagliklilik(S);
+  ayGecir(S, 30, S => { S.huzursuz = 100; }); assert.ok(S.sandalye.MSP >= B.altSinir(S), 'MSP ' + S.sandalye.MSP); sagliklilik(S);
 });
 test('İlgilenen oyuncu huzursuzluğu geri çevirebilir', () => {
   const S = M.yeniOyun('CHP', 'normal', 4); for (const g in S.grup) S.grup[g] = 15; S.huzursuz = 75;
@@ -258,7 +258,7 @@ const reddet = S => { for (const b of S.bloklar) S.oylama.ikna[b.id] = 0; S.oyla
 const kabulEttir = S => { S.oylama.hava = Object.fromEntries(SIRA.map(p => [p, 200])); S.oylama.tutum = 'evet'; return M.oyla(S); };
 
 test('üç başarısız görevlendirme erken seçim oylamasını açar, görev dağıtımı durur', () => {
-  for (const p of ['CHP', 'AP', 'MSP']) {
+  for (const p of Object.keys(OYNANIR)) {
     const S = M.yeniOyun(p, 'normal', 5); bosalt(S);
     M.gorevDevret(S); M.gorevDevret(S); assert.equal(S.basarisiz, 2); assert.ok(S.gorev);
     M.gorevDevret(S); assert.equal(S.basarisiz, 3); assert.equal(S.gorev, null); assert.equal(M.gorevBende(S), false); assert.equal(M.kurmaBaslat(S), false);
@@ -363,7 +363,7 @@ test('dokuz olay doğru ayda uygun olur ve bir aya üçten fazla tarihî olay y�
   const ay = Object.fromEntries(KALAN.map(id => [id, OLAY[id].ay]));
   assert.deepEqual(ay, { aym_af: 9, yumurtalik: 11, irmak: 13, ege_ordusu: 21, aselsan: 25, niksar: 42, cigli: 43, metal_grevi: 43, ersun: undefined });
   for (let t = 0; t < 40; t++) {
-    const S = M.yeniOyun(['CHP', 'AP', 'MSP'][t % 3], 'normal', t * 31 + 1); let n = 0; const say = {};
+    const S = M.yeniOyun(Object.keys(OYNANIR)[t % 6], 'normal', t * 31 + 1); let n = 0; const say = {};
     while (!S.bitti && n++ < 600) {
       if (S.ekran.tur === 'olay') { const o = OLAY[S.ekran.id]; if (o.ay !== undefined) say[S.ay] = (say[S.ay] || 0) + 1; M.olaySec(S, M.secenekler(S, o).findIndex(x => !x.engel)); }
       else if (S.ekran.tur === 'oylama') M.oyla(S);
@@ -537,7 +537,7 @@ test('Yerel seçim: kampanya, sonuç, etkiler ve kayıt', () => {
   const kur = (p, t) => { const S = M.yeniOyun(p, 'normal', t); S.kuyruk = ['yerel_hazirlik', 'yerel_secim']; S.ay = 2; M.siradaki(S); return S; };
   const ilk = kur('CHP', 1); Y.yerelKur(ilk); const gercek = { istanbul: 'CHP', ankara: 'CHP', izmir: 'CHP', bursa: 'AP', konya: 'DP', samsun: 'BGS', tokat: 'MSP', trabzon: 'CHP' };
   for (const id in gercek) assert.equal(Y.birinci(Y.nabiz(ilk, id, false)), gercek[id], id);
-  for (const p of ['CHP', 'AP', 'MSP']) {
+  for (const p of Object.keys(OYNANIR)) {
     let fark = 0, bos = 0;
     for (let t = 0; t < 40; t++) {
       const S = kur(p, t); M.olaySec(S, 2); assert.equal(S.yerel.yontem, 'isim'); M.masayaDon(S); M.olaySec(S, 0); assert.equal(S.ekran.tur, 'yerel'); if (p === 'MSP') Y.soylemSec(S, 'maneviyat'); assert.ok(dosyaOku(JSON.stringify(S)).S);
@@ -589,4 +589,14 @@ test('Yan olaylar oyundan oyuna değişir, ana olaylar hep gelir', () => {
   for (let i = 0; i < 40; i++) { const S = M.yeniOyun('CHP', 'normal', i * 97 + 1); assert.deepEqual(M.yeniOyun('CHP', 'normal', i * 97 + 1).akis, S.akis); for (const id of [...S.akis.atla, ...S.akis.gec]) assert.ok(OLAY[id] && !ANA.includes(id), id); assert.ok(S.akis.atla.length < 20); a.add(S.akis.atla.join()); }
   assert.ok(a.size > 35);
   const E = M.yeniOyun('AP', 'normal', 1); delete E.akis; M.kayitUyarla(E); assert.deepEqual(E.akis, { atla: [], gec: [] });
+});
+
+test('Vekiller oyuncunun partisine gelince kutlama olayı çıkar, telgraf çekilmez', () => {
+  let n = 0;
+  for (let i = 0; i < 60; i++) for (const p of ['AP', 'CHP']) botOyna(p, 'normal', i * 17 + 3, false, S => { const e = S.ekran; if (e.tur !== 'olay') return; if (e.id === 'meclis_hareketi') assert.notEqual(S.bayrak.hareket.hedef, S.parti); if (e.id === 'vekil_katildi') { n++; assert.equal(S.bayrak.hareket.hedef, S.parti); assert.ok(!/undefined|NaN/.test(OLAY.vekil_katildi.metin(S))); } });
+  assert.ok(n > 5, String(n));
+  const S = M.yeniOyun('AP', 'normal', 3); S.bayrak.hareket = { tur: 'donus', ana: 'DP', hedef: 'AP', n: 22 }; S.ekran = { tur: 'olay', id: 'meclis_hareketi' }; M.kayitUyarla(S); assert.equal(S.ekran.id, 'vekil_katildi');
+});
+test('DP, CGP ve MHP baştan sona oynanır', () => {
+  for (const p of ['DP', 'CGP', 'MHP']) { const S = M.yeniOyun(p, 'normal', 9); assert.ok(M.danismanlar(S).length >= 4); for (const d of M.danismanlar(S)) assert.ok(FOTO[d.ad], d.ad); assert.ok(M.oyuncuHizipleri(S).every(b => b.n > 0)); let ik = 0; for (let i = 0; i < 12; i++) { const B = botOyna(p, 'normal', i * 31 + 2); assert.ok(B.sandalye[p] >= 1); ik += B.karne.iktidarAy; } assert.ok(ik > 24, p + ik); }
 });

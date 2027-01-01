@@ -3,14 +3,14 @@
 // iktidar / muhalefet: oyuncunun konumuna göre seçenekler. gidis: oyuncu muhalefetteyken kendiliğinden olan etki.
 import { PARTILER, BAKANLIKLAR } from './partiler.js';
 import { YASA } from './yasalar.js';
-import { kanatDerdi, ayril, ALT_SINIR } from './baski.js';
+import { kanatDerdi, ayril, altSinir } from './baski.js';
 import { iktidarda, basbakanMi, ortaklar, hukumetVar, iktidarSandalye, tarih, oyuncuHizipleri, partiTepkisi, ERKEN_SON } from './motor.js';
 import { DUZENLER, TUR_SINIRI, EN_COK, adaKur, konferansAc, karsiKabul, harekatYap, kaos, pay, savasAyi, gecHarekat, hatlar, ilerlenebilir } from './kibris.js';
 import { yerelKur, yerelAc, sandikAc, sizinki } from './yerel.js';
 const kisa = p => PARTILER[p].kisa;
 function kanatKop(S, A, pay) {
   const b = S.bloklar.find(x => x.id === S.bayrak.kanat); if (!b) return;
-  const n = Math.min(Math.max(1, Math.round(b.n * pay)), S.sandalye[S.parti] - ALT_SINIR);
+  const n = Math.min(Math.max(1, Math.round(b.n * pay)), S.sandalye[S.parti] - altSinir(S));
   if (n < 1) { S.ekran = { tur: 'sonuc', baslik: 'Kimse gidemedi', metin: 'Grup o kadar küçüldü ki ayrı bir parti kuracak kadar imza çıkmadı.' }; return; }
   b.sadakat = 0; const h = A.blokKop(S, S.parti, n); b.sadakat = 55;
   S.ayrilik.kopma ??= S.ay; S.ayrilik.sayi++; S.huzursuz = Math.max(0, S.huzursuz - 18);
@@ -938,6 +938,12 @@ export const OLAYLAR = [
     { ad: 'Tebrik telgrafı çek', not: 'Vekilleri alan partiyle ilişkiniz güçlenir.', etki: { kay: -1 }, yap: S => { const p = S.bayrak.hareket?.hedef; if (p && p !== S.parti) S.iliski[p] = Math.min(100, S.iliski[p] + 9); }, sonuc: 'Telgraf ilk okunanlar arasındaydı. Karşı tarafta bir dost kazandınız.' },
     { ad: '"Vekil pazarı" diye eleştir', not: 'Vekilleri alan partiyle ilişkiniz bozulur.', etki: { dem: 1, oy: { memur: .5 } }, yap: S => { const p = S.bayrak.hareket?.hedef; if (p && p !== S.parti) S.iliski[p] = Math.max(0, S.iliski[p] - 7); }, sonuc: 'Sözünüz manşet oldu, transfer olanlar bozuldu.' },
     { ad: 'Yeni sayıları not et, bekle', etki: { mer: 1 }, sonuc: 'Grup başkanvekiliniz tahtadaki rakamları silip yeniden yazdı.' }] },
+{ id: 'vekil_katildi', simge: 'kurdele', ust: 'GENEL MERKEZDE BAYRAM HAVASI', ad: S => `${S.bayrak.hareket.n} vekil partinize katıldı`,
+  metin: S => { const h = S.bayrak.hareket; return `${PARTILER[h.ana].ad} sıralarındaki ${h.n} vekil bu sabah kapınızdan girdi. Merdivenlerde alkış, içeride tatlı tepsileri var. Grubunuz artık ${S.sandalye[S.parti]} vekil. Eski partililer seviniyor, ama bazıları şimdiden kendi sırasını hesaplıyor.`; },
+  secenek: [
+    { ad: 'Rozetlerini törenle tak', not: 'Ayrıldıkları partiyle ilişkiniz bozulur.', etki: { mer: 2, oy: { koylu: .9, esnaf: .7 } }, yap: S => { const p = S.bayrak.hareket?.ana; if (p && p !== S.parti) S.iliski[p] = Math.max(0, S.iliski[p] - 8); }, sonuc: 'Salon ayağa kalktı. Fotoğraf ertesi gün bütün gazetelerin ilk sayfasındaydı.' },
+    { ad: 'Yeni gelenlere yönetimde yer aç', etki: { kay: 2, mer: -4, huz: 2 }, sonuc: 'Yanlarında kendi teşkilatlarını da getirdiler. Yerini veren birkaç eski isim toplantıdan erken çıktı.' },
+    { ad: 'Aile yemeği ver, eskiyle yeniyi kaynaştır', etki: { kay: -1, mer: 6, huz: -4 }, sonuc: 'Aynı masaya oturanlar gecenin sonunda aynı şarkıyı söylüyordu.' }] },
 { id: 'kanat_kopuyor', simge: 'kursu', ust: 'PARTİ BÖLÜNÜYOR MU?', ad: 'Bir kanat topluca ayrılmaya hazırlanıyor',
   metin: S => { const b = S.bloklar.find(x => x.id === S.bayrak.kanat), d = kanatDerdi(S, b)[0]; return `${b.ad} grubundaki ${b.n} vekil otelde toplandı, masada kuruluş dilekçesi var.${d ? ` "${d.ad} elden gidiyor, siz seyrediyorsunuz" diyorlar.` : ''} Hemen bir şey yapmazsanız ayrı bir parti kuracaklar.`; },
   secenek: S => { const b = S.bloklar.find(x => x.id === S.bayrak.kanat), d = b && kanatDerdi(S, b)[0]; return [

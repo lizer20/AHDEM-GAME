@@ -46,7 +46,7 @@ export function botOyna(parti, zorluk, tohum, usta = true, denetle, ihmalci = fa
       if (erken) { erkenSay.oy++; erkenSay.kabul += son.gecti; }
     } else if (e.tur === 'kurma') {
       const k = S.kurma, istek = OYNANIR[parti].program;
-      const adaylar = !M.gorevBende(S) ? [[S.gorev.parti], [S.gorev.parti, 'CGP']] : parti === 'CHP' ? [['MSP'], ['DP'], ['CGP', 'MSP'], ['DP', 'CGP']] : parti === 'AP' ? [['MSP', 'DP'], ['MSP', 'CGP', 'MHP'], ['DP', 'CGP', 'MHP']] : [['CHP'], ['AP', 'DP'], ['AP', 'CGP', 'MHP']];
+      const g = S.gorev.parti, adaylar = !M.gorevBende(S) ? (['DP', 'CGP', 'MHP'].includes(parti) ? [[g], [g, 'MSP'], [g, 'MSP', 'DP'], [g, 'DP', 'CGP'], [g, 'MSP', 'CGP', 'MHP']].map(u => u.filter(p => p !== parti)) : [[g], [g, 'CGP']]) : parti === 'CHP' ? [['MSP'], ['DP'], ['CGP', 'MSP'], ['DP', 'CGP']] : parti === 'AP' ? [['MSP', 'DP'], ['MSP', 'CGP', 'MHP'], ['DP', 'CGP', 'MHP']] : [['CHP'], ['AP', 'DP'], ['AP', 'CGP', 'MHP']];
       const u = adaylar[teklif++ % adaylar.length];
       k.uyeler = [parti, ...u]; k.basbakan = S.gorev.parti; M.bakanlikOtomatik(S);
       k.protokol = usta ? M.maddeler().map(y => [u.reduce((a, p) => a + M.maddeSever(p, y.id), 0) + (istek.includes(y.id) ? 5 : 0), y.id]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]) : [];
@@ -66,7 +66,7 @@ export function botOyna(parti, zorluk, tohum, usta = true, denetle, ihmalci = fa
     } else if (e.tur === 'danisman') { S.ekran = { tur: 'masa' }; }
     else if (e.tur === 'masa') {
       if (S.eylem < 1) { M.ayBitir(S); continue; }
-      if (!M.hukumetVar(S) && S.kaynak >= M.teklifBedeli(S) && (M.gorevBende(S) || parti === 'MSP') && (usta || r() < .3) && S.sonTeklif !== S.ay) { S.sonTeklif = S.ay; M.kurmaBaslat(S); continue; }
+      if (!M.hukumetVar(S) && S.kaynak >= M.teklifBedeli(S) && (M.gorevBende(S) || !['CHP', 'AP'].includes(parti)) && (usta || r() < .3) && S.sonTeklif !== S.ay) { S.sonTeklif = S.ay; M.kurmaBaslat(S); continue; }
       const y = [...S.hukumet.protokol.filter(m => !m.durum).map(m => m.id), ...OYNANIR[parti].program].map(id => YASA[id]).find(y => !M.yasaDurumu(S, y).kapali);
       if (M.iktidarda(S) && y && (usta || r() < .2)) { M.yasaTeklif(S, y.id); if (usta && M.oylamaTahmini(S).ihtimal < .4) { M.oylamaVazgec(S); S.bekle.yasa = 1; } continue; }
       const ilgili = usta && !ihmalci, dertli = ilgili && (S.huzursuz > 20 || Object.keys(S.grup).some(g => S.grup[g] < 45 || S.ay - S.grupIlgi[g] > 8));
@@ -84,7 +84,7 @@ const orta = l => l.length ? [...l].sort((a, b) => a - b)[l.length >> 1] : '-';
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const N = +process.argv[2] || 150, hangi = process.argv[3]; // 'baski': yalnızca parti içi ölçümler
   const E = { oy: 0, kabul: 0, oyun: 0 };
-  for (const tip of ['usta', 'acemi', 'ihmalci'].filter(t => !process.argv[4] || t === process.argv[4])) for (const p of ['CHP', 'AP', 'MSP']) for (const z of ['kolay', 'normal', 'zor']) {
+  for (const tip of ['usta', 'acemi', 'ihmalci'].filter(t => !process.argv[4] || t === process.argv[4])) for (const p of (process.argv[5] || 'CHP,AP,MSP,DP,CGP,MHP').split(',')) for (const z of ['kolay', 'normal', 'zor']) {
     const s = {}, t = { puan: 0, oy: 0, enf: 0, dov: 0, ger: 0, ord: 0, dem: 0, yasa: 0, ikt: 0, ay: 0 }, istifa = [], kopma = []; let sayi = 0, cok = 0, huz = 0, vekil = 0;
     for (let i = 0; i < N; i++) { const S = botOyna(p, z, i * 7919 + 13, tip !== 'acemi', null, tip === 'ihmalci'); s[S.son.id] = (s[S.son.id] || 0) + 1; t.puan += S.son.puan; t.oy += M.oyOrani(S)[p]; t.enf += S.enf; t.dov += S.dov; t.ger += S.ger; t.ord += S.ord; t.dem += S.dem; t.yasa += S.son.yapilan; t.ikt += S.karne.iktidarAy; t.ay += S.ay; t.erken = (t.erken || 0) + S.erkenSay.oy; t.davet = (t.davet || 0) + (S.davetSay || 0); E.oy += S.erkenSay.oy; E.kabul += S.erkenSay.kabul; E.oyun++;
       if (S.ayrilik.istifa !== null) istifa.push(S.ayrilik.istifa); if (S.ayrilik.kopma !== null) kopma.push(S.ayrilik.kopma); sayi += S.ayrilik.sayi; cok += S.ayrilik.sayi > 1; huz += S.huzursuz; vekil += S.sandalye[p]; }
