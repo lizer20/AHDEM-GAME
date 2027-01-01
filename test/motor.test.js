@@ -575,3 +575,11 @@ test('Kıbrıs: harekât yalnızca ülke çökmüşken kaybedilebilir', () => {
   }
   assert.ok(kayip > 20 && kayip < 65, String(kayip));
 });
+
+test('Ekonomi hükûmet partilerinden oy götürür: yüksek enflasyon ve ortaklar', () => {
+  const e = (enf, kitlik = 0) => M.ekonomiEtkisi({ enf, buy: 5, kitlik });
+  assert.equal(+e(17).toFixed(3), 0); assert.ok(e(10) > .1); assert.ok(Math.abs(e(30) + .325) < .001); assert.ok(e(45) < e(30) - .15 && e(60) < e(45) - .15); assert.equal(e(80), e(70)); assert.ok(e(30, 2) < e(30) - .5);
+  const fark = enf => { const t = { CHP: 0, MSP: 0, CGP: 0 }; for (let i = 0; i < 60; i++) { const S = adaOyun(i); S.parti = 'AP'; S.hukumet.uyeler = ['CHP', 'MSP', 'CGP']; S.hukumet.sadakat = { MSP: 90, CGP: 90 }; Object.assign(S, { enf, buy: 3, dov: 1500, ger: 30 }); const a = M.oyOrani(S); M.ayBitir(S); const b = M.oyOrani(S); for (const p in t) t[p] += (b[p] - a[p]) / 60; } return t; };
+  const iyi = fark(15), kotu = fark(50), d = p => kotu[p] - iyi[p]; console.log('ekonomi farkı', d('CHP').toFixed(2), d('MSP').toFixed(2), d('CGP').toFixed(2));
+  assert.ok(d('MSP') < -.1 && d('CHP') < d('MSP') && d('CGP') < 0 && d('CGP') > d('MSP'));
+});

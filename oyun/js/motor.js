@@ -620,6 +620,13 @@ export function ortaklikKabul(S) {
 export function ortaklikPazarlik(S) { S.kurma = S.bayrak.ortaklik; S.bayrak.ortaklik = null; S.ekran = { tur: 'kurma' }; }
 
 /* ---------------- ay döngüsü ---------------- */
+// Ekonominin hükûmet partilerine aylık oy etkisi (puan, başbakanın partisi için). %30'un üstündeki enflasyon da götürmeye devam eder.
+export const ekonomiEtkisi = S => Math.max(-.325, (17 - S.enf) * .025) - Math.min(.5, Math.max(0, S.enf - 30) * .0125) + (S.buy - 5) * .05 - S.kitlik * .3;
+const ORTAK_PAYI = .4; // ortağın yükü; %12'den küçük partide oyuyla orantılı azalır
+function ekonomiOyu(S) {
+  const d = ekonomiEtkisi(S), o = oyOrani(S), u = S.hukumet.uyeler, top = u.reduce((a, p) => a + S.sandalye[p], 0) || 1;
+  for (const p of u) { const pay = .35 * S.sandalye[p] / top; herkeseKaydir(S, p, d * (p === S.hukumet.basbakan ? .65 + pay : Math.max(pay, ORTAK_PAYI * Math.min(1, o[p] / 12)))); }
+}
 function ekonomiIslet(S) {
   const c = ZORLUKLAR[S.zorluk].carpan, eskiKitlik = S.kitlik;
   S.kitlik = S.dov < 250 ? 2 : S.dov < 600 ? 1 : 0;
@@ -638,7 +645,7 @@ function toplumIslet(S) {
   S.ger = yuzde(S.ger + (gHedef - S.ger) * .1 + gurultu(S, 2));
   const oHedef = 72 - Math.max(0, S.ger - 40) * .95 * c - (hukumetVar(S) ? 0 : Math.min(18, S.bosluk * 1.6)) - S.kitlik * 4;
   S.ord = yuzde(S.ord + (oHedef - S.ord) * .1 + gurultu(S, 1.5));
-  if (hukumetVar(S)) hukumetOyu(S, Math.max(-.32, (17 - S.enf) * .025) + (S.buy - 5) * .05 - Math.max(0, S.ger - 38) * .012 - S.kitlik * .3 - .05);
+  if (hukumetVar(S)) { ekonomiOyu(S); hukumetOyu(S, -Math.max(0, S.ger - 38) * .012 - .05); }
   // Uzayan hükümetsizlik büyük partileri de yıpratır
   if (!hukumetVar(S) && S.bosluk > 3) for (const p of ['CHP', 'AP']) herkeseKaydir(S, p, -.12);
   // Kazanılan destek ilgi görmezse zamanla eski yerine kayar
