@@ -23,7 +23,22 @@ export const pay = S => S.ada?.elde ?? ILK[S.kibris] ?? null;
 export function adaKur(S) { return S.ada ??= { elde: pay(S) ?? 7, oran: 30, duzen: 'federasyon', taviz: [], tur: 0, karsi: null, itiraz: null, ek: false }; }
 export const suruyor = S => !!S.ada && iktidarda(S) && ['harekat1', 'harekat2'].includes(S.kibris);
 export const savasAyi = S => S.ay <= 11;
-export const ilerlenebilir = S => (pay(S) ?? 0) < EN_COK;
+const TOPARLANMA = 12; // yenilgiden sonra yeni harekât için beklenecek ay
+export const ilerlenebilir = S => (pay(S) ?? 0) < EN_COK && !(S.ay - (S.ada?.yenilgi ?? -99) < TOPARLANMA);
+// Harekât yalnızca ülke çökmüşken kaybedilebilir: sokak, ordu ve kasa aynı anda dibe vurmuş olmalı
+export const kaos = S => S.ger >= 85 && S.ord <= 30 && S.dov <= 150;
+export const KAYIP = .35;
+const YENILGI = { huk: -4, ord: -12, ger: 8, mer: -8, ortak: -14, yun: 6 };
+// Hattı ilerletir; kaybedilirse geri çekilme ekranını açar ve true döner. bedel: seçeneğin uygulanmış etkisi
+export function harekatYap(S, A, oran, bedel) {
+  adaKur(S);
+  if (!kaos(S) || rast(S) >= KAYIP) { ilerle(S, oran); return false; }
+  const once = S.ada.elde; S.ada.elde = Math.max(EN_AZ, Math.round(once * .6)); S.ada.yenilgi = S.ay; S.ada.karsi = null; S.kibris = S.ada.elde < 15 ? 'harekat1' : 'harekat2';
+  A.etkiUygula(S, YENILGI); A.haber(S, `Kıbrıs'ta harekât başarısız oldu. Birlikler yüzde ${S.ada.elde} hattına çekildi.`, 'kotu');
+  const e = { ...bedel }; delete e.kibris; for (const k in YENILGI) e[k] = yuvarla((e[k] || 0) + YENILGI[k]);
+  S.ekran = { tur: 'sonuc', baslik: 'Harekât başarısız oldu', metin: `İkmal gemileri yakıtsız kaldı, birliklere giden emirler gecikti. Kargaşa içindeki ülke bu yükü taşıyamadı. Denetimdeki alan yüzde ${once} iken yüzde ${S.ada.elde} oldu, ağır kayıplarla eski mevzilerin gerisine çekilindi. Ordunun toparlanması bir yıl sürecek.`, etki: e };
+  return true;
+}
 // 1974 yazından sonra ya da ikinci harekâtın üstüne: bedel artar, içerideki kazanç azalır
 export const gecHarekat = S => !savasAyi(S) || S.kibris === 'harekat2';
 const HATLAR = [
@@ -87,7 +102,8 @@ export function ilerle(S, yeni) { adaKur(S); S.ada.elde = Math.min(EN_COK, Math.
 
 export function durumYazisi(S) {
   const p = pay(S), a = S.ada;
-  return { gergin: 'gergin', diplomasi: 'eski düzen geri geldi', statuko: 'darbe yönetimi sürüyor', harekat1: `ilk harekât yapıldı, adanın yaklaşık yüzde ${p} kadarı Türk denetiminde`, harekat2: `iki harekât yapıldı, adanın yaklaşık yüzde ${p} kadarı Türk denetiminde`, kanton: a ? `anlaşma: yüzde ${p}, ${DUZENLER[a.duzen].ad.toLocaleLowerCase('tr')}` : 'kantonal anlaşma' }[S.kibris];
+  const son = a?.yenilgi != null ? ', son harekât başarısız oldu' : '';
+  return { gergin: 'gergin', diplomasi: 'eski düzen geri geldi', statuko: 'darbe yönetimi sürüyor', harekat1: `ilk harekât yapıldı, adanın yaklaşık yüzde ${p} kadarı Türk denetiminde${son}`, harekat2: `iki harekât yapıldı, adanın yaklaşık yüzde ${p} kadarı Türk denetiminde${son}`, kanton: a ? `anlaşma: yüzde ${p}, ${DUZENLER[a.duzen].ad.toLocaleLowerCase('tr')}` : 'kantonal anlaşma' }[S.kibris];
 }
 // Dışarıdan gelen kayıt için
 export const adaUygun = a => a === null || a === undefined || (typeof a === 'object' && [a.elde, a.oran, a.tur].every(Number.isFinite) && a.oran >= EN_AZ && a.oran <= EN_COK && !!DUZENLER[a.duzen] && Array.isArray(a.taviz) && a.taviz.every(x => TAVIZLER[x])

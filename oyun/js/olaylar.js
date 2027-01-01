@@ -5,7 +5,7 @@ import { PARTILER, BAKANLIKLAR } from './partiler.js';
 import { YASA } from './yasalar.js';
 import { kanatDerdi, ayril, ALT_SINIR } from './baski.js';
 import { iktidarda, basbakanMi, ortaklar, hukumetVar, iktidarSandalye, tarih, oyuncuHizipleri, partiTepkisi, ERKEN_SON } from './motor.js';
-import { DUZENLER, TUR_SINIRI, EN_COK, adaKur, konferansAc, karsiKabul, ilerle, pay, savasAyi, gecHarekat, hatlar, ilerlenebilir } from './kibris.js';
+import { DUZENLER, TUR_SINIRI, EN_COK, adaKur, konferansAc, karsiKabul, harekatYap, kaos, pay, savasAyi, gecHarekat, hatlar, ilerlenebilir } from './kibris.js';
 import { yerelKur, yerelAc, sandikAc, sizinki } from './yerel.js';
 const kisa = p => PARTILER[p].kisa;
 function kanatKop(S, A, pay) {
@@ -150,14 +150,14 @@ export const OLAYLAR = [
     { ad: 'Pazarlığa dön', etki: { kay: -1, ord: -3 }, kosul: S => (S.ada?.tur ?? 0) < TUR_SINIRI, engel: 'Heyetler yoruldu, bu masada yeni teklif verilemez. Öbür yollar açık.', not: S => `Yeni bir teklif hazırlarsınız. Bu masada en çok ${TUR_SINIRI} teklif verilebilir, ${S.ada?.tur ?? 0} teklif verdiniz.`, sonuc: '', yap: konferansAc },
     { ad: 'Yeter, bulunduğumuz hatta kalalım', etki: { ord: -7, huk: -.8, abd: 3, aet: 3 }, sonuc: S => `Anlaşma yok, ilerleme de yok. Ateşkes hattı adanın yaklaşık yüzde ${pay(S)} kadarını içeriyor.` }] },
 { id: 'kibris_harekat', simge: 'ada', ust: S => gecHarekat(S) ? 'BİRLİKLER YENİDEN HAREKETE GEÇİYOR' : 'İKİNCİ HAREKÂT', ad: 'Birlikler nerede dursun?',
-  metin: S => `Denetimdeki alan adanın yaklaşık yüzde ${pay(S) ?? 7} kadarı. Genelkurmay yeni hatları çizdi. Daha geniş bir hat masada daha güçlü bir el demek, ama can kaybı, yerinden olanların sayısı ve dışarıdan gelecek tepki de onunla büyür.${gecHarekat(S) ? ' Ateşkesi bozmanın bedeli ilk günlerdekinden ağır, içerideki coşku ise daha az olur.' : ' Karar bu gece verilmeli.'}`,
-  iktidar: S => hatlar(S).map(h => ({ ad: h.ad, etki: h.etki, not: `Denetim adanın yaklaşık yüzde ${h.oran} kadarına çıkar. ${h.not}`, sonuc: h.sonuc, yap: S => { ilerle(S, h.oran); S.kuyruk.unshift('kibris_ateskes'); } })) },
+  metin: S => `Denetimdeki alan adanın yaklaşık yüzde ${pay(S) ?? 7} kadarı. Genelkurmay yeni hatları çizdi. Daha geniş bir hat masada daha güçlü bir el demek, ama can kaybı, yerinden olanların sayısı ve dışarıdan gelecek tepki de onunla büyür.${gecHarekat(S) ? ' Ateşkesi bozmanın bedeli ilk günlerdekinden ağır, içerideki coşku ise daha az olur.' : ' Karar bu gece verilmeli.'}${kaos(S) ? ' Komutanlar bu kez açık konuşuyor: sokaklar yanıyor, kasa boş, kışla yorgun. Bu hâlde harekât kaybedilebilir.' : ''}`,
+  iktidar: S => hatlar(S).map(h => ({ ad: h.ad, etki: h.etki, not: `Denetim adanın yaklaşık yüzde ${h.oran} kadarına çıkar. ${h.not}`, sonuc: h.sonuc, yap: (S, A) => { if (!harekatYap(S, A, h.oran, h.etki)) S.kuyruk.unshift('kibris_ateskes'); } })) },
 { id: 'kibris_ateskes', simge: 'ada', ust: 'DÜNYA ATEŞKES İSTİYOR', ad: 'Silahlar susacak mı?',
-  metin: S => `Denetimdeki alan adanın yaklaşık yüzde ${pay(S) ?? 36} kadarı. Birleşmiş Milletler ateşkes çağrısını yineledi, Washington ve Londra telefonda. Sahada kazanılanı korumak, masaya taşımak ya da daha da ilerlemek mümkün.`,
+  metin: S => `Denetimdeki alan adanın yaklaşık yüzde ${pay(S) ?? 36} kadarı. Birleşmiş Milletler ateşkes çağrısını yineledi, Washington ve Londra telefonda. Sahada kazanılanı korumak, masaya taşımak ya da daha da ilerlemek mümkün.${kaos(S) ? ' Komutanlar bu kez açık konuşuyor: sokaklar yanıyor, kasa boş, kışla yorgun. Bu hâlde harekât kaybedilebilir.' : ''}`,
   iktidar: [
     { ad: 'Yeter, ateşkes ilan et', etki: { abd: 3, yun: -3, ger: -1 }, sonuc: 'Saat 18.00\'de silahlar sustu. Hat, bundan sonra haritalarda ince bir çizgi olarak kalacak.' },
     { ad: 'Ateşkes ilan et, masaya bu güçle dön', etki: { kay: -1, aet: 4, ord: -4 }, kosul: S => (S.ada?.tur ?? 0) < TUR_SINIRI, engel: 'Bu masada verilebilecek teklifler tükendi.', not: 'Yeni bir teklif hazırlarsınız.', sonuc: '', yap: konferansAc },
-    { ad: 'İlerlemeyi sürdür', goster: S => !S.ada?.ek && (S.ada?.elde ?? 0) < EN_COK, etki: { ord: 3, abd: -11, aet: -9, yun: 10, dov: -120, ger: 2 }, not: 'Denetim yaklaşık 6 puan artar. Yalnızca bir kez yapılabilir.', sonuc: 'Birlikler birkaç köy ve tepe daha aldı. Her kilometrenin bedeli bir öncekinden ağır oldu.', yap: S => { adaKur(S); S.ada.ek = true; ilerle(S, S.ada.elde + 6); S.kuyruk.unshift('kibris_ateskes'); } }] },
+    { ad: 'İlerlemeyi sürdür', goster: S => !S.ada?.ek && (S.ada?.elde ?? 0) < EN_COK, etki: { ord: 3, abd: -11, aet: -9, yun: 10, dov: -120, ger: 2 }, not: 'Denetim yaklaşık 6 puan artar. Yalnızca bir kez yapılabilir.', sonuc: 'Birlikler birkaç köy ve tepe daha aldı. Her kilometrenin bedeli bir öncekinden ağır oldu.', yap: (S, A) => { adaKur(S); S.ada.ek = true; if (!harekatYap(S, A, S.ada.elde + 6, { ord: 3, abd: -11, aet: -9, yun: 10, dov: -120, ger: 2 })) S.kuyruk.unshift('kibris_ateskes'); } }] },
 { id: 'kibris_esir', ay: 12, pencere: 1, simge: 'ada', kosul: S => S.kibris.startsWith('harekat'), ust: 'LEFKOŞA\'DA OTOBÜSLER BEKLİYOR', ad: 'Esirler değişilecek',
   metin: 'İki tarafta da evine dönmeyi bekleyen esirler var. Denktaş ile Klerides, Birleşmiş Milletler gözetiminde değişim için anlaşmaya yakın. Yaralılar ve yaşlılar listenin başında.',
   iktidar: [

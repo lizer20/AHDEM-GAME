@@ -563,3 +563,15 @@ test('Kıbrıs: teklif hakkı bitse de, yıllar sonra da harekâta devam edilebi
   const erken = adaOyun(3), gec = adaOyun(3); gec.ay = 24; const [a, b] = [K.hatlar(erken), K.hatlar(gec)].map(l => l.find(h => h.oran === 36).etki); assert.ok(b.huk < a.huk && b.abd < a.abd && b.dov < a.dov);
   const C = adaOyun(4, 'harekat2'); C.ay = 24; C.eylem = 2; C.el = ['kibris']; M.kartAc(C, 'kibris'); M.kartSec(C, M.secenekler(C, KARTLAR.find(k => k.id === 'kibris')).findIndex(x => x.ad.startsWith('Harekâtı yeniden'))); M.masayaDon(C); assert.equal(C.ekran.id, 'kibris_harekat');
 });
+
+test('Kıbrıs: harekât yalnızca ülke çökmüşken kaybedilebilir', () => {
+  const dene = (t, hal) => { const S = Object.assign(adaOyun(t, 'harekat2'), hal); K.adaKur(S); S.ekran = { tur: 'olay', id: 'kibris_harekat' }; const ust = OLAY.kibris_harekat.metin(S); sec(S, 'kibris_harekat', 'Hattı güneye'); return [S, ust]; };
+  let kayip = 0; const cok = { ger: 95, ord: 25, dov: 50 };
+  for (let t = 0; t < 120; t++) {
+    for (const hal of [{ ger: 50, ord: 60, dov: 1500 }, { ...cok, dov: 900 }, { ...cok, ord: 50 }, { ...cok, ger: 60 }]) { const [S, m] = dene(t, hal); assert.equal(K.pay(S), 44); assert.ok(!m.includes('kaybedilebilir')); }
+    const [S, m] = dene(t, cok); assert.ok(m.includes('kaybedilebilir')); if (K.pay(S) === 44) continue;
+    kayip++; assert.equal(K.pay(S), 22); assert.equal(S.ekran.baslik, 'Harekât başarısız oldu'); assert.ok(!K.ilerlenebilir(S)); assert.ok(!S.kuyruk.includes('kibris_ateskes')); M.masayaDon(S); assert.equal(S.ekran.tur, 'masa'); assert.ok(dosyaOku(JSON.stringify(S)).S);
+    S.ay += 12; assert.ok(K.ilerlenebilir(S));
+  }
+  assert.ok(kayip > 20 && kayip < 65, String(kayip));
+});
