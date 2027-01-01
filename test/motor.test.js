@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as M from '../oyun/js/motor.js';
-import { CIZGILER, OZEL, SAG, PARTI_OLAYLARI } from '../oyun/js/partiye.js';
+import { CIZGILER, PARTI_EK, OZEL, SAG, PARTI_OLAYLARI } from '../oyun/js/partiye.js';
 import { SIRA, HIZIPLER, PARTILER, OYNANIR, ISTEK, BAKANLIKLAR } from '../oyun/js/partiler.js';
 import { YASALAR, YASA } from '../oyun/js/yasalar.js';
 import { OLAYLAR } from '../oyun/js/olaylar.js';
@@ -183,7 +183,7 @@ test('yeni tarihî olaylar üç partide, iktidarda ve muhalefette metin ve seçe
     for (const id of YENI) {
       const o = OLAYLAR.find(x => x.id === id), yaz = x => typeof x === 'function' ? x(S) : x, yer = `${id} ${p} ${u}`;
       for (const m of [yaz(o.ad), yaz(o.metin)]) assert.ok(m && !/undefined|null|\[object/.test(m), `${yer}: ${m}`);
-      const l = M.secenekler(S, o); assert.ok(l.length >= 2 && l.length <= 5, yer); assert.ok(l.every(x => x.ad && x.sonuc), yer);
+      const l = M.secenekler(S, o); assert.ok(l.length >= 2 && l.length <= 6, yer); assert.ok(l.every(x => x.ad && x.sonuc), yer);
       for (let i = 0; i < l.length; i++) { const K = structuredClone(S); K.ekran = { tur: 'olay', id }; K.kaynak = 5; assert.ok(M.olaySec(K, i), yer); }
     }
   }
@@ -349,7 +349,7 @@ test('kalan dokuz tarihî olay üç partide, iktidarda ve muhalefette metin ve s
     for (const id of KALAN) {
       const o = OLAY[id], yaz = x => typeof x === 'function' ? x(S) : x, yer = `${id} ${p} ${u}`;
       for (const m of [yaz(o.ad), yaz(o.metin), yaz(o.ust)]) assert.ok(m && !/undefined|null|\[object|\u2014/.test(m), `${yer}: ${m}`);
-      const l = M.secenekler(S, o); assert.ok(l.length >= 2 && l.length <= 5, yer); assert.ok(l.every(x => x.ad && x.sonuc), yer);
+      const l = M.secenekler(S, o); assert.ok(l.length >= 2 && l.length <= 6, yer); assert.ok(l.every(x => x.ad && x.sonuc), yer);
       for (let i = 0; i < l.length; i++) { const K = structuredClone(S); K.ekran = { tur: 'olay', id }; K.kaynak = 5; assert.ok(M.olaySec(K, i), yer); }
     }
   }
@@ -610,6 +610,8 @@ test('Partiye özel içerik bütün partilerde tamdır ve karşılıksız değil
     for (const id in OZEL) { const t = id[0] === '@' ? KARTLAR.find(k => k.id === id.slice(1)) : OLAY[id]; assert.ok(t, id); const l = M.secenekler(S, t); assert.ok(OZEL[id][p], `${id} ${p}`); assert.equal(l.at(-1).ad, OZEL[id][p].ad); assert.equal(l.at(-1).ozel, p); hepsi.push(OZEL[id][p]); }
     assert.ok(PARTI_OLAYLARI.filter(o => o.p[0] === p).length >= 5);
   }
+  for (const id in PARTI_EK) { const t = id[0] === '@' ? KARTLAR.find(k => k.id === id.slice(1)) : OLAY[id]; assert.ok(t, id); for (const [l, x] of PARTI_EK[id]) { assert.ok(l.every(p => OYNANIR[p])); if (x.yer === 'i' || t.deste === 'dis') assert.ok(x.sonuc); else hepsi.push(x);
+    for (const p of l) { const S = M.yeniOyun(p, 'normal', 3); if (x.yer === 'i') S.hukumet = { tur: 'kurulu', ad: 'Deneme', uyeler: [p], basbakan: p, sadakat: {}, bakanlik: {}, protokol: [] }; assert.ok(M.secenekler(S, t).some(y => y.ad === x.ad && y.ozel === p), `${id} ${p}`); } } }
   for (const id in SAG) { assert.ok(OLAY[id], id); for (const x of SAG[id]) { assert.ok(x.yon[0] >= .4 || x.yon[1] >= .4, x.ad); hepsi.push(x); } }
   for (const o of PARTI_OLAYLARI) hepsi.push(...o.secenek);
   for (const x of hepsi) { assert.ok(x.ad && x.sonuc && !/—/.test(x.ad + x.sonuc)); for (const e of DEVLET) assert.ok(!(e in x.etki), `${x.ad}: ${e}`); }

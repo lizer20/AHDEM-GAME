@@ -114,7 +114,7 @@ export const KARTLAR = [
 { id: 'toplusozlesme', deste: 'hukumet', ad: 'Toplu sözleşme masası', simge: 'terazi', bekle: 7, metin: 'Kamu işçisinin sözleşmesi bitti. Sendika yüksek bir rakam yazdı, Maliye ise yazının altına soru işareti koydu.', secenek: [
   { ad: 'İstenen zammı ver', etki: { but: -.9, enf: .8, oy: { isci: 2 }, grup: { turkis: 12, tusiad: -8 } }, yon: [-.8, 0], sonuc: 'İmza töreninde alkış vardı, Maliye Bakanı yoktu.' },
   { ad: 'Ortada buluş', etki: { kay: -1, but: -.4, grup: { turkis: 5 } }, sonuc: 'Sabaha karşı el sıkışıldı, iki taraf da biraz kızgın.' },
-  { ad: 'Grevi ertele', etki: { ger: 4, dem: -4, oy: { isci: -1.5, tuccar: 1.3 }, grup: { disk: -12, tusiad: 9 } }, yon: [.8, .2], sonuc: 'Erteleme kararı Resmî Gazete\'de, tepkisi fabrika kapısında yayımlandı.' }] },
+  { ad: 'Grevi ertele', etki: { ger: 4, dem: -4, oy: { isci: -1.5, tuccar: 1.3 }, grup: { disk: -12, tusiad: 9 } }, yon: [.8, .2], sonuc: 'Erteleme kararı Resmî Gazete\'de, tepkisi fabrika kapısındaydı.' }] },
 { id: 'karaborsa', deste: 'hukumet', ad: 'Karaborsayla mücadele', simge: 'bavul', bekle: 7, kosul: S => S.enf > 22, metin: 'Tüp, yağ ve ampul tezgâh altında. Herkes kimin sakladığını biliyor ama kimse adını söylemiyor.', secenek: [
   { ad: 'Depoları bastır', etki: { enf: -.6, oy: { isci: 1.3, tuccar: -1.5 }, grup: { esnafk: -7 } }, yon: [-.5, .1], sonuc: 'Depolardan iki vapur dolusu mal çıktı. Gazeteciler önceden oradaydı.' },
   { ad: 'İthalatı aç, rafı doldur', etki: { dov: -170, enf: -1.3, oy: { memur: 1 } }, yon: [.5, 0], sonuc: 'Kuyruklar kısaldı, döviz defteri de.' },
@@ -126,7 +126,7 @@ export const KARTLAR = [
 { id: 'hastane', deste: 'hukumet', ad: 'Hastane kuyruğu', simge: 'el', bekle: 8, metin: 'Sigorta hastanesinin önünde sabah ezanında sıra var. Doktorlar az, ilaç pahalı.', secenek: [
   { ad: 'Yeni hastane ve sağlık ocağı', etki: { but: -.7, oy: { koylu: .8, isci: 1 } }, sonuc: 'Ocağın sobasını köylü yaktı, ilk muayene bedava oldu.' },
   { ad: 'İlaç fiyatlarını düşür', etki: { enf: -.3, oy: { memur: 1, tuccar: -.9 } }, yon: [-.5, 0], sonuc: 'Kutular ucuzladı, bazı kutular da bulunmaz oldu.' },
-  { ad: 'Bütün günlük çalışmayı zorunlu kıl', etki: { kay: -1, dem: 1, oy: { koylu: .5, memur: -1.1 } }, yon: [-.4, -.1], sonuc: 'Muayenehane tabelaları tek tek indi, homurtular kaldı.' }] },
+  { ad: 'Tam gün çalışmayı zorunlu kıl', etki: { kay: -1, dem: 1, oy: { koylu: .5, memur: -1.1 } }, yon: [-.4, -.1], sonuc: 'Muayenehane tabelaları tek tek indi, homurtular kaldı.' }] },
 /* ---- muhalefet ---- */
 { id: 'gensoru', deste: 'muhalefet', ad: 'Gensoru', simge: 'kursu', bekle: 8, kosul: S => hukumetVar(S), metin: S => `${S.hukumet.ad} ${iktidarSandalye(S)} vekile dayanıyor. Düşürmek için 226 oy bulmalısınız. Önerge reddedilirse grubunuz yıpranır.`, secenek: [
   { ad: 'Önergeyi ver, oylamaya git', etki: { kay: -1 }, sonuc: '', yap: (S, A) => A.oylamaBaslat(S, { tur: 'gensoru', sahibi: 'oyuncu', tutum: 'evet', hedef: 1 }) },

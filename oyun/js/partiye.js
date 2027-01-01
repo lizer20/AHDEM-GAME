@@ -17,7 +17,7 @@ export const CIZGILER = {
     s('Millî Görüş ve maneviyat', { oy: { koylu: 1.4, esnaf: .6, memur: -1.2 }, ord: -3 }, 'Salonda tekbir sesleri yükseldi.', [0, 1.4]),
     s('Ağır sanayi, adil bölüşüm', { oy: { isci: 1.5, esnaf: 1 } }, '"Montaj değil, motor" sözü tuttu.', [-.4, .7]),
     s('Anadolu sermayesinin sesi', { oy: { tuccar: 1.3, esnaf: 1.6, isci: -.7 }, grup: { tusiad: -7 } }, 'Kayseri ve Konya\'dan gelenler kartvizit dağıttı.', [.8, .7]),
-    s('Uzlaşan, sorumlu ortak', { oy: { memur: 1, koylu: -.7 }, ord: 3, il: { CHP: 4, AP: 4 } }, 'Büyük partiler rahatladı, gelenekçi kanat homurdandı.', [0, -.3])],
+    s('Uzlaşmaya açık, sorumlu parti', { oy: { memur: 1, koylu: -.7 }, ord: 3, il: { CHP: 4, AP: 4 } }, 'Büyük partiler rahatladı, gelenekçi kanat homurdandı.', [0, -.3])],
   DP: [
     s('1946 ruhu: söz milletindir', { oy: { koylu: 1.5, genc: -.5 }, dem: 1 }, 'Eski afişler sandıktan çıktı, kasaba meydanlarına yeniden asıldı.', [.6, .5]),
     s('İlkeli ve temiz sağ', { oy: { memur: 1.5, esnaf: .8 }, il: { AP: -6 } }, '"Biz neden ayrıldık?" sorusuna uzun bir cevap verdiniz. AP bundan hoşlanmadı.', [.4, .1]),
@@ -34,7 +34,7 @@ export const CIZGILER = {
     s('Dokuz Işık ve millî doktrin', { oy: { genc: 1.9, memur: -.8 }, mer: 3 }, 'Dokuz ilke tek tek açıklandı. Gençler metni ezberden okudu.', [.2, 1]),
     s('Tarım kentleri ve köylü kalkınması', { oy: { koylu: 1.7, tuccar: -.7 }, grup: { ziraat: 7 } }, 'Dağınık köyleri birleştiren bir plan, çizimleriyle birlikte dağıtıldı.', [-.5, .6]),
     s('Türk-İslam ülküsü', { oy: { esnaf: 1.4, koylu: 1, memur: -1 }, il: { MSP: -5 } }, 'Anadolu teşkilatı memnun kaldı, MSP kendi sokağında rakip gördü.', [.1, 1.5]),
-    s('Komünizme karşı sert muhalefet', { oy: { esnaf: 1.1, isci: -1.1 }, ger: 4, il: { AP: 5, CHP: -6 } }, 'Salon ayağa kalktı, ertesi gün sokakta gerginlik arttı.', [.8, .8]),
+    s('Komünizme karşı sert duruş', { oy: { esnaf: 1.1, isci: -1.1 }, ger: 4, il: { AP: 5, CHP: -6 } }, 'Salon ayağa kalktı, ertesi gün sokakta gerginlik arttı.', [.8, .8]),
     s('Devlet adamlığı ve sükûnet', { oy: { memur: 1.2, genc: -1 }, ger: -3, ord: 3, mer: -3 }, 'Ton yumuşadı. Gençlik kolları sessiz, Ankara ise ilgili.', [.3, .2])],
 };
 
@@ -55,7 +55,7 @@ export const OZEL = {
     CGP: s('Tasarruf planı yayımla', { oy: { memur: 1.2, esnaf: -.5 } }, 'Lambaları söndürmekle başlayan, vergilerle biten yirmi madde.', [.3, -.3]),
     MHP: s('Millî enerji kampanyası başlat', { oy: { genc: 1, esnaf: .6 }, abd: -2 }, 'Linyit torbasıyla kürsüye çıktınız.', [-.2, .6]) },
   hashas: {
-    CHP: s('Afyon köylüsüyle tarlaya in', { kay: -1, oy: { koylu: 1.6 }, abd: -5 }, 'Tarlada çekilen fotoğraf Washington\'da da basıldı.', [-.5, 0]),
+    CHP: s('"Ne ekeceğimize biz karar veririz" de', { oy: { koylu: 1, genc: .9, tuccar: -.6 }, abd: -6 }, 'Söz ertesi gün hem Afyon\'da hem Washington\'da manşetti.', [-.5, 0]),
     AP: s('"Yasağı biz koymadık" diye anlat', { oy: { koylu: .9 }, il: { CGP: -3 } }, 'Yasağın 12 Mart döneminde geldiğini tarih tarih saydınız.', [.2, .1]),
     MSP: s('"Helal kazanca yasak olmaz" de', { oy: { koylu: 1.3, memur: -.5 }, abd: -4 }, 'Söz cuma günü bütün Afyon\'da konuşuldu.', [0, .8]),
     DP: s('Ekicinin zararını sayıya dök', { oy: { koylu: 1.1 }, grup: { ziraat: 8 }, kay: -1 }, 'Yedi il, binlerce aile, tek bir tablo.', [0, .3]),
@@ -310,7 +310,7 @@ export const SAG = {
   bir_mayis_77: [mu(s('Toplantı ve yürüyüşlere sıkı düzen iste', { oy: { esnaf: 1, isci: -1.2, genc: -.6 }, ord: 3, dem: -2 }, 'Önerge hazırlandı, yas sürerken okunması tepki çekti.', [.6, .7]))],
   mc_guvenoyu: [mu(s('"Sağın birliği hayırlıdır" de', { oy: { esnaf: .9, koylu: .6, isci: -.9 }, il: { AP: 6, MHP: 5, CHP: -6 } }, 'Cephe kulisinde size de bir sandalye çekildi.', [.5, 1]))],
   ambargo: [mu(s('"Kendi silahımızı kendimiz yapalım" de', { oy: { esnaf: .9, genc: .7 }, ord: 3, abd: -3 }, 'Kırıkkale\'den gelen ustabaşı ön sırada oturdu.', [.1, 1]))],
-  hora: [s('"Ege\'de geri adım yok" mitingi yap', { kay: -1, oy: { genc: .9, koylu: .8 }, yun: -7, ord: 2 }, 'Meydanda bayrak satan çocuk öğlene kadar stoğu bitirdi.', [.2, 1.1])],
+  hora: [s('"Ege\'de geri adım yok" mitingi yap', { kay: -1, oy: { genc: .9, koylu: .8 }, yun: 7, ord: 2 }, 'Meydanda bayrak satan çocuk öğlene kadar stoğu bitirdi.', [.2, 1.1])],
   helsinki: [s('"Ahlakımızı Helsinki belirlemez" de', { aet: -5, oy: { koylu: .8, esnaf: .5, memur: -.9 } }, 'Metni okuyan azdı, sözünüzü duyan çoktu.', [0, 1.2])],
   kiev: [s('Komünizm tehlikesine dikkat çek', { ssc: -6, abd: 3, oy: { esnaf: .8, genc: -.5 }, ger: 1 }, 'Gemi Boğaz\'dan geçti, konuşmanız bir hafta gündemde kaldı.', [.4, 1])],
   yumurtalik: [s('"Sanatçı da olsa kanun aynıdır" de', { oy: { koylu: .8, esnaf: .7, genc: -1 }, ord: 1 }, 'Davaya dair tek söz etmediniz, yalnızca kanunu hatırlattınız.', [.3, .7])],
@@ -319,4 +319,36 @@ export const SAG = {
   zamlar: [mu(s('Zarar eden KİT\'lerin satılmasını iste', { oy: { tuccar: 1.5, isci: -1.1 } }, 'Sanayiciler notlarınızı istedi, sendikalar adresinizi.', [1.5, .1]))],
   memur_zammi: [mu(s('"Önce devlet küçülsün" de', { oy: { tuccar: 1.2, esnaf: .7, memur: -1.5 } }, 'Çarşı başını salladı, daireler çayı kesti.', [1.3, .2]))],
   lockheed: [s('"Ordumuza söz ettirmem" de', { ord: 4, oy: { esnaf: .6, genc: -.6 }, dem: -1 }, 'Karargâhtan teşekkür geldi, gazeteciler ise belgeleri sormayı sürdürdü.', [.4, .8])],
+};
+
+// Ortak seçenekler bir partinin dönemdeki görüşünü karşılamıyorsa eklenen söz: [partiler, seçenek]. '@' ile başlayanlar karttır.
+export const PARTI_EK = {
+  bir_mayis_77: [[['CHP', 'DP', 'CGP'], mu(s('Faillerin bulunmasını iste', { dem: 2, ord: -3, kay: -1, oy: { isci: .8, memur: .6 } }, 'Binalardan kimin ateş ettiği sorusu Meclis tutanağına geçti. Cevap gelmedi.'))]],
+  abd_savunma: [
+    [['AP', 'DP', 'CGP'], mu(s('Anlaşmayı ittifak adına destekle', { abd: 4, ord: 2, oy: { tuccar: .7, genc: -1, isci: -.4 } }, 'Büyükelçilik memnun oldu, gençler hükûmetten farkınızı sordu.', [.5, 0]))],
+    [['MHP'], mu(s('"Ordumuz silahsız kalamaz" de', { ord: 4, ssc: -3, oy: { esnaf: .6, genc: -.8 } }, 'Karargâh memnun kaldı, gençlik kollarından "bağımsızlık nerede?" sesi geldi.', [.4, .6]))],
+    [['MSP'], mu(s('"Silahı kendimiz yapalım, üsse gerek kalmasın" de', { abd: -5, ord: -2, oy: { esnaf: .9, koylu: .6, tuccar: -.5 } }, 'Ağır sanayi haritasına bir de silah fabrikası çizildi.', [-.2, .9]))]],
+  aym_af: [[['AP', 'DP', 'CGP'], mu(s('"Mahkeme kararı uygulanır" de', { dem: 2, mer: -3, oy: { memur: .8, koylu: -.4 } }, 'Hukukçular sözünüzü yerinde buldu, taşra teşkilatı daha sert bir cümle bekliyordu.'))]],
+  cgp_koprucu: [[['CGP'], s('Tarafını açıkla: CHP\'ye yakınız', { il: { CHP: 8, AP: -8 }, oy: { memur: .7, esnaf: -.7 }, mer: -2 }, 'Eski yol arkadaşları sevindi, grubunuzun yarısı salondan erken çıktı.', [-.4, -.3])]],
+  taksim_mektup: [[['CGP', 'DP'], mu(s('Mitingin korunmasını hükûmetten iste', { ger: -1, dem: 1, mer: -2, oy: { memur: .6 } }, 'Güvenliğin devletin borcu olduğunu söylediniz. İçişleri cevabı kısa tuttu.'))]],
+  bir_mayis_76: [[['CGP', 'DP'], mu(s('"Bayram haktır, düzen şarttır" de', { dem: 2, mer: -2, oy: { memur: .8, isci: .5, esnaf: -.4 } }, 'Meydandakiler de çarşıdakiler de yarım alkışladı.'))]],
+  islam_konf: [
+    [['CHP', 'CGP'], ik(s('Ev sahipliği yap, laiklik sınırını çiz', { ord: 3, dovA: -2, oy: { memur: .8, koylu: -.6 } }, 'Konuklar ağırlandı, üyelik sorusu nazikçe cevapsız bırakıldı.', [0, -.7]))],
+    [['MSP'], mu(s('"İslam ülkeleriyle tam birlik" iste', { oy: { koylu: .9, esnaf: .7, memur: -1 }, ord: -4, aet: -3, mer: 3 }, 'Salon tekbirle karşıladı, karargâh sözünüzü dosyaya koydu.', [0, 1.3]))]],
+  kosigin: [
+    [['AP'], mu(s('"İskenderun\'un temelini biz attık" de', { oy: { isci: .8, tuccar: .6 }, il: { CHP: -3 }, abd: -1, mer: -2 }, 'Tesisi sahiplendiniz. Grubunuzda Sovyet kredisinin hatırlatılmasından hoşlanmayanlar oldu.', [.3, 0]))],
+    [['CGP', 'DP'], mu(s('"Ticaret olur, ittifak değişmez" de', { abd: 2, kay: -1, oy: { memur: .7, genc: -.4 } }, 'Dış politika yazarları ölçülü buldu. Manşet olmadı.', [.3, -.1]))]],
+  keban: [[['AP'], s('"Bu barajın temelini biz attık" de', { oy: { koylu: .8, tuccar: .6, memur: -.4 }, il: { CHP: -4 }, ger: 1 }, 'Temel atma gününün fotoğrafını gösterdiniz. Rakipleriniz açılışın siyasete alet edildiğini söyledi.', [.5, 0])]],
+  dgm: [[['DP', 'CGP'], s('Mahkeme kurulsun, güvenceleri artsın de', { dem: 1, kay: -1, oy: { memur: .8, esnaf: .4, isci: -.6 } }, 'Hukukçular önerinizi inceledi. Sendikalar da asayiş isteyenler de yeterli bulmadı.', [.2, .1])]],
+  helsinki: [[['MHP'], s('"Esir Türklerin hakkı da sorulsun" de', { ssc: -6, aet: -2, oy: { genc: .9, koylu: .4, memur: -.5 } }, 'Moskova rahatsız oldu, göçmen dernekleri teşekkür telgrafı çekti.', [0, .9])]],
+  ordu_uyarisi: [[['MHP'], mu(s('Sıkıyönetimin genişletilmesini iste', { ord: 5, dem: -4, ger: -2, oy: { esnaf: .9, genc: -1, memur: -.5 } }, 'Karargâh sözünüzü not etti. Hukukçular "Meclis kendi elini bağlıyor" dedi.', [.5, .6]))]],
+  yetmis_cent: [[['MSP'], ik(s('İslam ülkelerinden faizsiz kredi ara', { dov: 180, dovA: -6, abd: -4, aet: -3, kay: -2, huk: -.5 }, 'Riyad\'dan söz geldi, ama para söz kadar hızlı gelmedi.', [-.1, .8]))]],
+  '@sovyet': [[['MHP', 'AP'], s('Teklifi geri çevir', { ssc: -8, abd: 3, buy: -.4, oy: { esnaf: .5, isci: -.7 } }, 'Dosya kuzeye geri gitti. Fındık üreticisi yeni alıcı aramaya başladı.', [.4, .6])]],
+  '@kursu': [
+    [['MHP'], s('Komünizm tehlikesini anlat', { oy: { esnaf: .9, koylu: .7, genc: -.8, isci: -.6 }, ger: 2, ssc: -3, il: { CHP: -4 } }, 'Kendi sıralarınız ayağa kalktı, karşı sıralardan kapak sesleri yükseldi.', [.4, .9])],
+    [['MSP'], s('Maneviyatı ve ağır sanayiyi anlat', { oy: { koylu: .9, esnaf: .9, memur: -.9, tuccar: -.5 } }, '"Önce ahlak, sonra fabrika" sözünüz tutanağa geçti. Basın locasında gülümseyen de oldu.', [-.1, .9])]],
+  '@golge': [[['MSP'], s('Ağır sanayi programı', { kay: -1, oy: { isci: 1.1, esnaf: .9, tuccar: -.9 }, grup: { tusiad: -6 } }, 'Motor ve takım tezgâhı çizimleri dağıtıldı. Parasının nereden geleceği soruldu.', [-.3, .6])]],
+  '@arastirma': [[['MHP', 'CGP'], s('Silahlı örgütler dosyası', { kay: -1, ord: 2, ger: 2, oy: { esnaf: .9, genc: -.9 }, il: { CHP: -4 } }, 'Komisyon kuruldu. İlk oturumda iki taraf birbirini suçladı.', [.4, .6])]],
+  '@m_kibris': [[['MHP', 'MSP'], s('"Kıbrıs\'ta geri adım olmaz" de', { yun: 4, abd: -2, aet: -2, oy: { genc: .8, koylu: .7, memur: -.7 } }, 'Meydan alkışladı. Dışişleri, sözlerinizin masayı zorlaştırdığını fısıldadı.', [.1, .9])]],
+  '@m_abd': [[['AP', 'DP', 'CGP'], s('Batı ittifakını kürsüden savun', { abd: 3, ger: 1, oy: { tuccar: .6, koylu: .4, genc: -1 } }, 'Sözünüz Washington\'da not edildi, üniversite kapılarında protesto edildi.', [.4, .1])]],
 };

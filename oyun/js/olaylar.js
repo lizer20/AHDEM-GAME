@@ -76,7 +76,7 @@ export const OLAYLAR = [
   secenek: [
     { ad: 'Birlik çağrısı yap', etki: { ger: -4, ord: 5, il: { CHP: 3, AP: 3, CGP: 4 } }, sonuc: 'Bir günlüğüne de olsa Meclis tek ses oldu.' },
     { ad: 'Demokrasiye geçişteki rolünü an', etki: { dem: 3, oy: { memur: 1 } }, sonuc: 'Konuşmanız radyodan bütün yurda ulaştı.' },
-    { ad: 'Sessizce saygını sun', etki: { ord: 2, kay: 1 }, sonuc: 'Kortejde en arkada yürüdünüz. Gören gördü.' }] },
+    { ad: 'Sessizce saygını sun', etki: { ord: 2, kay: 1 }, sonuc: S => S.parti === 'CHP' ? 'Kortejde ailenin arkasında yürüdünüz, tek söz söylemediniz. Eski partililer bunu unutmadı.' : 'Kortejde en arkada yürüdünüz. Gören gördü.' }] },
 /* ---- 1974 ---- */
 { id: 'zamlar', ay: 5, pencere: 2, simge: 'para', ust: 'ZAM YAĞMURU', ad: 'KİT ürünlerine zam kapıda',
   metin: 'Şekerden çimentoya, kâğıttan demire devlet fabrikaları zararına satış yapıyor. Maliye "ya zam ya para basmak" diyor. Çarşı pazar diken üstünde.',
@@ -103,7 +103,7 @@ export const OLAYLAR = [
     { ad: 'Millî davada hükûmetin yanındayız', etki: { ord: 3, ger: -2, il: { CHP: 3, AP: 3 } }, sonuc: 'Dış meselede tek cephe görüntüsü verildi.' },
     { ad: 'Hükûmeti geç kalmakla suçla', etki: { yun: 3, oy: { koylu: .6, genc: .6 } }, sonuc: 'Kürsü sert, manşet büyüktü.' }] },
 { id: 'af_catlagi', ay: 7, pencere: 2, simge: 'terazi', kosul: S => hukumetVar(S) && !S.yasalar.af, ust: 'KİM AFFEDİLECEK?', ad: S => ['CHP', 'MSP'].every(p => S.hukumet.uyeler.includes(p)) ? 'Genel afta ortaklık çatladı' : 'Genel af Meclisi böldü',
-  metin: S => `Cumhuriyet'in 50. yılı için dar kapsamlı bir af Meclisten geçti. Düşünce suçları sayılan 141 ve 142. maddelerden hüküm giyenler kapsam dışında kaldı. ${['CHP', 'MSP'].every(p => S.hukumet.uyeler.includes(p)) ? 'MSP\'den bir grup vekil bu maddelerde ortağı CHP\'den ayrı davrandı. Koalisyonda güven sorunu konuşuluyor.' : 'Sağ oylar kapsamı daralttı, sol ise "yarım af" diyor.'} Şimdi gözler Anayasa Mahkemesi'nde.`,
+  metin: S => `Cumhuriyet'in 50. yılı için dar kapsamlı bir af Meclisten geçti. Düşünce suçları sayılan 141 ve 142. maddelerden hüküm giyenler kapsam dışında kaldı. ${['CHP', 'MSP'].every(p => S.hukumet.uyeler.includes(p)) ? (S.parti === 'CHP' ? 'Ortağınız MSP\'den bir grup vekil bu maddelerde sizden ayrı oy kullandı.' : S.parti === 'MSP' ? 'Sizin sıralarınızdan bir grup vekil bu maddelerde ortağınız CHP\'den ayrı oy kullandı.' : 'MSP\'den bir grup vekil bu maddelerde ortağı CHP\'den ayrı davrandı.') + ' Koalisyonda güven sorunu konuşuluyor.' : 'Sağ oylar kapsamı daralttı, sol ise "yarım af" diyor.'} Şimdi gözler Anayasa Mahkemesi'nde.`,
   gidis: { ger: -1, dem: 1 },
   iktidar: [
     { ad: 'Affın genişletilmesini savun', etki: { dem: 4, ord: -6, ger: 1, oy: { genc: 1.4, esnaf: -.7 } }, yon: [-.6, -.6], sonuc: 'Cezaevi kapılarında bekleyen aileler sizi alkışladı. Kışlada ve muhafazakâr sıralarda yüzler asıldı.' },
@@ -453,7 +453,7 @@ export const OLAYLAR = [
   secenek: [
     { ad: 'Düzen değişecek', etki: { oy: { isci: 2.2, genc: 1.6, koylu: .8, tuccar: -2 }, ger: 2 }, yon: [-1.2, -.3], sonuc: 'Afişler bir gecede bütün gecekonduları sardı.' },
     { ad: 'Huzur ve istikrar', etki: { oy: { esnaf: 2, memur: 1, koylu: 1.2, genc: -.8 }, ger: -2 }, yon: [.8, .3], sonuc: 'Kasaba meydanları sakin ama kalabalıktı.' },
-    { ad: 'Önce ahlâk ve maneviyat', etki: { oy: { koylu: 1.9, esnaf: 1.1, memur: -1.2, genc: -1.2 } }, yon: [0, 1.3], sonuc: 'Cuma çıkışlarında bildiriler elden ele dolaştı.' },
+    { ad: 'Önce ahlak ve maneviyat', etki: { oy: { koylu: 1.9, esnaf: 1.1, memur: -1.2, genc: -1.2 } }, yon: [0, 1.3], sonuc: 'Cuma çıkışlarında bildiriler elden ele dolaştı.' },
     { ad: 'Köprü, baraj, fabrika', etki: { oy: { koylu: 1.1, isci: 1, tuccar: 1.4 } }, yon: [.4, .3], sonuc: 'Her ile bir temel sözü verdiniz, hesabı seçimden sonraya kaldı.' }] },
 { id: 'bir_mayis_77', ay: 43, pencere: 0, simge: 'kurdele', ust: 'TAKSİM\'DE KANLI 1 MAYIS', ad: 'Bayram faciaya döndü',
   metin: '1 Mayıs için Taksim\'de toplanan yüz binlerce kişinin üzerine çevredeki binalardan ateş açıldı. Panikte Kazancı Yokuşu\'na sıkışanlar oldu. Otuzdan fazla ölü var. Ateş edenler bulunamadı.',
@@ -477,7 +477,7 @@ export const OLAYLAR = [
     return `${ilk} ${S.parti === 'CHP' ? 'Meydan sizi bekliyor.' : 'Ecevit mitingi iptal etmeyeceğini söylüyor.'}`; },
   iktidar: S => S.parti === 'CHP' ? [
     { ad: 'Meydana çık', etki: { ger: 5, oy: { isci: 1.2, genc: 1, memur: .8 } }, sonuc: 'Taksim doldu taştı. Kurşun sesi duyulmadı.' },
-    { ad: 'Güvenliği artırt, konuşmayı kısa tut', etki: { but: -.2, ger: -1, kay: -1, oy: { memur: .4 } }, sonuc: 'Meydan doldu, siz erken indiniz. Olay çıkmadı.' },
+    { ad: 'Güvenliği artır, konuşmayı kısa tut', etki: { but: -.2, ger: -1, kay: -1, oy: { memur: .4 } }, sonuc: 'Meydan doldu, siz erken indiniz. Olay çıkmadı.' },
     { ad: 'Mitingi iptal et', etki: { ger: -5, mer: -7, oy: { isci: -1.2, genc: -1.2 } }, sonuc: 'Tehlikeden uzak durdunuz. Meydana gelenler boş kürsüyle döndü.' }] : [
     { ad: 'Meydan için her önlemi al', etki: { but: -.3, ger: -3, mer: -3, il: { CHP: 7 } }, sonuc: 'Miting olaysız geçti. Kendi tabanınız "rakibin mitingini korudunuz" diye söylendi.' },
     { ad: 'Mitingin ertelenmesini iste', etki: { ger: -1, il: { CHP: -6 }, oy: { esnaf: .8, memur: -.7 } }, sonuc: 'Ecevit geri adım atmadı. Sözünüz "engelleme" diye yazıldı, ihtiyat diyen de oldu.' }],
@@ -811,7 +811,7 @@ export const OLAYLAR = [
   metin: S => `Kasada ${Math.round(S.dov)} milyon dolar var ve vadesi gelen taksit bunun önemli bir kısmı. Avrupalı bankalar bu defa ertelemeye yanaşmıyor.`,
   iktidar: [
     { ad: 'Taksiti öde', etki: { dov: -170, aet: 3, abd: 2 }, sonuc: 'İtibar kurtuldu. İlaç ithalatı bir ay bekleyecek.' },
-    { ad: 'Yeni borçla kapat', etki: { dov: 60, dovA: -14, kay: -1 }, sonuc: 'Borç borçla yıkandı, çekti.' },
+    { ad: 'Yeni borçla kapat', etki: { dov: 60, dovA: -14, kay: -1 }, sonuc: 'Bu ayın taksiti ödendi, gelecek yılınki büyüdü.' },
     { ad: 'Ödemeyi durdur', etki: { aet: -8, abd: -6, dovA: -8, huk: .4 }, yon: [-.7, .2], sonuc: 'Alkışlayan çok, kredi veren yok.' }],
   gidis: { dov: -110 },
   muhalefet: [

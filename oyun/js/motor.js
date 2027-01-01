@@ -1,6 +1,6 @@
 // Oyun kuralları. Arayüzden tamamen bağımsızdır; Node ile test edilir.
 import { suruyor as adaSuruyor } from './kibris.js';
-import { OZEL, SAG, PARTI_OLAYLARI } from './partiye.js';
+import { PARTI_EK, OZEL, SAG, PARTI_OLAYLARI } from './partiye.js';
 import { PARTILER, SIRA, HIZIPLER, AI_BLOKLARI, OYNANIR, KESIMLER, YAKINLIK, BAKANLIKLAR, ISTEK, ILISKILER, DANISMANLAR, KURULACAK } from './partiler.js';
 import { YASALAR, YASA } from './yasalar.js';
 import { OLAYLAR, OLAY } from './olaylar.js';
@@ -780,6 +780,7 @@ export function secenekler(S, tanim) {
   let l = cagir(tanim.secenek, S);
   if (!l) l = cagir(iktidarda(S) ? tanim.iktidar : tanim.muhalefet, S);
   const sag = !tanim.deste && SAG[tanim.id]; if (sag) l = [...l, ...sag.filter(x => !x.yer || (x.yer === 'i') === iktidarda(S))];
+  const ek = PARTI_EK[(tanim.deste ? '@' : '') + tanim.id]; if (ek) l = [...l, ...ek.filter(([p, x]) => p.includes(S.parti) && (!x.yer || (x.yer === 'i') === iktidarda(S))).map(([, x]) => ({ ...x, ozel: S.parti }))];
   const ozel = OZEL[(tanim.deste ? '@' : '') + tanim.id]?.[S.parti]; if (ozel) l = [...l, { ...ozel, ozel: S.parti }];
   return l.filter(x => (!x.p || x.p.includes(S.parti)) && (!x.goster || x.goster(S))).map(x => ({ ...x, not: cagir(x.not, S), engel: (x.kosul && !x.kosul(S) ? x.engel || 'Koşullar uygun değil.' : null) || (x.etki?.kay < 0 && S.kaynak < -x.etki.kay ? `En az ${-x.etki.kay} siyasi güç gerekir.` : null) }));
 }
