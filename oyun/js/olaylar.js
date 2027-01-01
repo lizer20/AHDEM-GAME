@@ -816,6 +816,70 @@ export const OLAYLAR = [
   muhalefet: [
     { ad: 'Borç defterini açıkla', etki: { oy: { memur: 1, tuccar: .6 }, huk: -.4 }, sonuc: 'Rakamlar tahtaya sığmadı.' },
     { ad: 'Yapıcı ol, yol göster', etki: { kay: 1, aet: 1 }, sonuc: 'Bankacılar partinizi arayıp bilgi aldı.' }] },
+{ id: 'dolmuscu', genel: 1, tekrar: 20, simge: 'bavul', ust: 'DOLMUŞLAR KONTAK KAPATTI', ad: 'Kent işine yürüyerek gitti',
+  metin: 'Lastik ve yakıt pahalanınca dolmuşçular bir günlüğüne çalışmama kararı aldı. Duraklar dolu, yollar boş. Dernek başkanı bütün partilere aynı mektubu yolladı.',
+  secenek: [
+    { ad: 'Dolmuşçunun yanına git', etki: { kay: -1, oy: { esnaf: 1.5 }, grup: { esnafk: 8 } }, sonuc: 'Ön koltukta bir tur attınız, para üstünü siz uzattınız.' },
+    { ad: 'Durakta bekleyenlerle yürü', etki: { oy: { isci: .9, memur: .6, esnaf: -.6 } }, sonuc: 'Altı kilometre yürüdünüz. Fotoğrafçı ikinci kilometrede bıraktı.' },
+    { ad: 'Toplu taşıma önerisi hazırlat', etki: { kay: -1, dem: 1, oy: { genc: .8 } }, yon: [-.4, -.2], sonuc: 'Dosyada bir metro haritası vardı. Bakanlar gülümsedi.' }] },
+{ id: 'sel', genel: 1, tekrar: 24, simge: 'gemi', kosul: S => [5, 6, 7, 8].includes(tarih(S.ay).ay), ust: 'DERE YATAĞINDAN ÇIKTI', ad: 'Karadeniz\'de sel',
+  metin: 'Gece başlayan yağmur sabaha köprüleri götürdü. Fındık bahçeleri su altında, birkaç köye yalnızca denizden ulaşılabiliyor.',
+  iktidar: [
+    { ad: 'Askerî birlik ve çadır gönder', etki: { but: -.3, ord: 2, oy: { koylu: 1.1 } }, sonuc: 'İlk ekmek helikopterle geldi.' },
+    { ad: 'Çiftçi borçlarını ertele', etki: { but: -.5, oy: { koylu: 1.5 }, grup: { ziraat: 9 } }, sonuc: 'Banka memuru defteri kapattı, köylü bir nefes aldı.' },
+    { ad: 'Yerinde inceleme heyeti yolla', etki: { kay: 1, oy: { koylu: -.9 } }, sonuc: 'Heyet geldi, ölçtü, döndü. Su hâlâ çekilmemişti.' }],
+  gidis: { but: -.3 },
+  muhalefet: [
+    { ad: 'Bölgeye git, yardım topla', etki: { kay: -1, oy: { koylu: 1.3 } }, sonuc: 'Çamurlu çizmelerle çekilen fotoğraf bu defa poz değildi.' },
+    { ad: 'Köprülerin hesabını sor', etki: { huk: -.5, oy: { memur: .7 } }, sonuc: 'Yıkılan üç köprünün müteahhidi aynı çıktı.' }] },
+{ id: 'sansur', genel: 1, tekrar: 24, simge: 'plak', ust: 'MAKASLANAN FİLM', ad: 'Bir film sansür kurulunda kaldı',
+  metin: 'Köyden kente göçü anlatan bir film gösterime çıkamadı. Yönetmen kesilen sahneleri gazetecilere anlattı, sinema kapısında kuyruk yine de oluştu.',
+  secenek: [
+    { ad: 'Sansürün kalkmasını savun', etki: { dem: 3, oy: { genc: 1.1, memur: .6, koylu: -.5 } }, yon: [-.3, -.8], sonuc: 'Yönetmen galaya çağırdı. Film eksik, salon tamdı.' },
+    { ad: 'Aile değerlerini hatırlat', etki: { dem: -1, oy: { koylu: .9, esnaf: .7, genc: -.8 } }, yon: [.1, .9], sonuc: 'Film afişinin yanına sizin sözünüz de asıldı.' },
+    { ad: 'Filmi izleyip yorum yapma', etki: { kay: 1 }, sonuc: 'Çıkışta "çok uzundu" dediniz. O da manşet oldu.' }] },
+{ id: 'radyo_sarki', genel: 1, tekrar: 24, simge: 'plak', ust: 'RADYO ÇALMIYOR, MİNİBÜS ÇALIYOR', ad: 'Yasaklı şarkı dillerde',
+  metin: 'Denetimden geçmeyen bir plak yüz binler sattı. Aydınlar "yozlaşma" diyor, gecekondu mahallesi sözleri ezbere biliyor. Gazeteciler sizin de fikrinizi soruyor.',
+  secenek: [
+    { ad: '"Halk ne dinliyorsa değerlidir" de', etki: { oy: { isci: 1.2, memur: -.7 } }, yon: [0, .2], sonuc: 'Ertesi gün minibüsün camına fotoğrafınız yapıştırıldı.' },
+    { ad: 'Halk müziğine destek iste', etki: { kay: -1, oy: { koylu: 1, memur: .6 } }, sonuc: 'Derleme ekibi üç köyde yedi türkü buldu.' },
+    { ad: 'Şarkıyı kendin mırıldan', etki: { kay: 1, oy: { genc: .6 }, mer: -2 }, sonuc: 'Sesiniz kötü çıktı, haber iyi.' }] },
+{ id: 'ekmek_gram', genel: 1, tekrar: 16, simge: 'bugday', kosul: S => S.enf > 16, ust: 'EKMEK KÜÇÜLDÜ', ad: 'Fiyat aynı, gramaj eksik',
+  metin: 'Fırıncılar un fiyatına dayanamadıklarını söyleyip ekmeğin gramajını düşürdü. Ev kadınları ekmeği teraziye koyup gazeteye götürdü.',
+  secenek: [
+    { ad: 'Teraziyi kürsüye taşı', etki: { kay: -1, oy: { isci: 1.3, memur: .8, esnaf: -.9 } }, sonuc: 'Kırk gram eksik çıktı. Meclis tutanağına geçti.' },
+    { ad: 'Fırıncının hesabını da anlat', etki: { oy: { esnaf: 1.4, isci: -.6 } }, yon: [.4, .1], sonuc: 'Un, odun, yevmiye: kalem kalem okudunuz.' },
+    { ad: 'İki tarafı aynı sofraya çağır', etki: { ger: -2, kay: -1, mer: 1 }, sonuc: 'Masaya gelen ekmek nedense tam gramajdı.' }] },
+{ id: 'cay_kuyrugu', genel: 1, tekrar: 24, simge: 'bugday', kosul: S => [4, 5, 6, 7, 8].includes(tarih(S.ay).ay), ust: 'ÇAY DALINDA KARARIYOR', ad: 'Rize\'de alım yerinde kuyruk',
+  metin: 'Fabrikalar yetişemiyor, toplanan yaş çay çuvalda bekliyor. Üretici "ya alın ya parasını verin" diyerek yolu kapattı.',
+  secenek: [
+    { ad: 'Kuyruktakilerle sabahla', etki: { kay: -1, oy: { koylu: 1.3 } }, sonuc: 'Sabaha kadar çay konuşuldu, çay içildi.' },
+    { ad: 'Kooperatif fabrikası öner', etki: { oy: { koylu: .7, tuccar: -.8 }, grup: { ziraat: 9 } }, yon: [-.6, 0], sonuc: 'İlk ortaklık defteri o gün açıldı.' },
+    { ad: 'Yolun açılmasını iste', etki: { ger: -2, ord: 2, oy: { koylu: -1, tuccar: .7 } }, sonuc: 'Yol açıldı. Çay yine çuvalda.' }] },
+{ id: 'cezaevi', genel: 1, tekrar: 24, simge: 'yasa', ust: 'KOĞUŞTAN DUMAN YÜKSELDİ', ad: 'Cezaevinde isyan',
+  metin: 'Kalabalık koğuşlarda yataklar ateşe verildi. Mahkûmlar doktor ve görüş hakkı istiyor, aileler kapıda bekliyor.',
+  secenek: [
+    { ad: 'Koşulların düzelmesini iste', etki: { dem: 3, ord: -2, oy: { genc: .8 } }, yon: [-.5, -.5], sonuc: 'Heyetinizin raporu iki sayfaydı, ikisi de rutubetten söz ediyordu.' },
+    { ad: 'Düzenin sağlanmasını savun', etki: { ger: -3, dem: -2, ord: 3 }, yon: [.4, .5], sonuc: 'Koğuşlar dağıtıldı, talepler dosyaya kaldırıldı.' },
+    { ad: 'Kapıdaki ailelerle konuş', etki: { kay: -1, dem: 1, oy: { koylu: .7, isci: .6 } }, sonuc: 'Her biri bir isim söyledi. Not defteriniz doldu.' }] },
+{ id: 'kan_davasi', genel: 1, tekrar: 26, simge: 'el', ust: 'OTUZ YILLIK KAN DAVASI', ad: 'İki köy barışmak istiyor',
+  metin: 'Nedenini kimsenin tam hatırlamadığı bir kavga yüzünden iki köy birbirinin yolunu kullanmıyor. Yaşlılar hakem olarak sizi istedi.',
+  secenek: [
+    { ad: 'Git, sofrayı sen kur', etki: { kay: -2, ger: -2, oy: { koylu: 1.9 } }, sonuc: 'Kazanlar kuruldu, iki muhtar aynı tabağa kaşık salladı.' },
+    { ad: 'Yerel vekili gönder', etki: { mer: 3, oy: { koylu: .7 } }, sonuc: 'Vekil barıştırdı, hemşehrilik kazandırdı.' },
+    { ad: '"Bu işe savcı bakar" de', etki: { dem: 1, kay: 1, oy: { koylu: -.6, memur: .6 } }, sonuc: 'Hukuken haklıydınız. Sofra kurulmadı.' }] },
+{ id: 'cocuk_mektubu', genel: 1, tekrar: 30, simge: 'gazete', ust: 'İLKOKUL ÜÇÜNCÜ SINIFTAN', ad: 'Genel merkeze bir çocuk mektubu',
+  metin: '"Sayın amca, okulumuzun sobası tütüyor, top da yok. Babam size oy vermemiş ama ben büyüyünce veririm." Mektup gazetelerin eline de geçti.',
+  secenek: [
+    { ad: 'Soba ve top gönder', etki: { kay: -1, oy: { koylu: .9, memur: .6 } }, sonuc: 'Topun üstüne imzanızı istediler.' },
+    { ad: 'Mektubu Meclis\'te oku', etki: { huk: -.3, oy: { memur: 1.1 }, grup: { tobder: 7 } }, sonuc: 'Salon bir an sustu, sonra herkes birbirini suçladı.' },
+    { ad: 'El yazınla cevap yaz', etki: { mer: 2, oy: { genc: .6 } }, sonuc: 'Mektubunuz sınıfın duvarına asıldı.' }] },
+{ id: 'kiyi_arsasi', genel: 1, tekrar: 24, simge: 'ev', ust: 'PLAJA DUVAR ÖRÜLDÜ', ad: 'Kıyılar kimin?',
+  metin: 'Ege\'de bir koy otel yapılmak üzere çevrildi. Balıkçı teknesini çekecek yer bulamıyor, ilçe ise gelecek turistin hesabını yapıyor.',
+  secenek: [
+    { ad: 'Kıyılar halkındır de', etki: { oy: { genc: 1, memur: .8, tuccar: -1.1 } }, yon: [-.8, -.1], sonuc: 'Duvarın önünde yüzme yarışı düzenlendi.' },
+    { ad: 'Turizm yatırımını savun', etki: { oy: { tuccar: 1.5, esnaf: .8, genc: -.7 } }, yon: [.7, -.2], sonuc: 'Otelin maketi gösterildi. Havuzu denizden büyüktü.' },
+    { ad: 'Balıkçıya iskele sözü al', etki: { kay: -1, oy: { esnaf: .7, koylu: .7 } }, sonuc: 'Otel sahibi iskeleyi yaptı, adını da üstüne yazdı.' }] },
 { id: 'radyo_oyunu', genel: 1, tekrar: 20, simge: 'televizyon', ust: 'TAKLİDİNİZİ YAPTILAR', ad: 'Kabarede başrol sizin',
   metin: 'Bir tiyatro topluluğu sizi sahneye taşıdı. Salon her gece dolu. Yürüyüşünüz, gözlüğünüz, en sevdiğiniz kelime: hepsi var.',
   secenek: [

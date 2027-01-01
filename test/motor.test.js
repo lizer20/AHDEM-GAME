@@ -583,3 +583,10 @@ test('Ekonomi hükûmet partilerinden oy götürür: yüksek enflasyon ve ortakl
   const iyi = fark(15), kotu = fark(50), d = p => kotu[p] - iyi[p]; console.log('ekonomi farkı', d('CHP').toFixed(2), d('MSP').toFixed(2), d('CGP').toFixed(2));
   assert.ok(d('MSP') < -.1 && d('CHP') < d('MSP') && d('CGP') < 0 && d('CGP') > d('MSP'));
 });
+
+test('Yan olaylar oyundan oyuna değişir, ana olaylar hep gelir', () => {
+  const ANA = ['petrol_krizi', 'yerel_secim', 'inonu', 'kibris_darbe', 'lice', 'bir_mayis_77', 'hashas', 'secim_karari']; const a = new Set();
+  for (let i = 0; i < 40; i++) { const S = M.yeniOyun('CHP', 'normal', i * 97 + 1); assert.deepEqual(M.yeniOyun('CHP', 'normal', i * 97 + 1).akis, S.akis); for (const id of [...S.akis.atla, ...S.akis.gec]) assert.ok(OLAY[id] && !ANA.includes(id), id); assert.ok(S.akis.atla.length < 20); a.add(S.akis.atla.join()); }
+  assert.ok(a.size > 35);
+  const E = M.yeniOyun('AP', 'normal', 1); delete E.akis; M.kayitUyarla(E); assert.deepEqual(E.akis, { atla: [], gec: [] });
+});

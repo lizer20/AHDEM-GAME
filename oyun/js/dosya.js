@@ -10,7 +10,7 @@ import { yerelUygun } from './yerel.js';
 export const DOSYA_SINIRI = 300_000; // uzun bir oyunun kaydı 30 bin karakter kadardır
 const EKRANLAR = ['olay', 'sonuc', 'kart', 'masa', 'danisman', 'kurma', 'konferans', 'yerel', 'yerelSonuc', 'yasalar', 'oylama', 'oylamaSonuc', 'secim', 'son'];
 const METIN = ['metin', 'aciklama', 'haber', 'neden', 'durum', 'baslik']; // tırnak yalnızca düz yazıda olabilir
-const SONRADAN = ['kapali', 'kopus', 'arasi', 'basarisiz', 'erkenRet', 'askida', 'ozet', 'secim', 'ada', 'yerel']; // eski kayıtlarda bulunmayabilir
+const SONRADAN = ['kapali', 'kopus', 'arasi', 'basarisiz', 'erkenRet', 'askida', 'ozet', 'secim', 'ada', 'yerel', 'akis']; // eski kayıtlarda bulunmayabilir
 const BOZUK = 'Dosya bozuk ya da bu oyunun kaydı değil.';
 
 const nesne = x => !!x && typeof x === 'object' && !Array.isArray(x);

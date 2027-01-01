@@ -13,7 +13,7 @@ import { adaHaritasi } from './harita.js';
 import { muzikBaslat, sesDugmesi } from './ses.js';
 import { hedefSonuclari } from './hedefler.js';
 import { IPUCLARI, rehberDurumu, adim } from './rehber.js';
-import { FOTO, FOTO_ALBUM, FOTO_KAYNAK, SONLAR, KITAPLIK, NASIL, HEDEF_SONU } from './metinler.js';
+import { FOTO, FOTO_ALBUM, FOTO_KAYNAK, SONLAR, KITAPLIK, NASIL, TARIH, HEDEF_SONU } from './metinler.js';
 import { skorOku, skorKaydet } from './skorlar.js';
 import { dosyaOku, dosyaAdi, DOSYA_SINIRI } from './dosya.js';
 
@@ -142,7 +142,7 @@ function giris() {
   <main class="kapak${sec ? ' adim2' : ''}">
     <section class="kapak-ust"><div class="izgara"></div><div class="kapak-in">
       <div><h1>Güvenoyu</h1><p class="alt">Ekim 1973. Sandıktan kimse tek başına çıkamadı.</p>
-      <p class="kapak-metin">Bir partinin başına geçin. Koalisyon kurun, güvenoyu alın, yasalarınızı geçirin ve ülkeyi petrol krizinden, Kıbrıs'tan, sokak çatışmalarından geçirip 1977 seçimine taşıyın.</p></div>
+      <p class="kapak-metin">Bir partinin başına geçin. Koalisyon kurun, güvenoyu alın, yasalarınızı geçirin ve ülkeyi petrol krizinden, Kıbrıs'tan, sokak çatışmalarından geçirip 1977 seçimine taşıyın.</p>${dugme('pencere', 'Buraya nasıl geldik?', { s: 'dugme ince', d: 'tarih' })}</div>
       <div class="kapak-meclis">${meclis(SIRA.map(p => ({ n: P(p).sandalye, renk: P(p).renk, ad: P(p).ad })), '450', '14 Ekim 1973 Meclisi')}</div>
     </div></section>
     <section class="secim-alani">${sec ? `<div class="secilen" style="--pr:${P(sec).renk}">${foto(P(sec).lider, 'kursu')}<div><h2 tabindex="-1">${P(sec).lider}</h2><p>${P(sec).ad}</p>${dugme('liderDon', 'Başka lider seç', { s: 'dugme ince' })}</div></div>
@@ -250,7 +250,7 @@ function gazete(ust, baslik, govde, sim, kisi, alt = '', resim = '') {
 const secenekListe = (l, e) => `<div class="secenekler">${l.map((x, i) => `<button type="button" class="secenek" data-e="${e}" data-d="${i}"${x.engel ? ' disabled' : ''}><b>${yaz(x.ad)}</b>${etkiRozet(x.etki, x.yon, x.ek)}${x.not ? `<small class="not">${yaz(x.not)}</small>` : ''}${x.engel ? `<small>${yaz(x.engel)}</small>` : ''}</button>`).join('')}</div>`;
 function eOlay() {
   const o = OLAY[S.ekran.id], ki = { ortaklik_teklifi: S.bayrak.ortaklik && P(S.bayrak.ortaklik.basbakan).lider, rakip_hukumet: S.bayrak.aday && P(S.bayrak.aday.basbakan).lider, ktfd: 'Rauf Denktaş', gorev_verildi: 'Fahri Korutürk' }[o.id];
-  return gazete(cagir(o.ust), cagir(o.ad), `<p>${yaz(cagir(o.metin))}</p>`, o.simge, ki && FOTO[ki] ? ki : null, '', olayFoto(OLAY_FOTO[o.id])) + secenekListe(M.secenekler(S, o), 'olay');
+  return gazete(cagir(o.ust), cagir(o.ad), `<p>${yaz(cagir(o.metin))}</p>`, o.simge, ki && FOTO[ki] ? ki : null, o.id === 'secim_sonucu' ? `<p class="g-tarih">${dugme('pencere', 'Buraya nasıl geldik? 1960-1973', { s: 'dugme ince', d: 'tarih' })}</p>` : '', olayFoto(OLAY_FOTO[o.id])) + secenekListe(M.secenekler(S, o), 'olay');
 }
 function eSonuc() {
   const e = S.ekran;
@@ -388,8 +388,8 @@ function pencereAc(tur, veri) {
     skor: skorListesi,
     uyari: () => `<h2>Kayıt yüklenemedi</h2><p role="alert">${yaz(veri)}</p><p>Mevcut kayıtlarınız olduğu gibi duruyor.</p><div class="menu-d">${dugme('kapat', 'Tamam')}</div>`,
     yukle: () => { const k = yukle(veri), ad = x => `${P(x.parti).kisa}, ${M.tarihYaz(x.ay)}`; return `<h2>Kaydın üstüne yazılsın mı?</h2><p>Dosyadaki oyun: <strong>${ad(gelen)}</strong>. Üstüne yazılacak kayıt: <strong>${k ? ad(k) : 'eski sürümden bir oyun'}</strong>. Üstüne yazılan oyun geri getirilemez.</p><div class="menu-d">${dugme('dosyaYaz', 'Üstüne yaz', { d: veri })}${YUVALAR.some(n => !doluMu(n)) ? dugme('dosyaYaz', 'Ayrı kayıt olarak aç', { s: 'dugme ince', d: 'ayri' }) : ''}${dugme('kapat', 'Vazgeç', { s: 'dugme ince' })}</div>`; },
-    nasil: () => NASIL + (S && !S.bitti ? `<div class="menu-d">${dugme('rehber', 'İlk oyun rehberini aç', { s: 'dugme ince', d: 'ac' })}</div>` : ''), kitaplik: () => KITAPLIK + kaynaklar(),
-    menu: () => `<h2>Menü</h2><p>Oyun her adımda kendiliğinden kaydedilir. Bir dönüm noktasını ayrıca saklarsanız giriş ekranından o ana dönebilirsiniz.</p><div class="menu-d">${dugme('kapat', 'Oyuna dön')}${dugme('kopya', 'Bu anı ayrıca sakla', { s: 'dugme ince' })}${dugme('indir', 'Kaydı dosyaya indir', { s: 'dugme ince' })}${dugme('dosyaSec', 'Dosyadan yükle', { s: 'dugme ince' })}${dugme('pencere', 'Nasıl oynanır?', { s: 'dugme ince', d: 'nasil' })}${dugme('pencere', 'En iyi oyunlar', { s: 'dugme ince', d: 'skor' })}${dugme('pencere', 'Kitaplık ve kaynaklar', { s: 'dugme ince', d: 'kitaplik' })}${dugme('anaSayfa', 'Kaydet ve giriş ekranına dön', { s: 'dugme ince' })}</div>`,
+    nasil: () => NASIL + (S && !S.bitti ? `<div class="menu-d">${dugme('rehber', 'İlk oyun rehberini aç', { s: 'dugme ince', d: 'ac' })}</div>` : ''), kitaplik: () => KITAPLIK + kaynaklar(), tarih: () => TARIH,
+    menu: () => `<h2>Menü</h2><p>Oyun her adımda kendiliğinden kaydedilir. Bir dönüm noktasını ayrıca saklarsanız giriş ekranından o ana dönebilirsiniz.</p><div class="menu-d">${dugme('kapat', 'Oyuna dön')}${dugme('kopya', 'Bu anı ayrıca sakla', { s: 'dugme ince' })}${dugme('indir', 'Kaydı dosyaya indir', { s: 'dugme ince' })}${dugme('dosyaSec', 'Dosyadan yükle', { s: 'dugme ince' })}${dugme('pencere', 'Nasıl oynanır?', { s: 'dugme ince', d: 'nasil' })}${dugme('pencere', 'En iyi oyunlar', { s: 'dugme ince', d: 'skor' })}${dugme('pencere', 'Buraya nasıl geldik?', { s: 'dugme ince', d: 'tarih' })}${dugme('pencere', 'Kitaplık ve kaynaklar', { s: 'dugme ince', d: 'kitaplik' })}${dugme('anaSayfa', 'Kaydet ve giriş ekranına dön', { s: 'dugme ince' })}</div>`,
     cekil: () => { const c = M.cekilme(S), h = S.hukumet; return `<h2>Ortaklıktan çekilinsin mi?</h2><p>${c.coguluk ? `${yaz(h.ad)} sizsiz de ${c.vekil} vekille çoğunlukta kalır. Muhalefete geçersiniz.` : `${yaz(h.ad)} ${c.vekil} vekile düşer ve çoğunluğunu yitirir. Kalanlar Meclisten yeniden güvenoyu ister, grubunuz ret verir. Alamazlarsa hükûmet düşer.`}</p><p>Bedeli: 1 hamle, ${M.CEKILME_GUCU} siyasi güç, ${P(h.basbakan).kisa} ile ilişkide ${-c.etki.il[h.basbakan]} puan düşüş, parti birliğinde ve oyda kayıp. ${M.CEKILME_ARASI} ay boyunca başka bir ortaklıktan ayrılamazsınız.</p>${etkiRozet(c.etki)}<div class="menu-d">${dugme('cekilOnay', 'Çekil')}${dugme('kapat', 'Vazgeç', { s: 'dugme ince' })}</div>`; },
     istifa: () => `<h2>İstifa edilsin mi?</h2><p>Hükûmet düşer ve yeni kabine kurulana kadar yasa çıkmaz. ${M.basbakanMi(S) ? 'Görev önce yeniden size verilir, iki ay içinde başka ortaklarla kabine kurabilirsiniz. ' : ''}Bırakılan ortaklarla ilişkiniz 6 puan düşer.</p><div class="menu-d">${dugme('istifaOnay', 'İstifa et')}${dugme('kapat', 'Vazgeç', { s: 'dugme ince' })}</div>`,
     sil: () => `<h2>Bu kayıt silinsin mi?</h2><p>Bu oyun geri getirilemez.</p><div class="menu-d">${dugme('silOnay', 'Kaydı sil', { d: veri })}${dugme('kapat', 'Vazgeç', { s: 'dugme ince' })}</div>`,

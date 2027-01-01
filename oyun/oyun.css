@@ -138,6 +138,7 @@ h3 small,h3+small{font-family:Poppins,sans-serif;font-weight:400;color:var(--mut
 .ada-harita{margin:0}.ada-harita svg{display:block;width:100%;height:auto;background:#DCE8EE;border-radius:3px}.ada-harita figcaption{font-size:13px;color:var(--ink-soft);margin-top:8px;line-height:1.7}.ada-harita figcaption small{display:block;color:var(--muted)}.ada-harita i{display:inline-block;width:18px;height:11px;margin:0 6px 0 0;vertical-align:-1px}.h-istek{background:#B4322A}.h-hat{border-top:3px dashed var(--ink);height:0!important;vertical-align:4px!important;margin-left:12px!important}
 .ada-oran{display:flex;align-items:center;gap:10px}.ada-oran output{font:700 44px/1 var(--baslik);min-width:112px;text-align:center;font-variant-numeric:tabular-nums}.ada-oran .yuv{width:46px;height:46px;font-size:17px;font-weight:600;flex:none}.maddeler.tek{grid-template-columns:1fr}
 
+.pen ol.tarihce{list-style:none;padding:0;margin-top:14px}.tarihce li{display:grid;grid-template-columns:96px 1fr;gap:4px 16px;padding:10px 0;border-top:1px solid var(--line-2);margin:0}.tarihce b{font:700 17px/1.35 var(--baslik);color:var(--gold-k)}.g-tarih{margin-top:14px}.kapak-ust .kapak-metin+.dugme{margin-top:18px;color:#fff;border-color:rgba(255,255,255,.55);background:transparent}.kapak-ust .kapak-metin+.dugme:hover{background:rgba(255,255,255,.12)}
 /* yerel seçim */
 .sehirler{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}.sehir{display:grid;grid-template-columns:7px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-2)}.sehir>i{height:100%;min-height:40px;border-radius:2px}.sehir b{font-weight:600}.sehir small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}.sehir b small{display:inline;font-weight:400}.sehir span{font-size:13.5px}
 .karne-sat{display:flex;flex-wrap:wrap;gap:8px 22px}.karne-sat span{border-left:5px solid var(--pr);padding-left:10px;font-size:14px}.karne-sat b{display:block;font:700 30px/1.05 var(--baslik)}.yerel-t i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:9px}
@@ -198,6 +199,7 @@ table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px;font-va
  .bolum h3 small,.kutu h3 small{display:block;margin:3px 0 0;line-height:1.4}
  .bag{min-height:42px;min-width:42px}.kucuk-d,.dugme.ince{min-height:42px}.yuv{width:42px;height:42px}.sekmeler button{min-height:42px}
  .cevaplar{margin:0 -12px;border-radius:0;border-width:1px 0 0;padding:8px 14px calc(10px + env(safe-area-inset-bottom));max-height:46vh}.cevaplar h3{display:none}.cevaplar p{font-size:13.5px;line-height:1.4}
+ .tarihce li{grid-template-columns:1fr}
  .sehirler{grid-template-columns:minmax(0,1fr)}.sehir .ikna{gap:6px}
  .ada-oran{gap:6px;justify-content:space-between}.ada-oran output{font-size:38px;min-width:0}
  .cevap{padding:5px 0}.cevap summary{flex-wrap:nowrap;gap:10px;min-height:32px}.cevap summary b{width:38px;font-size:14px}.cevap .tart{order:0;flex:1 1 0}.cevap summary strong{min-width:0;font-size:12.5px}
