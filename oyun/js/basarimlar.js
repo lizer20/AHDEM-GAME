@@ -20,7 +20,7 @@ const b = (bolum, id, derece, ad, aciklama, tamam) => ({ bolum, id, derece, ad, 
 const vekil = (n, derece, ad) => b('meclis', 'vekil' + n, derece, ad, `Mecliste ${n} vekile ulaşın`, S => S.sandalye[S.parti] >= n);
 const bakanlik = (n, derece, ad) => b('bakanlik', 'bakan' + n, derece, ad, n === 16 ? 'Kabinedeki 16 bakanlığın hepsini alın' : `Bir kabinede ${n} bakanlık alın`, S => bakan(S) >= n);
 const koltuk = (id, derece, ad, yer) => b('bakanlik', 'b_' + id, derece, ad, `${yer} Bakanlığını alın`, S => bakanlikta(S, id));
-const bitir = p => b('son', 'bitir_' + p, 1, `${PARTILER[p].kisa} defteri`, `${PARTILER[p].kisa} ile dönemi sonuna kadar oynayın`, S => S.parti === p && S.bitti && S.son?.id !== 'darbe');
+const bitir = p => b('son', 'bitir_' + p, 1, `${PARTILER[p].kisa} defteri`, `${PARTILER[p].kisa} ile dönemi sonuna kadar oynayın`, S => S.parti === p && S.bitti && !['darbe', 'koltuk'].includes(S.son?.id));
 
 export const BASARIMLAR = [
   b('hukumet', 'huk_gir', 1, 'Kabine kapısı açıldı', 'İlk kez bir hükûmete girin', S => iktidarda(S) && hukumetVar(S)),
@@ -71,6 +71,9 @@ export const BASARIMLAR = [
   b('kursu', 'program3', 2, 'Programın yarısı', 'Parti programınızdan üç maddeyi yasalaştırın', S => program(S) >= 3),
   b('kursu', 'program_tam', 3, 'Yazdığımızı yaptık', 'Parti programınızın bütün maddelerini yasalaştırın', S => program(S) === OYNANIR[S.parti].program.length),
 
+  b('kursu', 'senato3', 2, 'İki meclisten de geçti', 'Aynı dönemde üç yasayı Senatodan geçirin', S => s(S, 'senato') >= 3),
+  b('kursu', 'israr', 3, 'Son söz Meclisin', 'Senatonun geri çevirdiği bir yasayı salt çoğunlukla yeniden geçirin', S => s(S, 'israr') > 0),
+
   b('sandik', 'yerel1', 1, 'Belediye bizim', 'Yerel seçimde en az bir büyük şehri kazanın', S => sizinki(S).length >= 1),
   b('sandik', 'yerel6', 2, 'Yarısı bizim', 'On iki şehrin altısını kazanın', S => sizinki(S).length >= 6),
   b('sandik', 'yerel_uc', 3, 'Üç büyük kent', 'İstanbul, Ankara ve İzmir\'i birlikte kazanın', S => BUYUK.every(id => sizinki(S).some(c => c.id === id))),
@@ -87,6 +90,8 @@ export const BASARIMLAR = [
   b('ulke', 'dem80', 2, 'Açık rejim', 'Demokrasiyi 80\'e çıkarın', S => S.dem >= 80),
   b('ulke', 'ord85', 1, 'Kışla sakin', 'Ordunun sabrını 85\'e çıkarın', S => S.ord >= 85),
   b('ulke', 'ucurum', 2, 'Uçurumun kıyısından', 'Ordunun sabrı 20\'nin altına inmişken 45\'in üstüne çıkarın', S => s(S, 'ucurum') > 0 && S.ord > 45),
+  b('ulke', 'muhtira', 2, 'Son çıkıştan döndük', 'Muhtıra almışken dönemi tamamlayın', S => s(S, 'muhtira') > 0 && S.bitti && !['darbe', 'koltuk'].includes(S.son?.id)),
+  b('ulke', 'komutan', 1, 'Karargâhta hatırı var', 'Komutanlarla ilişkiyi 80\'e çıkarın', S => S.kom >= 80),
   b('ulke', 'gruplar', 2, 'Herkesle konuşan', 'Bütün baskı gruplarının güvenini 50\'nin üstünde tutun', S => S.ay >= 6 && grupla(S).length > 0 && grupla(S).every(v => v >= 50)),
 
   b('dis', 'harekat', 1, 'Garantör', 'Hükûmetteyken Kıbrıs\'a harekât kararı alın', S => s(S, 'harekat') > 0),
@@ -99,14 +104,19 @@ export const BASARIMLAR = [
   b('parti', 'birlik90', 2, 'Tek yumruk', 'Parti birliğini 90\'a çıkarın', S => partiBirligi(S) >= 90),
   b('parti', 'dost', 2, 'Kırk yıllık dost', 'Bir partiyle ilişkinizi 90\'a çıkarın', S => Object.keys(S.iliski).some(p => p !== 'BGS' && S.sandalye[p] && S.iliski[p] >= 90)),
   b('parti', 'herkesle', 3, 'Kimseyle küs değil', 'Ana partilerin hepsiyle ilişkinizi 55\'in üstünde tutun', S => ['CHP', 'AP', 'MSP', 'DP', 'CGP', 'MHP'].every(p => p === S.parti || S.iliski[p] >= 55)),
-  b('parti', 'kopma', 1, 'Sırtımızdan vurdular', 'Partinizden bir kanat kopsun, yine de dönemi tamamlayın', S => S.bitti && S.son?.id !== 'darbe' && S.ayrilik?.kopma !== null && S.ayrilik?.kopma !== undefined),
+  b('parti', 'kopma', 1, 'Sırtımızdan vurdular', 'Partinizden bir kanat kopsun, yine de dönemi tamamlayın', S => S.bitti && !['darbe', 'koltuk'].includes(S.son?.id) && S.ayrilik?.kopma !== null && S.ayrilik?.kopma !== undefined),
   b('parti', 'cati', 2, 'Tek çatı', 'Küçük bir partiyi kendi partinizle birleştirin', S => s(S, 'birlesme') > 0),
   b('parti', 'zincir3', 1, 'Dün bugünün içinde', 'Aynı dönemde eski kararlarınızın üç sonucuyla karşılaşın', S => s(S, 'zincir') >= 3),
   b('parti', 'helal', 2, 'Eski defter kapandı', 'Size kırgın bir liderle aranızı düzeltin', S => s(S, 'helal') > 0),
 
+  b('parti', 'kurultay', 2, 'Delege sayımı', 'Kurultayda karşınıza çıkan adayı yenin', S => s(S, 'kurultay') > 0),
+  b('parti', 'gorusme5', 1, 'Kahvesi bol siyaset', 'Aynı dönemde liderlerle beş kez görüşün', S => s(S, 'gorusme') >= 5),
+  b('parti', 'ikna3', 2, 'Gönül alan', 'Liderlerle üç görüşmeyi istediğiniz gibi bitirin', S => s(S, 'ikna') >= 3),
+  b('parti', 'koltuk', 1, 'Eski genel başkan', 'Genel başkanlığı kurultayda kaybedin', S => son(S, 'koltuk')),
+
   ...Object.keys(OYNANIR).map(bitir),
   b('son', 'hepsi', 3, 'Altı kürsü, bir dönem', 'Altı partinin her biriyle dönemi bitirin', (S, k) => Object.keys(OYNANIR).every(p => k?.['bitir_' + p])),
-  b('son', 'zor', 2, 'Zoru seçen', 'Zor kademede dönemi bitirin', S => S.bitti && S.zorluk === 'zor' && S.son?.id !== 'darbe'),
+  b('son', 'zor', 2, 'Zoru seçen', 'Zor kademede dönemi bitirin', S => S.bitti && S.zorluk === 'zor' && !['darbe', 'koltuk'].includes(S.son?.id)),
   b('son', 'zor50', 3, 'Çelik sinir', 'Zor kademede 50 puanın üstüne çıkın', S => S.bitti && S.zorluk === 'zor' && S.son?.puan >= 50),
   b('son', 'puan60', 2, 'Takdir belgesi', 'Dönemi en az 60 puanla bitirin', S => S.bitti && S.son?.puan >= 60),
   b('son', 'puan80', 3, 'Tarih kitabı', 'Dönemi en az 80 puanla bitirin', S => S.bitti && S.son?.puan >= 80),

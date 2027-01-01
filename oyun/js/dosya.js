@@ -6,11 +6,15 @@ import { KART } from './kartlar.js';
 import { SONLAR } from './metinler.js';
 import { adaUygun } from './kibris.js';
 import { yerelUygun } from './yerel.js';
+import { gorusmeUygun } from './gorusme.js';
+import { kurultayUygun } from './kurultay.js';
+import { maddeUygun } from './senato.js';
+import { YASA } from './yasalar.js';
 
 export const DOSYA_SINIRI = 300_000; // uzun bir oyunun kaydı 30 bin karakter kadardır
-const EKRANLAR = ['olay', 'sonuc', 'kart', 'masa', 'danisman', 'kurma', 'konferans', 'yerel', 'yerelSonuc', 'yasalar', 'oylama', 'oylamaSonuc', 'secim', 'son'];
+const EKRANLAR = ['olay', 'sonuc', 'kart', 'masa', 'danisman', 'gorusme', 'kurultay', 'kurma', 'konferans', 'yerel', 'yerelSonuc', 'yasalar', 'oylama', 'oylamaSonuc', 'secim', 'son'];
 const METIN = ['metin', 'aciklama', 'haber', 'neden', 'durum', 'baslik']; // tırnak yalnızca düz yazıda olabilir
-const SONRADAN = ['kapali', 'kopus', 'arasi', 'basarisiz', 'erkenRet', 'askida', 'ozet', 'secim', 'ada', 'yerel', 'akis', 'hafiza', 'sayac', 'iz', 'basarim']; // eski kayıtlarda bulunmayabilir
+const SONRADAN = ['kapali', 'kopus', 'arasi', 'basarisiz', 'erkenRet', 'askida', 'ozet', 'secim', 'ada', 'yerel', 'akis', 'hafiza', 'sayac', 'iz', 'basarim', 'kom', 'senato', 'soz', 'sozum', 'gorusme', 'kurultay']; // eski kayıtlarda bulunmayabilir
 const BOZUK = 'Dosya bozuk ya da bu oyunun kaydı değil.';
 
 const nesne = x => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -30,12 +34,14 @@ function turUyar(ornek, x) {
   if (nesne(ornek)) return nesne(x) && Object.keys(ornek).every(k => x[k] === undefined || turUyar(ornek[k], x[k]));
   return typeof x === typeof ornek;
 }
+const metinUygun = b => nesne(b) && !!YASA[b.id] && maddeUygun(b.madde) && Number.isFinite(b.kulis);
 const hepsi = (l, f) => Array.isArray(l) && l.every(f);
 function yapiUygun(k) {
   const ornek = M.yeniOyun(k.parti, k.zorluk, 1);
   for (const a in ornek) if (k[a] === undefined ? !SONRADAN.includes(a) : a !== 'ekran' && !(a === 'gorev' && k[a] === null) && !turUyar(ornek[a], k[a])) return false;
   const parti = p => SIRA.includes(p);
-  return nesne(k.ekran) && EKRANLAR.includes(k.ekran.tur) && (k.ekran.tur !== 'olay' || !!OLAY[k.ekran.id]) && (k.ekran.tur !== 'kart' || !!KART[k.ekran.id]) && adaUygun(k.ada) && yerelUygun(k.yerel, k.ekran.tur) && (k.ekran.tur !== 'konferans' || !!k.ada)
+  return nesne(k.ekran) && EKRANLAR.includes(k.ekran.tur) && (k.ekran.tur !== 'olay' || !!OLAY[k.ekran.id]) && (k.ekran.tur !== 'kart' || !!KART[k.ekran.id]) && adaUygun(k.ada) && yerelUygun(k.yerel, k.ekran.tur) && gorusmeUygun(k.gorusme, k.ekran.tur) && kurultayUygun(k.kurultay, k.ekran.tur)
+    && (!k.senato || hepsi(k.senato.bekleyen, metinUygun)) && (!k.bayrak.senato || metinUygun(k.bayrak.senato)) && (!k.oylama || maddeUygun(k.oylama.madde)) && (k.sozum === undefined || hepsi(k.sozum, s => nesne(s) && parti(s.p) && !!YASA[s.id] && Number.isFinite(s.son))) && (k.ekran.tur !== 'konferans' || !!k.ada)
     && hepsi(k.kuyruk, id => !!OLAY[id]) && hepsi(k.el, id => !!KART[id]) && hepsi(k.hukumet.uyeler, parti)
     && (k.hafiza === undefined || hepsi(k.hafiza, a => nesne(a) && parti(a.p) && typeof a.tur === 'string' && Number.isFinite(a.ay))) && (k.basarim === undefined || hepsi(k.basarim, x => typeof x === 'string'))
     && hepsi(k.gunluk, g => nesne(g) && typeof g.metin === 'string' && typeof g.tur === 'string' && Number.isFinite(g.ay))

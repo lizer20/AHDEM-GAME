@@ -18,6 +18,10 @@ import { skorOku, skorKaydet } from './skorlar.js';
 import { bagla, kisiMaddesi, MADDELER, MADDE, TURLER } from './ansiklopedi.js';
 import { BASARIMLAR, BASARIM, BOLUMLER, basarimTara, kasaOku, kasaYaz } from './basarimlar.js';
 import { anilar, hafizaPuani, ANILAR } from './hafiza.js';
+import * as G from './gorusme.js';
+import * as KU from './kurultay.js';
+import { AYARLAR, ayarDegis, metinEtkisi, metinYonu, senatoTahmini, kulisYap, KULIS_SINIRI } from './senato.js';
+import { ASAMALAR, asama } from './ordu.js';
 import { dosyaOku, dosyaAdi, DOSYA_SINIRI } from './dosya.js';
 
 const KAYIT = 'ahdem-guvenoyu-yuva-', ESKI = 'ahdem-guvenoyu-1', YUVALAR = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -90,11 +94,11 @@ function dosyaKoy(n) {
 /* ---------- küçük parçalar ---------- */
 const ETIKET = {
   enf: ['Enflasyon', -1], buy: ['Büyüme', 1], isz: ['İşsizlik', -1], dov: ['Döviz', 1], dovA: ['Aylık döviz akışı', 1], but: ['Bütçe dengesi', 1],
-  ger: ['Sokak gerilimi', -1], ord: ['Ordunun sabrı', 1], dem: ['Demokrasi', 1], abd: ['ABD', 1], ssc: ['SSCB', 1], aet: ['AET', 1], yun: ['Ege gerginliği', -1],
+  ger: ['Sokak gerilimi', -1], ord: ['Ordunun sabrı', 1], kom: ['Komutanlarla ilişki', 1], dem: ['Demokrasi', 1], abd: ['ABD', 1], ssc: ['SSCB', 1], aet: ['AET', 1], yun: ['Ege gerginliği', -1],
   kay: ['Siyasi güç', 1], huz: ['Parti içi huzursuzluk', -1], mer: ['Parti birliği', 1], huk: ['Hükûmete destek', 1], ortak: ['Ortakların güveni', 1],
 };
 // Bu büyüklükten sonrası iki okla gösterilir
-const GUCLU = { enf: 1.2, buy: .5, isz: .2, dov: 300, dovA: 12, but: .8, ger: 5, ord: 5, dem: 4, abd: 6, ssc: 6, aet: 6, yun: 8, mer: 5, huk: 1, ortak: 8, oy: 1.2, il: 5, huz: 8, grup: 7 };
+const GUCLU = { enf: 1.2, buy: .5, isz: .2, dov: 300, dovA: 12, but: .8, ger: 5, ord: 5, kom: 7, dem: 4, abd: 6, ssc: 6, aet: 6, yun: 8, mer: 5, huk: 1, ortak: 8, oy: 1.2, il: 5, huz: 8, grup: 7 };
 function etkiRozet(etki = {}, yon, ekler, sinif = '') {
   const l = [], e = M.gorunenEtki(S, etki, yon);
   const ek = (ad, v, iyi, tur) => {
@@ -185,7 +189,12 @@ function pDurum() {
   ${yurur && M.ortaklar(S).length ? `<h3>Ortakların güveni</h3>${M.ortaklar(S).map(p => cubuk(P(p).kisa + (h.egilim?.[p] ? ` <small class="${h.egilim[p] > 0 ? 'arti' : 'eksi'}">${h.egilim[p] > 0 ? '▲' : '▼'}${Math.abs(h.egilim[p])}</small>` : ''), h.sadakat[p], iyiKotu(h.sadakat[p]))).join('')}<p class="kucuk">20'nin altına düşen ortak çekilir.</p>` : ''}
   ${h.protokol.length ? `<h3>Protokol</h3><ul class="protokol">${h.protokol.map(m => `<li class="${m.durum || ''}">${YASA[m.id].ad}<span>${m.durum === 'yapildi' ? 'tamam' : m.durum === 'bozuldu' ? 'tutulmadı' : `son: ${M.tarihYaz(m.son)}`}</span></li>`).join('')}</ul>` : ''}
   <h3>Partilerle ilişki</h3>${Object.keys(S.iliski).filter(p => S.sandalye[p] && p !== 'BGS').sort((a, b) => S.sandalye[b] - S.sandalye[a]).map(p => cubuk(P(p).kisa, S.iliski[p], P(p).renk)).join('')}
-  ${hafizaListesi()}${iliskiTablosu()}`;
+  ${sozListesi()}${hafizaListesi()}${iliskiTablosu()}`;
+}
+function sozListesi() {
+  const a = S.sozum.map(s => `<li>${P(s.p).kisa}: ${YASA[s.id].ad}<span>son: ${M.tarihYaz(s.son)}</span></li>`), ad = { yasa: 'yasalara destek', gensoru: 'gensoruya ret', kabine: 'kabineye sıcak bakma' };
+  const b = Object.entries(S.soz).flatMap(([p, k]) => Object.entries(k).filter(([t]) => G.sozVar(S, p, t)).map(([t, v]) => `<li class="yapildi">${P(p).kisa}: ${ad[t]}<span>son: ${M.tarihYaz(v)}</span></li>`));
+  return (a.length ? `<h3>Verdiğiniz yasa sözleri</h3><ul class="protokol">${a.join('')}</ul>` : '') + (b.length ? `<h3>Aldığınız sözler</h3><ul class="protokol">${b.join('')}</ul>` : '');
 }
 // Liderlerin aklında kalanlar: pazarlıkta puan olarak geri gelir
 function hafizaListesi() {
@@ -223,7 +232,7 @@ function gruplar() {
 }
 function pUlke() {
   return `<h3>Ekonomi</h3><dl class="sayilar"><div><dt>Enflasyon</dt><dd>%${f(S.enf, 1)}</dd></div><div><dt>Büyüme</dt><dd>%${f(S.buy, 1)}</dd></div><div><dt>İşsizlik</dt><dd>%${f(S.isz, 1)}</dd></div><div><dt>Bütçe dengesi</dt><dd>${S.but < 0 ? '-' : ''}%${f(Math.abs(S.but), 1)}</dd></div><div><dt>Döviz rezervi</dt><dd class="${S.kitlik ? 'alarm' : ''}">${f(S.dov)} milyon $</dd></div></dl>
-  ${cizgi()}${Y.sizinki(S).length ? `<h3>Belediyeleriniz</h3><p class="kucuk">${Y.sizinki(S).map(c => c.ad).join(', ')}</p>` : ''}<h3>Toplum</h3>${cubuk('Sokak gerilimi', S.ger, iyiKotu(S.ger, 1))}${cubuk('Ordunun sabrı', S.ord, iyiKotu(S.ord))}${cubuk('Demokrasi', S.dem, iyiKotu(S.dem))}
+  ${cizgi()}${Y.sizinki(S).length ? `<h3>Belediyeleriniz</h3><p class="kucuk">${Y.sizinki(S).map(c => c.ad).join(', ')}</p>` : ''}<h3>Toplum</h3>${cubuk('Sokak gerilimi', S.ger, iyiKotu(S.ger, 1))}${cubuk('Ordunun sabrı', S.ord, iyiKotu(S.ord))}${cubuk('Komutanlarla ilişki', S.kom, iyiKotu(S.kom))}<ol class="merdiven" aria-label="Muhtıra hattı">${ASAMALAR.map((a, i) => `<li class="${i === asama(S) ? 'su' : i < asama(S) ? 'gecti' : ''}"${i === asama(S) ? ' aria-current="step"' : ''}>${a}</li>`).join('')}</ol>${cubuk('Demokrasi', S.dem, iyiKotu(S.dem))}
   <h3>Dış ilişkiler</h3>${cubuk('ABD', S.abd, iyiKotu(S.abd))}${cubuk('SSCB', S.ssc, iyiKotu(S.ssc))}${cubuk('AET', S.aet, iyiKotu(S.aet))}${cubuk('Ege gerginliği', S.yun, iyiKotu(S.yun, 1))}<p class="kucuk">Kıbrıs: ${K.durumYazisi(S)}.${S.ambargo ? ' Silah ambargosu sürüyor.' : ''} Haşhaş: ${S.hashas}.</p>`;
 }
 function cizgi() {
@@ -275,9 +284,36 @@ function eMasa() {
   <div class="masa-metin"><h2 tabindex="-1">${ik ? (M.basbakanMi(S) ? 'Başbakanlık sizde' : 'Hükûmet ortağısınız') : huk ? 'Muhalefettesiniz' : bende ? 'Hükûmeti kurma görevi sizde' : `Görev ${P(g.parti).kisa} partisinde`}</h2>
   <p>${ik ? 'Ortakları memnun edin, protokoldeki yasaları süresinde geçirin.' : huk ? 'Kamuoyunu kazanın ya da gensoru ile hükûmeti düşürün.' : bende ? `Kabineyi kurmak için ${g.kalan} ayınız var. Sonra görev sıradaki partiye geçer.` : `Kabineyi ${P(g.parti).lider} kurmaya çalışıyor, ${g.kalan} ay süresi var. Onun kabinesine ortak olabilir ya da sıranızı bekleyebilirsiniz.`} Seçime ${M.SON_AY - S.ay} ay var.</p>${partiAciklama()}
   <div class="masa-d">${!huk ? dugme('kurma', bende ? 'Hükûmet kur' : `${P(g.parti).kisa} ile masaya otur`, { kapali: bitti || gucsuz }) + (bende && g.sira.length > 1 ? dugme('gorevIade', 'Görevi iade et', { s: 'dugme ince' }) : '') : dugme('yasalar', 'Yasa teklif et', { kapali: bitti || !!S.bekle.yasa })}${ik && M.basbakanMi(S) ? dugme('istifa', 'İstifa et', { s: 'dugme ince' }) : ''}${ik && !M.basbakanMi(S) ? dugme('cekil', 'Ortaklıktan çekil', { s: 'dugme ince', kapali: !!M.cekilme(S).engel }) : ''}${S.bekle.yasa && huk ? `<small>Komisyon ${S.bekle.yasa} ay dolu.</small>` : ''}${!huk && gucsuz ? '<small>Teklif için 1 siyasi güç gerekir.</small>' : ''}</div></div></div>
-  ${ozetKutusu('kutu')}<section class="bolum"><h3>Elinizdeki kartlar <small>${S.el.length}/${M.EL_SINIRI}. Kart oynamak bir hamle harcar.</small></h3>${S.el.length ? `<div class="el">${S.el.map(id => { const k = KART[id]; return `<button type="button" class="kart" data-e="kart" data-d="${id}"${bitti ? ' disabled' : ''}><span>${simge(k.simge)}</span><b>${yaz(cagir(k.ad))}</b></button>`; }).join('')}</div>` : '<p class="bos-el">Elinizde kart yok. Aşağıdan bir konu seçip kart çekin.</p>'}</section>
+  ${ozetKutusu('kutu')}${senatoKutusu()}<section class="bolum"><h3>Elinizdeki kartlar <small>${S.el.length}/${M.EL_SINIRI}. Kart oynamak bir hamle harcar.</small></h3>${S.el.length ? `<div class="el">${S.el.map(id => { const k = KART[id]; return `<button type="button" class="kart" data-e="kart" data-d="${id}"${bitti ? ' disabled' : ''}><span>${simge(k.simge)}</span><b>${yaz(cagir(k.ad))}</b></button>`; }).join('')}</div>` : '<p class="bos-el">Elinizde kart yok. Aşağıdan bir konu seçip kart çekin.</p>'}</section>
   <section class="bolum"><h3>Konular <small>${elDolu ? 'Eliniz dolu. Yeni kart için önce birini oynayın ya da atın.' : 'Kart çekmek için bir konuya dokunun, hamle harcamaz.'}</small></h3><div class="konular">${M.desteler(S).map(d => `<button type="button" class="konu" data-e="cek" data-d="${d.id}"${elDolu || !d.sayi ? ' disabled' : ''}><span>${simge(DESTE[d.id][1])}</span><b>${DESTE[d.id][0]}</b><small>${d.sayi ? `${d.sayi} kart` : 'Bu konuda kart kalmadı'}</small></button>`).join('')}</div></section>
+  <section class="bolum"><h3>Liderlerle görüşün <small>Bir hamle${M.teklifBedeli(S) ? ' ve 1 siyasi güç' : ''} harcar. Aynı liderle beş ayda bir görüşebilirsiniz.</small></h3><div class="cipler liderler">${G.gorusulebilir(S).sort((a, b) => S.sandalye[b] - S.sandalye[a]).map(p => { const e = G.gorusmeEngeli(S, p); return `<button type="button" class="cip" style="--pr:${P(p).renk}" data-e="gorus" data-d="${p}"${e ? ' disabled' : ''}>${yuz(p)}<span>${P(p).lider}<small>${e || `${P(p).kisa}, ilişki ${Math.round(S.iliski[p])}`}</small></span></button>`; }).join('')}</div></section>
   <section class="bolum"><h3>Danışmanlar <small>${S.danisman ? `${S.danisman} ay sonra yeniden görev alabilirler.` : 'Birine görev verebilirsiniz, hamle harcamaz.'}</small></h3><div class="danismanlar">${M.danismanlar(S).map(d => `<button type="button" class="dan" data-e="danisman" data-d="${d.id}"${S.danisman ? ' disabled' : ''}>${foto(d.ad, d.simge)}<b>${d.ad}</b><small>${d.gorev}</small></button>`).join('')}</div></section>`;
+}
+function senatoKutusu() {
+  const l = S.senato.bekleyen; if (!l.length) return '';
+  return `<section class="kutu senato"><h3>Senato gündemi <small>Millet Meclisinden geçen yasalar ay sonunda burada oylanır.</small></h3>${l.map(b => { const x = senatoTahmini(S, b); return `<div class="senato-s"><div><b>${YASA[b.id].ad}</b><small>${x > .62 ? 'Kabul bekleniyor' : x > .5 ? 'Kabul biraz daha olası' : x > .4 ? 'Geri dönebilir' : 'Büyük olasılıkla geri dönecek'}</small></div>${b.destek ? dugme('kulis', b.kulis >= KULIS_SINIRI ? 'Kulis tamam' : `Kulis yap (1 güç) ${b.kulis}/${KULIS_SINIRI}`, { s: 'dugme ince', d: b.id, kapali: S.kaynak < 1 || b.kulis >= KULIS_SINIRI }) : ''}</div>`; }).join('')}</section>`;
+}
+function eGorusme() {
+  const g = S.gorusme, p = g.p, z = G.MIZAC[p], kabarcik = g.konusma.map(k => `<li class="${k.kim}"><p>${yaz(k.metin)}</p>${k.v ? `<small class="${k.v > 0 ? 'iyi' : 'kotu'}">hava ${k.v > 0 ? '▲' : '▼'} ${Math.abs(k.v)}</small>` : ''}</li>`).join('');
+  return `<div class="kutu gorusme" style="--pr:${P(p).renk}"><div class="kart-bas">${foto(P(p).lider, 'kursu', 'dan-foto')}<div><h2 tabindex="-1">${P(p).lider}</h2><p>${P(p).ad} genel başkanı. ${z?.aciklama || ''}</p>${kisiMaddesi(P(p).lider) ? dugme('madde', 'Kimdir?', { s: 'dugme ince', d: kisiMaddesi(P(p).lider) }) : ''}</div></div>
+  <div class="hava"><div><span>Masadaki hava</span><b>${g.hava}${g.esik ? ` / ${g.esik} gerekir` : ''}</b></div><i><em style="width:${g.hava}%;background:${iyiKotu(g.hava)}"></em>${g.esik ? `<u style="left:${g.esik}%"></u>` : ''}</i></div>
+  ${anilar(S, p).length && !g.konu ? `<ul class="hafiza">${anilar(S, p).slice(0, 3).map(a => `<li><small>${ANILAR[a.tur].metin} (${M.tarihYaz(a.ay)})</small></li>`).join('')}</ul>` : ''}${kabarcik ? `<ol class="konusma">${kabarcik}</ol>` : ''}</div>
+  ${g.sonuc ? `<div class="kutu sonuc"><h3>${g.sonuc.ok ? 'İstediğinizi aldınız' : 'Görüşme sonuçsuz kaldı'}</h3><p>${g.sonuc.ok ? `${G.KONULAR[g.konu].aciklama}.${g.soz ? ` Karşılığında "${YASA[g.soz].ad}" ${G.SOZ_SURESI} ay içinde çıkmalı.` : ''}` : g.soz ? 'Anlaşma olmadığı için verdiğiniz yasa sözü de düştü.' : 'Beş ay sonra yeniden deneyebilirsiniz.'}</p>${etkiRozet(g.sonuc.etki)}<div class="alt-d">${dugme('gorusKapat', 'Masaya dön')}</div></div>`
+    : !g.konu ? `<h3 class="ara-b">Ne konuşacaksınız?</h3><div class="secenekler">${G.konular(S).map(id => `<button type="button" class="secenek" data-e="gKonu" data-d="${id}"><b>${G.KONULAR[id].ad}</b><small class="not">${G.KONULAR[id].aciklama}. Hava en az ${G.KONULAR[id].esik} olmalı.</small></button>`).join('')}</div><div class="alt-d">${dugme('gorusKapat', 'Vazgeç, masaya dön', { s: 'dugme ince' })}</div>`
+    : `<h3 class="ara-b">Söz sizde <small>${G.TURLAR - g.tur} söz hakkınız kaldı</small></h3><div class="secenekler">${G.yontemler(S).map(x => `<button type="button" class="secenek" data-e="gSoyle" data-d="${x.id}"${x.engel ? ' disabled' : ''}><b>${x.ad}</b><small class="not">${yaz(x.engel || x.not)}${x.tekrar && !x.engel ? '. Bunu söylediniz, etkisi azalır' : ''}</small></button>`).join('')}</div>`}`;
+}
+function eKurultay() {
+  const k = S.kurultay, h = M.oyuncuHizipleri(S), r = h.find(b => b.id === k.rakip) || h[0], o = KU.destekOrani(S), s = k.sonuc, pay = s ? s.siz / (s.siz + s.o) * 100 : o;
+  return `<div class="kutu kurultay"><h2 tabindex="-1">Genel başkanlık yarışı</h2><p>${s ? (s.ok ? 'Delegeler koltuğu size bıraktı.' : 'Salonun çoğu öteki adaya oy verdi.') : `Karşınızda "${yaz(r.ad)}" grubunun adayı var. ${KU.DELEGE.toLocaleString('tr-TR')} delegenin yarısından fazlası gerekir, kaybederseniz oyun biter.`}</p>
+  <div class="yaris"><div><b>Siz</b><strong>${s ? s.siz : '%' + f(pay)}</strong></div><i><em style="width:${pay}%"></em><u></u></i><div><b>Rakip</b><strong>${s ? s.o : '%' + f(100 - pay)}</strong></div></div>
+  <h3>${s ? 'Kanatların son hâli' : 'Kanatların desteği'}</h3>${h.map(b => cubuk(`${b.ad} <small>${b.n} vekil</small>`, k.destek[b.id] ?? 50, iyiKotu(k.destek[b.id] ?? 50), '%' + f(k.destek[b.id] ?? 50))).join('')}
+  ${s ? `${etkiRozet(s.etki)}<div class="alt-d">${dugme('kuKapat', s.ok ? 'Genel merkeze dön' : 'Dönemin karnesini gör')}</div>` : ''}</div>
+  ${s ? '' : k.gece ? `<h3 class="ara-b">Bu gece ne yapacaksınız? <small>${k.gece} gece kaldı. Her yol bir kez denenir.</small></h3><div class="secenekler">${KU.hamleler(S).map(x => `<button type="button" class="secenek" data-e="kuHamle" data-d="${x.id}"${x.engel ? ' disabled' : ''}><b>${yaz(x.ad)}</b><small class="not">${yaz(x.aciklama)}</small>${x.engel ? `<small>${k.yapilan.includes(x.id) ? 'Denendi' : x.engel}</small>` : ''}</button>`).join('')}</div>` : `<div class="kutu"><p class="buyuk">Geceler bitti, sandıklar salonda.</p><div class="alt-d">${dugme('kuOyla', 'Delegeler oylasın', { s: 'dugme buyuk' })}</div></div>`}`;
+}
+// Yasa pazarlığı: teklif sahibi metni yumuşatıp sertleştirir
+function pazarlikKutusu(o) {
+  const m = o.madde || {};
+  return `<div class="kutu pazarlik"><h3>Metni pazarlık edin <small>Değiştirdikçe grupların tutumu ve yasanın etkisi yeniden hesaplanır.</small></h3><div class="ayarlar">${Object.entries(AYARLAR).map(([a, x]) => `<div role="group" aria-label="${x.ad}"><b>${x.ad}</b><span>${[-1, 0, 1].map(v => `<button type="button" data-e="ayar" data-d="${a}|${v}" aria-pressed="${(m[a] || 0) === v}">${x.secim[v][0]}</button>`).join('')}</span><small>${x.secim[m[a] || 0][1]}</small></div>`).join('')}</div>${OYNANIR[S.parti].program.includes(o.id) && m.kapsam === -1 ? '<p class="kucuk">Daraltılan metin program yasası sayılsa da partinizi coşturmaz, ortağınız sözün yarım tutulduğunu düşünür.</p>' : ''}</div>`;
 }
 function eDanisman() {
   const d = M.danismanlar(S).find(d => d.id === S.ekran.id);
@@ -334,16 +370,16 @@ function eOylama() {
   const bl = S.bloklar.filter(b => b.n).map(b => ({ b, e: M.blokTahmini(S, b).evet }));
   const renk = x => x > .8 ? 'var(--yesil)' : x > .58 ? '#8DB38B' : x > .42 ? '#C9BFA9' : x > .2 ? '#D69A8E' : 'var(--kirmizi)';
   const durum = x => x > .8 ? 'kabul' : x > .58 ? 'kabule yakın' : x > .42 ? 'kararsız' : x > .2 ? 'redde yakın' : 'ret';
-  return `<div class="kutu"><h2 tabindex="-1">${yaz(M.oneriBasligi(S))}</h2>${o.tur === 'yasa' ? `<p>${YASA[o.id].metin}</p>` : o.tur === 'guven' ? `<p>${o.hukumet.uyeler.map(p => P(p).ad).join(', ')}. Kabul oyları retleri geçerse hükûmet göreve başlar.</p>` : o.tur === 'erken' ? '<p>Kabul oyları retleri geçerse Meclis erken seçim kararı alır. Ret çıkarsa Cumhurbaşkanı görevi yeniden dağıtır.</p>' : g ? '<p>Hükûmeti düşürmek için 226 kabul oyu gerekir.</p>' : '<p>Kabuller retleri geçerse bütçe yürürlüğe girer, geçmezse hükûmet düşer.</p>'}
+  return `<div class="kutu"><h2 tabindex="-1">${yaz(M.oneriBasligi(S))}</h2>${o.tur === 'yasa' ? `<p>${YASA[o.id].metin}</p>${o.israr ? '<p><b>Senatonun geri çevirdiği metin:</b> bu kez en az 226 kabul oyu gerekir.</p>' : '<p class="kucuk">Kabul edilirse metin Senatoya gider. Yasalaşırsa beklenen etkisi:</p>'}${etkiRozet(metinEtkisi(YASA[o.id], o.madde), metinYonu(YASA[o.id], o.madde).yon)}` : o.tur === 'guven' ? `<p>${o.hukumet.uyeler.map(p => P(p).ad).join(', ')}. Kabul oyları retleri geçerse hükûmet göreve başlar.</p>` : o.tur === 'erken' ? '<p>Kabul oyları retleri geçerse Meclis erken seçim kararı alır. Ret çıkarsa Cumhurbaşkanı görevi yeniden dağıtır.</p>' : g ? '<p>Hükûmeti düşürmek için 226 kabul oyu gerekir.</p>' : '<p>Kabuller retleri geçerse bütçe yürürlüğe girer, geçmezse hükûmet düşer.</p>'}
   <div class="oy-ust">${meclis([...bl].sort((a, b) => b.e - a.e).map(x => ({ n: x.b.n, renk: renk(x.e), ad: `${P(x.b.parti).kisa} ${durum(x.e)}` })), `${t.alt}–${t.ust}`, 'beklenen kabul oyu')}<div><p class="buyuk">${t.ihtimal > .9 ? (g ? 'Hükûmet düşecek gibi.' : 'Kabul bekleniyor.') : t.ihtimal > .6 ? 'Kabul daha olası, ama garanti değil.' : t.ihtimal > .4 ? 'Sonuç kıl payı.' : t.ihtimal > .1 ? 'Ret daha olası, ama belli olmaz.' : 'Ret bekleniyor.'}</p><p>Her partide grubundan ayrı oy veren vekiller çıkar. ${o.tur === 'erken' ? 'Sandıktan vekil kazanmayı uman partiler kabule, koltuk korkusu olanlar redde yatkındır. Hükûmetsizlik uzadıkça kabul artar.' : 'Sayıları hükûmet ortaklarında ve güveni düşük gruplarda artar, ikna ettiğiniz grupta azalır.'}</p><p>Siyasi güç harcayarak bir grubu ${hedef > 0 ? '<b>kabule</b>' : '<b>redde</b>'} yaklaştırabilirsiniz. Kalabalık gruplar daha pahalıdır, her gruba en çok iki kez. Kalan güç: <b>${S.kaynak}</b></p></div></div></div>
-  <div class="kutu bloklar">${bl.map(({ b, e }) => `<div class="blok"><i style="background:${P(b.parti).renk}"></i><div><b>${P(b.parti).kisa}</b> ${b.ad === P(b.parti).ad ? '' : yaz(b.ad)}<small>${b.n} vekil, ikna bedeli ${M.iknaBedeli(S, b.id)} güç</small></div><span class="tutum" style="--t:${renk(e)}">${durum(e)}</span><span class="ikna">${dugme('iknaGeri', '−', { s: 'yuv', d: b.id, kapali: !o.ikna[b.id], ek: ` aria-label="${yaz(b.ad)}: geri al"` })}<b>${o.ikna[b.id] || 0}</b>${dugme('ikna', '+', { s: 'yuv', d: b.id, kapali: S.kaynak < M.iknaBedeli(S, b.id) || (o.ikna[b.id] || 0) > 1, ek: ` aria-label="${yaz(b.ad)}: ikna et"` })}</span></div>`).join('')}
-  <div class="alt-d oyla-d"><span class="tahmin">Beklenen kabul: <b>${t.alt}–${t.ust}</b></span>${dugme('oyla', 'Oylamaya geç', { s: 'dugme buyuk' })}${o.tur === 'yasa' && o.sahibi === 'oyuncu' ? dugme('oylamaVazgec', 'Teklifi geri çek', { s: 'dugme ince' }) : ''}</div></div>`;
+  ${o.tur === 'yasa' && o.sahibi === 'oyuncu' && !o.israr ? pazarlikKutusu(o) : ''}<div class="kutu bloklar">${bl.map(({ b, e }) => `<div class="blok"><i style="background:${P(b.parti).renk}"></i><div><b>${P(b.parti).kisa}</b> ${b.ad === P(b.parti).ad ? '' : yaz(b.ad)}<small>${b.n} vekil, ikna bedeli ${M.iknaBedeli(S, b.id)} güç</small></div><span class="tutum" style="--t:${renk(e)}">${durum(e)}</span><span class="ikna">${dugme('iknaGeri', '−', { s: 'yuv', d: b.id, kapali: !o.ikna[b.id], ek: ` aria-label="${yaz(b.ad)}: geri al"` })}<b>${o.ikna[b.id] || 0}</b>${dugme('ikna', '+', { s: 'yuv', d: b.id, kapali: S.kaynak < M.iknaBedeli(S, b.id) || (o.ikna[b.id] || 0) > 1, ek: ` aria-label="${yaz(b.ad)}: ikna et"` })}</span></div>`).join('')}
+  <div class="alt-d oyla-d"><span class="tahmin">Beklenen kabul: <b>${t.alt}–${t.ust}</b></span>${dugme('oyla', 'Oylamaya geç', { s: 'dugme buyuk' })}${o.tur === 'yasa' && o.sahibi === 'oyuncu' && !o.israr ? dugme('oylamaVazgec', 'Teklifi geri çek', { s: 'dugme ince' }) : ''}</div></div>`;
 }
 function eOylamaSonuc() {
   const o = S.oylama, r = o.sonuc, ben = (o.hedef ?? 1) > 0 ? r.gecti : !r.gecti;
   return `<div class="kutu oy-sonuc"><div class="damga ${r.gecti ? 'kabul' : 'ret'}">${r.gecti ? 'KABUL' : 'RET'}</div><h2 tabindex="-1">${yaz(o.baslik || '')}</h2>
   ${meclis([{ n: r.evet, renk: 'var(--yesil)', ad: 'Kabul' }, { n: r.cekimser, renk: '#C9BFA9', ad: 'Çekimser' }, { n: r.yok, renk: '#E3DCCF', ad: 'Katılmayan' }, { n: r.hayir, renk: 'var(--kirmizi)', ad: 'Ret' }], `${r.evet} – ${r.hayir}`, 'kabul – ret')}
-  <p class="buyuk">${ben ? 'Meclis istediğiniz yönde karar verdi.' : 'Karar istediğiniz gibi çıkmadı.'}</p>${o.tur === 'erken' ? `<p>${r.gecti ? 'Meclis erken seçim kararı aldı. Sırada sandık var.' : 'Önerge düştü. Görev yeniden dağıtılıyor, sokakta ise sabır azalıyor.'}</p>${etkiRozet(o.etki)}` : ''}${r.firarTop ? `<p class="firar${r.belirledi ? ' belirledi' : ''}"><b>${r.firarTop} vekil partisinden ayrı oy verdi.</b> ${r.belirledi ? 'Partileriyle kalsalardı sonuç tersine dönecekti. ' : ''}${Object.entries(r.firar).sort((a, b) => b[1] - a[1]).map(([p, n]) => `${P(p).kisa} ${n}`).join(', ')}</p>` : ''}
+  <p class="buyuk">${ben ? 'Meclis istediğiniz yönde karar verdi.' : 'Karar istediğiniz gibi çıkmadı.'}</p>${o.tur === 'yasa' && r.gecti ? (o.israr ? `<p>Meclis son sözü söyledi, yasa yürürlükte.</p>${etkiRozet(o.etki, o.yon)}` : '<p>Metin Cumhuriyet Senatosuna gönderildi. Sonucu gelecek ay belli olur.</p>') : o.israr ? '<p>226 kabul oyu bulunamadı, teklif düştü.</p>' : ''}${o.tur === 'erken' ? `<p>${r.gecti ? 'Meclis erken seçim kararı aldı. Sırada sandık var.' : 'Önerge düştü. Görev yeniden dağıtılıyor, sokakta ise sabır azalıyor.'}</p>${etkiRozet(o.etki)}` : ''}${r.firarTop ? `<p class="firar${r.belirledi ? ' belirledi' : ''}"><b>${r.firarTop} vekil partisinden ayrı oy verdi.</b> ${r.belirledi ? 'Partileriyle kalsalardı sonuç tersine dönecekti. ' : ''}${Object.entries(r.firar).sort((a, b) => b[1] - a[1]).map(([p, n]) => `${P(p).kisa} ${n}`).join(', ')}</p>` : ''}
   <table><thead><tr><th>Grup</th><th>Kabul</th><th>Ret</th><th>Çekimser</th><th>Yok</th></tr></thead><tbody>${r.dokum.map(d => `<tr><td><i style="background:${P(d.parti).renk}"></i>${P(d.parti).kisa}${d.ad === P(d.parti).ad ? '' : ` <small>${yaz(d.ad)}</small>`}</td><td>${d.evet}</td><td>${d.hayir}</td><td>${d.cekimser}</td><td>${d.yok}</td></tr>`).join('')}</tbody></table>
   <div class="alt-d">${dugme('devamEt', 'Devam')}</div></div>`;
 }
@@ -377,7 +413,7 @@ function rehberKutusu() {
 /* ---------- çizim ---------- */
 function ciz(kaydir = true) {
   if (!S) return giris();
-  const e = S.ekran.tur, orta = { olay: eOlay, sonuc: eSonuc, kart: eKart, masa: eMasa, danisman: eDanisman, kurma: eKurma, konferans: eKonferans, yerel: eYerel, yerelSonuc: eYerelSonuc, yasalar: eYasalar, oylama: eOylama, oylamaSonuc: eOylamaSonuc, secim: eSecim, son: eSon }[e]();
+  const e = S.ekran.tur, orta = { olay: eOlay, sonuc: eSonuc, kart: eKart, masa: eMasa, danisman: eDanisman, gorusme: eGorusme, kurultay: eKurultay, kurma: eKurma, konferans: eKonferans, yerel: eYerel, yerelSonuc: eYerelSonuc, yasalar: eYasalar, oylama: eOylama, oylamaSonuc: eOylamaSonuc, secim: eSecim, son: eSon }[e]();
   if (e === 'son') { try { skorKaydet(localStorage, S, Date.now()); } catch { /* depo kapalı */ } }
   const o = M.oyOrani(S)[S.parti];
   kok.innerHTML = `<header class="ust oyunda"><div class="ust-in"><a class="marka" href="https://ahdem.online/"><img src="img/logo.png" alt="AHDEM"></a><div class="tarih">${M.tarihYaz(S.ay)}</div>
@@ -458,6 +494,9 @@ const E = {
   devamEt: () => { M.masayaDon(S); }, ayBitir: () => { mobil = false; M.ayBitir(S); },
   kurma: () => { M.kurmaBaslat(S); }, kUye: d => { M.kurmaUye(S, d); return 'yerinde'; }, kBas: d => { M.kurmaBasbakan(S, d); return 'yerinde'; },
   kBak: d => { M.bakanlikCevir(S, d); return 'yerinde'; }, kMad: d => { M.maddeCevir(S, d); return 'yerinde'; },
+  gorus: d => { G.gorusmeAc(S, d); }, gKonu: d => { G.konuSec(S, d); return 'yerinde'; }, gSoyle: d => { G.soyle(S, d); return 'yerinde'; }, gorusKapat: () => { G.gorusmeKapat(S); },
+  kuHamle: d => { KU.hamleYap(S, d); return 'yerinde'; }, kuOyla: () => { KU.delegeOyla(S); }, kuKapat: () => { if (KU.kurultayKapat(S) === 'devam') M.masayaDon(S); },
+  kulis: d => { kulisYap(S, d); return 'yerinde'; }, ayar: d => { const [a, v] = d.split('|'); ayarDegis(S, a, +v); return 'yerinde'; },
   adaOran: d => { K.oranDegis(S, +d); return 'yerinde'; }, adaDuzen: d => { K.duzenSec(S, d); return 'yerinde'; }, adaTaviz: d => { K.tavizCevir(S, d); return 'yerinde'; },
   yHafta: d => { Y.haftaDegis(S, d, 1); return 'yerinde'; }, yGeri: d => { Y.haftaDegis(S, d, -1); return 'yerinde'; }, yEk: () => { Y.ekHafta(S); return 'yerinde'; },
   ySoylem: d => { Y.soylemSec(S, d); return 'yerinde'; }, yIttifak: d => { Y.ittifakSec(S, d); return 'yerinde'; }, ySandik: () => { Y.sandikAc(S, M.API); },

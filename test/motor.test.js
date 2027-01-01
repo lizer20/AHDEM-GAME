@@ -653,3 +653,32 @@ test('Eski kayıt yeni alanlarla tamamlanır', () => {
   const S = JSON.parse(JSON.stringify(M.yeniOyun('AP', 'normal', 5))); for (const k of ['hafiza', 'sayac', 'iz', 'basarim']) delete S[k];
   M.kayitUyarla(S); assert.deepEqual([S.hafiza, S.sayac, S.iz, S.basarim], [[], {}, {}, []]);
 });
+import * as GR from '../oyun/js/gorusme.js';
+import * as KU from '../oyun/js/kurultay.js';
+import * as SE from '../oyun/js/senato.js';
+const masada = (p, z = 'normal', t = 7) => { const S = M.yeniOyun(p, z, t); S.kuyruk = []; S.ekran = { tur: 'masa' }; S.eylem = 3; S.kaynak = 9; return S; };
+test('Liderle görüşme üç turda biter, söz yasa çıkınca düşer, çıkmazsa hafızaya yazılır', () => {
+  const S = masada('CHP'); S.iliski.MSP = 90; assert.ok(GR.gorusmeAc(S, 'MSP')); const e = S.eylem;
+  assert.ok(GR.konuSec(S, 'baris')); assert.equal(S.eylem, e - 1); assert.ok(GR.soyle(S, 'taviz')); while (!S.gorusme.sonuc) GR.soyle(S, 'ikna');
+  assert.equal(S.gorusme.sonuc.ok, S.gorusme.hava >= S.gorusme.esik); assert.ok(GR.gorusmeKapat(S)); assert.ok(GR.gorusmeEngeli(S, 'MSP')); assert.equal(GR.gorusmeAc(S, 'MSP'), false);
+  S.sozum = [{ p: 'MSP', id: 'af', son: S.ay + 2 }]; SE.yururluge(S, { id: 'af', sahibi: 'oyuncu', destek: true, madde: {} }); assert.equal(S.sozum.length, 0); assert.equal(S.hafiza[0].tur, 'soz');
+  S.sozum = [{ p: 'AP', id: 'toprak', son: S.ay - 1 }]; GR.sozIslet(S); assert.equal(S.sozum.length, 0); assert.ok(S.hafiza.some(h => h.p === 'AP' && h.tur === 'bozuk'));
+});
+test('Dar metin karşı çıkanı yumuşatır ve yasanın etkisini azaltır', () => {
+  for (const y of YASALAR) { assert.deepEqual(SE.metinEtkisi(y, {}), y.etki, y.id); const d = SE.metinEtkisi(y, { kapsam: -1 }); for (const q in y.etki.oy || {}) assert.ok(Math.abs(d.oy[q]) <= Math.abs(y.etki.oy[q]) + 1e-9); assert.ok(Math.abs(SE.metinYonu(y, { kapsam: -1 }).yon[0]) <= Math.abs(y.yon[0])); }
+  const S = masada('CHP'); M.oylamaBaslat(S, { tur: 'yasa', id: 'toprak', sahibi: 'oyuncu' }); const ap = S.bloklar.find(b => b.parti === 'AP'), x = M.blokTahmini(S, ap).evet; assert.ok(SE.ayarDegis(S, 'kapsam', -1)); assert.ok(M.blokTahmini(S, ap).evet > x); assert.equal(SE.ayarDegis(S, 'kapsam', 3), false);
+});
+test('Senato: kabul edilen metin yürürlüğe girer, dönen metin için üç yol vardır', () => {
+  const son = (gecti, sec) => { const S = masada('CHP'); S.hukumet = { ...S.hukumet, tur: 'kurulu', basbakan: 'CHP', uyeler: ['CHP', 'MSP'], sadakat: { MSP: 60 } }; S.bayrak.senato = { id: 'af', sahibi: 'oyuncu', destek: true, madde: {}, ay: S.ay, kulis: 0, sonuc: { evet: 80, hayir: 70, gecti } }; S.ekran = { tur: 'olay', id: gecti ? 'senato_kabul' : 'senato_dondu' }; M.olaySec(S, sec); return S; };
+  assert.ok(son(true, 0).yasalar.af); assert.ok(son(false, 0).yasalar.af); const S = son(false, 1); assert.equal(S.ekran.tur, 'oylama'); assert.equal(S.oylama.israr, 1); assert.equal(SE.ayarDegis(S, 'kapsam', -1), false); assert.ok(!S.yasalar.af); const r = M.oyla(S); assert.equal(r.gecti, r.evet >= 226); assert.equal(!!S.yasalar.af, r.gecti);
+  const G = son(false, 2); assert.ok(!G.yasalar.af); assert.equal(G.reddedilen.af, G.ay);
+});
+test('Kurultayı kazanan devam eder, kaybeden oyunu bitirir', () => {
+  const git = d => { const S = masada('AP'); KU.yarisKur(S); for (const b in S.kurultay.destek) S.kurultay.destek[b] = d; const g = S.kurultay.gece; assert.ok(KU.hamleYap(S, 'otel')); assert.equal(KU.hamleYap(S, 'otel'), false); assert.equal(S.kurultay.gece, g - 1); KU.delegeOyla(S); KU.kurultayKapat(S); return S; };
+  assert.ok(!git(90).bitti); const S = git(8); assert.ok(S.bitti); assert.equal(S.son.id, 'koltuk'); assert.ok(SONLAR.koltuk);
+});
+test('Darbeden önce mutlaka muhtıra gelir, görmezden gelinirse darbe olur', () => {
+  const S = masada('CHP'); S.ay = 20; S.ord = 5; S.kom = 10; M.ayBitir(S); assert.ok(!S.bitti); assert.ok(S.ekran.id === 'muhtira' || S.kuyruk.includes('muhtira'));
+  S.kuyruk = []; S.ekran = { tur: 'masa' }; S.ord = 5; M.ayBitir(S); assert.ok(S.bitti); assert.equal(S.son.id, 'darbe');
+});
+test('Eski kayıt Senato, söz ve kurultay alanlarını alır', () => { const S = JSON.parse(JSON.stringify(M.yeniOyun('DP', 'normal', 5))); for (const k of ['kom', 'senato', 'soz', 'sozum', 'gorusme', 'kurultay']) delete S[k]; M.kayitUyarla(S); assert.equal(S.kom, 48); assert.deepEqual(S.sozum, []); assert.ok(S.senato.uye.AP > 0); });
